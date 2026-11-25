@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// Heartbeat is the data payload of a CloudEvent with
+// type "io.svmm.agent.heartbeat.v1". It is sent by the agent at a regular
+// interval and tells the server the agent is alive.
+//
+// The agent identity is NOT part of the payload: it is the CloudEvent
+// `source` attribute (see docs/adding-a-message.md).
+message Heartbeat {
+  // Time at which the agent produced the heartbeat.
+  google.protobuf.Timestamp sent_at = 1;
+
+  // Version of the agent software, for example "0.1.0".
+  string agent_version = 2;
+}
