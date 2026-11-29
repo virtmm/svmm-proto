@@ -6,10 +6,30 @@ defmodule SvmmProto.Events do
   """
 
   alias Io.Cloudevents.V1.CloudEvent
-  alias Svmm.Agent.V1.Heartbeat
+
+  alias Svmm.Agent.V1.{
+    CommandResult,
+    FullRefreshCommand,
+    Heartbeat,
+    PingCommand,
+    Registration,
+    StartVmCommand,
+    StopVmCommand,
+    Vm,
+    VmSyncComplete
+  }
 
   @spec_version "1.0"
   @type_heartbeat "io.svmm.agent.heartbeat.v1"
+  @type_registration "io.svmm.agent.registration.v1"
+  @type_vm "io.svmm.agent.vm.v1"
+  @type_vm_sync_complete "io.svmm.agent.vm_sync_complete.v1"
+  @type_ping "io.svmm.command.ping.v1"
+  @type_start_vm "io.svmm.command.start_vm.v1"
+  @type_stop_vm "io.svmm.command.stop_vm.v1"
+  @type_full_refresh "io.svmm.command.full_refresh.v1"
+  @type_command_result "io.svmm.command.result.v1"
+  @server_source "svmm-server"
 
   @doc "CloudEvents spec version used on the wire."
   @spec spec_version() :: String.t()
@@ -19,36 +39,199 @@ defmodule SvmmProto.Events do
   @spec type_heartbeat() :: String.t()
   def type_heartbeat, do: @type_heartbeat
 
+  @doc "Event type of a registration."
+  @spec type_registration() :: String.t()
+  def type_registration, do: @type_registration
+
+  @doc "Event type of a VM change."
+  @spec type_vm() :: String.t()
+  def type_vm, do: @type_vm
+
+  @doc "Event type that ends a full VM refresh."
+  @spec type_vm_sync_complete() :: String.t()
+  def type_vm_sync_complete, do: @type_vm_sync_complete
+
   @doc "Builds a heartbeat CloudEvent. `source` is `svmm-agent/<agent-id>` for agents."
   @spec new_heartbeat(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
   def new_heartbeat(source, agent_version, %DateTime{} = now \\ DateTime.utc_now()) do
-    payload = %Heartbeat{sent_at: to_timestamp(now), agent_version: agent_version}
-
-    %CloudEvent{
-      id: uuid4(),
-      source: source,
-      spec_version: @spec_version,
-      type: @type_heartbeat,
-      attributes: %{
-        "time" => %CloudEvent.CloudEventAttributeValue{attr: {:ce_timestamp, to_timestamp(now)}},
-        "datacontenttype" => %CloudEvent.CloudEventAttributeValue{
-          attr: {:ce_string, "application/protobuf"}
-        }
-      },
-      data: {:proto_data, Protobuf.Any.pack(payload)}
-    }
+    new_event(
+      source,
+      @type_heartbeat,
+      %Heartbeat{sent_at: to_timestamp(now), agent_version: agent_version},
+      now
+    )
   end
 
   @doc "Extracts the heartbeat payload, checking the event type."
   @spec parse_heartbeat(CloudEvent.t()) :: {:ok, Heartbeat.t()} | {:error, term()}
-  def parse_heartbeat(%CloudEvent{type: @type_heartbeat, data: {:proto_data, any}}) do
-    {:ok, Heartbeat.decode(any.value)}
+  def parse_heartbeat(ev), do: parse(ev, @type_heartbeat, Heartbeat)
+
+  @doc "Builds a registration CloudEvent from a `Svmm.Agent.V1.Registration` struct."
+  @spec new_registration(String.t(), Registration.t(), DateTime.t()) :: CloudEvent.t()
+  def new_registration(source, %Registration{} = reg, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(source, @type_registration, reg, now)
+
+  @doc "Extracts the registration payload, checking the event type."
+  @spec parse_registration(CloudEvent.t()) :: {:ok, Registration.t()} | {:error, term()}
+  def parse_registration(ev), do: parse(ev, @type_registration, Registration)
+
+  @doc "Builds a VM CloudEvent. The VM UUID is also set as the CloudEvent subject."
+  @spec new_vm(String.t(), Vm.t(), DateTime.t()) :: CloudEvent.t()
+  def new_vm(source, %Vm{} = vm, %DateTime{} = now \\ DateTime.utc_now()) do
+    ev = new_event(source, @type_vm, vm, now)
+
+    %{
+      ev
+      | attributes:
+          Map.put(ev.attributes, "subject", %CloudEvent.CloudEventAttributeValue{
+            attr: {:ce_string, vm.uuid}
+          })
+    }
+  end
+
+  @doc "Extracts the VM payload, checking the event type."
+  @spec parse_vm(CloudEvent.t()) :: {:ok, Vm.t()} | {:error, term()}
+  def parse_vm(ev), do: parse(ev, @type_vm, Vm)
+
+  @doc "Builds the event that ends a full VM refresh."
+  @spec new_vm_sync_complete(String.t(), [String.t()], DateTime.t()) :: CloudEvent.t()
+  def new_vm_sync_complete(source, vm_uuids, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(source, @type_vm_sync_complete, %VmSyncComplete{vm_uuids: vm_uuids}, now)
+
+  @doc "Extracts the sync-complete payload, checking the event type."
+  @spec parse_vm_sync_complete(CloudEvent.t()) :: {:ok, VmSyncComplete.t()} | {:error, term()}
+  def parse_vm_sync_complete(ev), do: parse(ev, @type_vm_sync_complete, VmSyncComplete)
+
+  # --- Commands (server -> agent) and their result (agent -> server) ---
+
+  @doc "Event type of a ping command."
+  @spec type_ping() :: String.t()
+  def type_ping, do: @type_ping
+
+  @doc "Event type of a start_vm command."
+  @spec type_start_vm() :: String.t()
+  def type_start_vm, do: @type_start_vm
+
+  @doc "Event type of a stop_vm command."
+  @spec type_stop_vm() :: String.t()
+  def type_stop_vm, do: @type_stop_vm
+
+  @doc "Event type of a full_refresh command."
+  @spec type_full_refresh() :: String.t()
+  def type_full_refresh, do: @type_full_refresh
+
+  @doc "Event type of a command result."
+  @spec type_command_result() :: String.t()
+  def type_command_result, do: @type_command_result
+
+  @doc """
+  Builds a ping command. The command `id` is chosen by the caller (the server
+  tracks it) and becomes the CloudEvent id; the agent answers with it as the
+  result's correlation id.
+  """
+  @spec new_ping(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
+  def new_ping(id, echo, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_ping, %PingCommand{echo: echo}, now, id: id)
+
+  @doc "Builds a start_vm command with the given command `id`."
+  @spec new_start_vm(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
+  def new_start_vm(id, vm_uuid, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_start_vm, %StartVmCommand{vm_uuid: vm_uuid}, now, id: id)
+
+  @doc "Builds a stop_vm command with the given command `id`."
+  @spec new_stop_vm(String.t(), String.t(), boolean(), DateTime.t()) :: CloudEvent.t()
+  def new_stop_vm(id, vm_uuid, force, %DateTime{} = now \\ DateTime.utc_now()),
+    do:
+      new_event(
+        @server_source,
+        @type_stop_vm,
+        %StopVmCommand{vm_uuid: vm_uuid, force: force},
+        now,
+        id: id
+      )
+
+  @doc "Builds a full_refresh command with the given command `id`."
+  @spec new_full_refresh(String.t(), DateTime.t()) :: CloudEvent.t()
+  def new_full_refresh(id, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_full_refresh, %FullRefreshCommand{}, now, id: id)
+
+  @doc "Extracts a ping payload, checking the event type."
+  @spec parse_ping(CloudEvent.t()) :: {:ok, PingCommand.t()} | {:error, term()}
+  def parse_ping(ev), do: parse(ev, @type_ping, PingCommand)
+
+  @doc "Extracts a start_vm payload, checking the event type."
+  @spec parse_start_vm(CloudEvent.t()) :: {:ok, StartVmCommand.t()} | {:error, term()}
+  def parse_start_vm(ev), do: parse(ev, @type_start_vm, StartVmCommand)
+
+  @doc "Extracts a stop_vm payload, checking the event type."
+  @spec parse_stop_vm(CloudEvent.t()) :: {:ok, StopVmCommand.t()} | {:error, term()}
+  def parse_stop_vm(ev), do: parse(ev, @type_stop_vm, StopVmCommand)
+
+  @doc "Extracts a full_refresh payload, checking the event type."
+  @spec parse_full_refresh(CloudEvent.t()) :: {:ok, FullRefreshCommand.t()} | {:error, term()}
+  def parse_full_refresh(ev), do: parse(ev, @type_full_refresh, FullRefreshCommand)
+
+  @doc "Builds the answer to the command `command_id`; the id goes in the `correlationid` attribute."
+  @spec new_command_result(String.t(), String.t(), CommandResult.t(), DateTime.t()) ::
+          CloudEvent.t()
+  def new_command_result(
+        source,
+        command_id,
+        %CommandResult{} = result,
+        now \\ DateTime.utc_now()
+      ),
+      do: new_event(source, @type_command_result, result, now, correlation_id: command_id)
+
+  @doc "Extracts a command result payload, checking the event type."
+  @spec parse_command_result(CloudEvent.t()) :: {:ok, CommandResult.t()} | {:error, term()}
+  def parse_command_result(ev), do: parse(ev, @type_command_result, CommandResult)
+
+  @doc "The id of the command a result answers (`correlationid`), or nil."
+  @spec correlation_id(CloudEvent.t()) :: String.t() | nil
+  def correlation_id(%CloudEvent{attributes: attributes}) do
+    case Map.get(attributes, "correlationid") do
+      %CloudEvent.CloudEventAttributeValue{attr: {:ce_string, id}} -> id
+      _ -> nil
+    end
+  end
+
+  defp new_event(source, type, payload, now, opts \\ []) do
+    attributes = %{
+      "time" => %CloudEvent.CloudEventAttributeValue{attr: {:ce_timestamp, to_timestamp(now)}},
+      "datacontenttype" => %CloudEvent.CloudEventAttributeValue{
+        attr: {:ce_string, "application/protobuf"}
+      }
+    }
+
+    attributes =
+      case Keyword.get(opts, :correlation_id) do
+        nil ->
+          attributes
+
+        id ->
+          Map.put(attributes, "correlationid", %CloudEvent.CloudEventAttributeValue{
+            attr: {:ce_string, id}
+          })
+      end
+
+    %CloudEvent{
+      id: Keyword.get(opts, :id) || uuid4(),
+      source: source,
+      spec_version: @spec_version,
+      type: type,
+      attributes: attributes,
+      data: {:proto_data, Protobuf.Any.pack(payload)}
+    }
+  end
+
+  defp parse(%CloudEvent{type: type, data: {:proto_data, any}}, type, module) do
+    {:ok, module.decode(any.value)}
   rescue
     e -> {:error, e}
   end
 
-  def parse_heartbeat(%CloudEvent{type: @type_heartbeat}), do: {:error, :no_proto_data}
-  def parse_heartbeat(%CloudEvent{type: type}), do: {:error, {:unexpected_type, type}}
+  defp parse(%CloudEvent{type: type}, type, _module), do: {:error, :no_proto_data}
+  defp parse(%CloudEvent{type: other}, _type, _module), do: {:error, {:unexpected_type, other}}
 
   defp uuid4 do
     <<a::48, _::4, b::12, _::2, c::62>> = :crypto.strong_rand_bytes(16)

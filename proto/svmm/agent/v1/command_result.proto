@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// CommandResult is the data payload of a CloudEvent with type
+// "io.svmm.command.result.v1" (agent -> server). Every command is answered by
+// exactly one result.
+//
+// The id of the command it answers is the CloudEvent extension attribute
+// `correlationid`, not a field here.
+message CommandResult {
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    STATUS_OK = 1;
+    STATUS_ERROR = 2;
+  }
+
+  enum ErrorCode {
+    ERROR_CODE_UNSPECIFIED = 0;
+    // The target (for example the VM) does not exist.
+    ERROR_CODE_NOT_FOUND = 1;
+    // The command payload is missing or invalid.
+    ERROR_CODE_INVALID_PARAMS = 2;
+    // The hypervisor (libvirt) refused or failed; see `message`.
+    ERROR_CODE_HYPERVISOR_ERROR = 3;
+    // The agent does not implement this command or has no hypervisor access.
+    ERROR_CODE_UNSUPPORTED = 4;
+    // The agent gave up waiting for the hypervisor.
+    ERROR_CODE_TIMEOUT = 5;
+    ERROR_CODE_INTERNAL = 6;
+  }
+
+  Status status = 1;
+
+  // Set when `status` is STATUS_ERROR.
+  ErrorCode error_code = 2;
+
+  // Human-readable detail, for example libvirt's error text.
+  string message = 3;
+
+  // Command-specific output, for example "echo" for a ping.
+  map<string, string> data = 4;
+}

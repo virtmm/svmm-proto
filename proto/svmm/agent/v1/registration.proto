@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// Registration is the data payload of a CloudEvent with
+// type "io.svmm.agent.registration.v1" (agent -> server).
+//
+// The agent sends it on every (re)connection, before anything else. It tells
+// the server which libvirt connection the agent has and describes the physical
+// machine. Sending it again is how hardware changes (for example a NIC
+// address) are reported. The agent identity is the CloudEvent `source`.
+message Registration {
+  // How the agent is connected to libvirt.
+  enum ConnectionType {
+    CONNECTION_TYPE_UNSPECIFIED = 0;
+    // qemu:///system
+    CONNECTION_TYPE_SYSTEM = 1;
+    // qemu:///session. Sees only that user's domains; limited visibility.
+    CONNECTION_TYPE_SESSION = 2;
+  }
+
+  // Libvirt connection used by this agent.
+  ConnectionType connection_type = 1;
+
+  // User the agent runs as. Set for session connections only.
+  string user = 2;
+
+  // Version of the agent software, for example "0.1.0".
+  string agent_version = 3;
+
+  // The physical machine the agent runs on.
+  HostHardware host = 4;
+}
+
+// HostHardware describes a physical machine.
+message HostHardware {
+  // Stable hardware identity (machine-id on Linux, IOPlatformUUID on macOS).
+  // Both the system and the session agent of one machine report the same value.
+  string uuid = 1;
+
+  // Host name as reported by the operating system.
+  string hostname = 2;
+
+  OperatingSystem os = 3;
+
+  // CPU model name, for example "AMD EPYC 7302".
+  string cpu_model = 4;
+
+  // Number of logical CPUs.
+  uint32 cpu_count = 5;
+
+  // Total physical memory in bytes.
+  uint64 memory_bytes = 6;
+
+  // Physical network interfaces.
+  repeated NetworkInterface nics = 7;
+}
+
+// OperatingSystem identifies the host operating system.
+message OperatingSystem {
+  // For example "linux".
+  string name = 1;
+  // Distribution and version, for example "Fedora Linux 42".
+  string version = 2;
+  // Kernel release, for example "6.14.2".
+  string kernel = 3;
+}
+
+// NetworkInterface is a physical network card.
+message NetworkInterface {
+  // Interface name, for example "eno1".
+  string name = 1;
+  // MAC address, lowercase, colon separated.
+  string mac = 2;
+  // True when the link is up.
+  bool link_up = 3;
+  // Configured addresses in CIDR notation, for example "192.168.1.10/24".
+  repeated string addresses = 4;
+}

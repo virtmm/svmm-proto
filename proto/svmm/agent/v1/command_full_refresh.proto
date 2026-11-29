@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// FullRefreshCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.full_refresh.v1" (server -> agent).
+//
+// The agent answers with a CommandResult, then sends a registration, one Vm
+// event per VM and a VmSyncComplete, exactly as after a reconnection. Useful
+// after a failover. The command id is the CloudEvent `id`.
+message FullRefreshCommand {}

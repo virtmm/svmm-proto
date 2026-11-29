@@ -12,6 +12,24 @@ service. See **[docs/adding-a-message.md](docs/adding-a-message.md)**.
 | CloudEvent `type` | Direction | Payload (`proto_data`) |
 |---|---|---|
 | `io.svmm.agent.heartbeat.v1` | agent → server | `svmm.agent.v1.Heartbeat` |
+| `io.svmm.agent.registration.v1` | agent → server | `svmm.agent.v1.Registration` (connection type, user, agent version, host hardware). Sent on every (re)connection. |
+| `io.svmm.agent.vm.v1` | agent → server | `svmm.agent.v1.Vm` (one VM: state, vCPUs, memory, raw XML; change added/modified/removed). The VM UUID is also the `subject`. |
+| `io.svmm.agent.vm_sync_complete.v1` | agent → server | `svmm.agent.v1.VmSyncComplete` (UUIDs of all VMs). Ends a full refresh; the server drops VMs not listed. |
+
+### Commands
+
+The server sends a command as a CloudEvent whose `id` is the command id. The agent answers
+every command with exactly one `io.svmm.command.result.v1` whose extension attribute
+`correlationid` is that id. Delivery is at-most-once: a command that gets no result within the
+server's TTL (60 s) is reported as timed out.
+
+| CloudEvent `type` | Direction | Payload (`proto_data`) |
+|---|---|---|
+| `io.svmm.command.ping.v1` | server → agent | `svmm.agent.v1.PingCommand` (`echo`). The result's `data["echo"]` returns it. |
+| `io.svmm.command.start_vm.v1` | server → agent | `svmm.agent.v1.StartVmCommand` (`vm_uuid`). Idempotent. |
+| `io.svmm.command.stop_vm.v1` | server → agent | `svmm.agent.v1.StopVmCommand` (`vm_uuid`, `force`). Idempotent. |
+| `io.svmm.command.full_refresh.v1` | server → agent | `svmm.agent.v1.FullRefreshCommand`. After the result the agent resends registration, VMs and sync. |
+| `io.svmm.command.result.v1` | agent → server | `svmm.agent.v1.CommandResult` (`status`, `error_code`, `message`, `data`). |
 
 ## Layout
 

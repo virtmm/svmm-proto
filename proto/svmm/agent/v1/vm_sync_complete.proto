@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// VmSyncComplete is the data payload of a CloudEvent with type
+// "io.svmm.agent.vm_sync_complete.v1" (agent -> server).
+//
+// It ends a full refresh. It lists every VM UUID that exists on the agent's
+// libvirt connection; the server removes any stored VM of that connection that
+// is not listed.
+message VmSyncComplete {
+  // UUIDs of all domains currently defined on the connection.
+  repeated string vm_uuids = 1;
+}

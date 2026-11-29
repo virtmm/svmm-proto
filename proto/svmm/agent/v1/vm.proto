@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// Vm is the data payload of a CloudEvent with type "io.svmm.agent.vm.v1"
+// (agent -> server). One event describes one VM (libvirt domain), so a host
+// with many VMs never exceeds the message size limit.
+//
+// A full refresh sends one Vm event per VM (change = ADDED) followed by one
+// VmSyncComplete event.
+message Vm {
+  // What happened to the VM.
+  enum Change {
+    CHANGE_UNSPECIFIED = 0;
+    CHANGE_ADDED = 1;
+    CHANGE_MODIFIED = 2;
+    // The domain no longer exists. Only `uuid` is required.
+    CHANGE_REMOVED = 3;
+  }
+
+  // Power state as reported by libvirt.
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    STATE_RUNNING = 1;
+    STATE_BLOCKED = 2;
+    STATE_PAUSED = 3;
+    STATE_SHUTDOWN = 4;
+    STATE_SHUTOFF = 5;
+    STATE_CRASHED = 6;
+    STATE_PMSUSPENDED = 7;
+  }
+
+  Change change = 1;
+
+  // Libvirt domain UUID.
+  string uuid = 2;
+
+  // Domain name.
+  string name = 3;
+
+  State state = 4;
+
+  // Number of virtual CPUs.
+  uint32 vcpus = 5;
+
+  // Configured memory in bytes.
+  uint64 memory_bytes = 6;
+
+  // Domain definition exactly as libvirt reports it (virDomainGetXMLDesc).
+  string xml = 7;
+
+  // Time at which the agent read the domain.
+  google.protobuf.Timestamp observed_at = 8;
+}

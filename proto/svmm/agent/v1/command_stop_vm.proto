@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// StopVmCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.stop_vm.v1" (server -> agent).
+//
+// Stops a domain: graceful shutdown, or destroy when `force` is set. It is
+// idempotent: stopping a stopped domain succeeds. The command id is the
+// CloudEvent `id`.
+message StopVmCommand {
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+
+  // Destroy the domain instead of asking it to shut down.
+  bool force = 2;
+}

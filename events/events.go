@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -19,15 +20,29 @@ const SpecVersion = "1.0"
 
 // Event types. One constant per message; see docs/adding-a-message.md.
 const (
-	TypeHeartbeat = "io.svmm.agent.heartbeat.v1"
+	TypeHeartbeat      = "io.svmm.agent.heartbeat.v1"
+	TypeRegistration   = "io.svmm.agent.registration.v1"
+	TypeVM             = "io.svmm.agent.vm.v1"
+	TypeVMSyncComplete = "io.svmm.agent.vm_sync_complete.v1"
+
+	// Commands (server -> agent) and their result (agent -> server).
+	TypePing          = "io.svmm.command.ping.v1"
+	TypeStartVM       = "io.svmm.command.start_vm.v1"
+	TypeStopVM        = "io.svmm.command.stop_vm.v1"
+	TypeFullRefresh   = "io.svmm.command.full_refresh.v1"
+	TypeCommandResult = "io.svmm.command.result.v1"
+
+	// ServerSource is the CloudEvents source of everything the server sends.
+	ServerSource = "svmm-server"
+
+	// attrCorrelationID is the CloudEvents extension that links a result to the
+	// id of the command it answers.
+	attrCorrelationID = "correlationid"
 )
 
-// NewHeartbeat builds a heartbeat event.
-func NewHeartbeat(source, agentVersion string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
-	data, err := anypb.New(&agentv1.Heartbeat{
-		SentAt:       timestamppb.New(now),
-		AgentVersion: agentVersion,
-	})
+// newEvent wraps payload in a CloudEvent of the given type.
+func newEvent(source, typ string, payload proto.Message, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	data, err := anypb.New(payload)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +50,7 @@ func NewHeartbeat(source, agentVersion string, now time.Time) (*cloudeventsv1.Cl
 		Id:          uuid.NewString(),
 		Source:      source,
 		SpecVersion: SpecVersion,
-		Type:        TypeHeartbeat,
+		Type:        typ,
 		Attributes: map[string]*cloudeventsv1.CloudEvent_CloudEventAttributeValue{
 			"time": {Attr: &cloudeventsv1.CloudEvent_CloudEventAttributeValue_CeTimestamp{
 				CeTimestamp: timestamppb.New(now),
@@ -48,18 +63,166 @@ func NewHeartbeat(source, agentVersion string, now time.Time) (*cloudeventsv1.Cl
 	}, nil
 }
 
-// ParseHeartbeat extracts the heartbeat payload, checking the event type.
-func ParseHeartbeat(ev *cloudeventsv1.CloudEvent) (*agentv1.Heartbeat, error) {
-	if ev.GetType() != TypeHeartbeat {
-		return nil, fmt.Errorf("unexpected event type %q, want %q", ev.GetType(), TypeHeartbeat)
+// parse checks the event type and decodes its payload into out.
+func parse(ev *cloudeventsv1.CloudEvent, typ string, out proto.Message) error {
+	if ev.GetType() != typ {
+		return fmt.Errorf("unexpected event type %q, want %q", ev.GetType(), typ)
 	}
 	data := ev.GetProtoData()
 	if data == nil {
-		return nil, fmt.Errorf("event %s has no proto_data", ev.GetId())
+		return fmt.Errorf("event %s has no proto_data", ev.GetId())
 	}
-	hb := &agentv1.Heartbeat{}
-	if err := data.UnmarshalTo(hb); err != nil {
-		return nil, fmt.Errorf("decoding heartbeat: %w", err)
+	if err := data.UnmarshalTo(out); err != nil {
+		return fmt.Errorf("decoding %s: %w", typ, err)
 	}
-	return hb, nil
+	return nil
+}
+
+// NewHeartbeat builds a heartbeat event.
+func NewHeartbeat(source, agentVersion string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(source, TypeHeartbeat, &agentv1.Heartbeat{
+		SentAt:       timestamppb.New(now),
+		AgentVersion: agentVersion,
+	}, now)
+}
+
+// ParseHeartbeat extracts the heartbeat payload, checking the event type.
+func ParseHeartbeat(ev *cloudeventsv1.CloudEvent) (*agentv1.Heartbeat, error) {
+	out := &agentv1.Heartbeat{}
+	if err := parse(ev, TypeHeartbeat, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewRegistration builds a registration event.
+func NewRegistration(source string, reg *agentv1.Registration, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(source, TypeRegistration, reg, now)
+}
+
+// ParseRegistration extracts the registration payload, checking the event type.
+func ParseRegistration(ev *cloudeventsv1.CloudEvent) (*agentv1.Registration, error) {
+	out := &agentv1.Registration{}
+	if err := parse(ev, TypeRegistration, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewVM builds a VM event. The VM UUID is also set as the CloudEvent subject.
+func NewVM(source string, vm *agentv1.Vm, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	ev, err := newEvent(source, TypeVM, vm, now)
+	if err != nil {
+		return nil, err
+	}
+	ev.Attributes["subject"] = &cloudeventsv1.CloudEvent_CloudEventAttributeValue{
+		Attr: &cloudeventsv1.CloudEvent_CloudEventAttributeValue_CeString{CeString: vm.GetUuid()},
+	}
+	return ev, nil
+}
+
+// ParseVM extracts the VM payload, checking the event type.
+func ParseVM(ev *cloudeventsv1.CloudEvent) (*agentv1.Vm, error) {
+	out := &agentv1.Vm{}
+	if err := parse(ev, TypeVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewVMSyncComplete builds the event that ends a full refresh.
+func NewVMSyncComplete(source string, vmUUIDs []string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(source, TypeVMSyncComplete, &agentv1.VmSyncComplete{VmUuids: vmUUIDs}, now)
+}
+
+// ParseVMSyncComplete extracts the sync-complete payload, checking the event type.
+func ParseVMSyncComplete(ev *cloudeventsv1.CloudEvent) (*agentv1.VmSyncComplete, error) {
+	out := &agentv1.VmSyncComplete{}
+	if err := parse(ev, TypeVMSyncComplete, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewPing builds a ping command. The command id is the returned event's Id.
+func NewPing(echo string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypePing, &agentv1.PingCommand{Echo: echo}, now)
+}
+
+// ParsePing extracts the ping payload, checking the event type.
+func ParsePing(ev *cloudeventsv1.CloudEvent) (*agentv1.PingCommand, error) {
+	out := &agentv1.PingCommand{}
+	if err := parse(ev, TypePing, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewStartVM builds a start_vm command. The command id is the returned event's Id.
+func NewStartVM(vmUUID string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeStartVM, &agentv1.StartVmCommand{VmUuid: vmUUID}, now)
+}
+
+// ParseStartVM extracts the start_vm payload, checking the event type.
+func ParseStartVM(ev *cloudeventsv1.CloudEvent) (*agentv1.StartVmCommand, error) {
+	out := &agentv1.StartVmCommand{}
+	if err := parse(ev, TypeStartVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewStopVM builds a stop_vm command. The command id is the returned event's Id.
+func NewStopVM(vmUUID string, force bool, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeStopVM, &agentv1.StopVmCommand{VmUuid: vmUUID, Force: force}, now)
+}
+
+// ParseStopVM extracts the stop_vm payload, checking the event type.
+func ParseStopVM(ev *cloudeventsv1.CloudEvent) (*agentv1.StopVmCommand, error) {
+	out := &agentv1.StopVmCommand{}
+	if err := parse(ev, TypeStopVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewFullRefresh builds a full_refresh command. The command id is the returned event's Id.
+func NewFullRefresh(now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeFullRefresh, &agentv1.FullRefreshCommand{}, now)
+}
+
+// ParseFullRefresh checks the event type and decodes the (empty) payload.
+func ParseFullRefresh(ev *cloudeventsv1.CloudEvent) (*agentv1.FullRefreshCommand, error) {
+	out := &agentv1.FullRefreshCommand{}
+	if err := parse(ev, TypeFullRefresh, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewCommandResult builds the answer to the command whose id is commandID. The
+// id travels in the `correlationid` extension attribute.
+func NewCommandResult(source, commandID string, result *agentv1.CommandResult, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	ev, err := newEvent(source, TypeCommandResult, result, now)
+	if err != nil {
+		return nil, err
+	}
+	ev.Attributes[attrCorrelationID] = &cloudeventsv1.CloudEvent_CloudEventAttributeValue{
+		Attr: &cloudeventsv1.CloudEvent_CloudEventAttributeValue_CeString{CeString: commandID},
+	}
+	return ev, nil
+}
+
+// ParseCommandResult extracts the result payload, checking the event type.
+func ParseCommandResult(ev *cloudeventsv1.CloudEvent) (*agentv1.CommandResult, error) {
+	out := &agentv1.CommandResult{}
+	if err := parse(ev, TypeCommandResult, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// CorrelationID returns the id of the command a result answers, or "" if unset.
+func CorrelationID(ev *cloudeventsv1.CloudEvent) string {
+	return ev.GetAttributes()[attrCorrelationID].GetCeString()
 }

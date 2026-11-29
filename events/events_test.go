@@ -6,8 +6,9 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	cloudeventsv1 "github.com/propedeutica/svmm-proto/gen/go/io/cloudevents/v1"
 	"github.com/propedeutica/svmm-proto/events"
+	cloudeventsv1 "github.com/propedeutica/svmm-proto/gen/go/io/cloudevents/v1"
+	agentv1 "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1"
 )
 
 func TestHeartbeatRoundTrip(t *testing.T) {
@@ -42,5 +43,169 @@ func TestHeartbeatRoundTrip(t *testing.T) {
 func TestParseHeartbeatRejectsOtherTypes(t *testing.T) {
 	if _, err := events.ParseHeartbeat(&cloudeventsv1.CloudEvent{Type: "io.svmm.agent.other.v1"}); err == nil {
 		t.Fatal("expected error for wrong type")
+	}
+}
+
+func roundTrip(t *testing.T, ev *cloudeventsv1.CloudEvent) *cloudeventsv1.CloudEvent {
+	t.Helper()
+	raw, err := proto.Marshal(ev)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := &cloudeventsv1.CloudEvent{}
+	if err := proto.Unmarshal(raw, got); err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+func TestRegistrationRoundTrip(t *testing.T) {
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	reg := &agentv1.Registration{
+		ConnectionType: agentv1.Registration_CONNECTION_TYPE_SESSION,
+		User:           "alice",
+		AgentVersion:   "0.2.0",
+		Host: &agentv1.HostHardware{
+			Uuid:        "6f1d-host",
+			Hostname:    "kvm1",
+			Os:          &agentv1.OperatingSystem{Name: "linux", Version: "Fedora 42", Kernel: "6.14.2"},
+			CpuModel:    "EPYC",
+			CpuCount:    16,
+			MemoryBytes: 64 << 30,
+			Nics:        []*agentv1.NetworkInterface{{Name: "eno1", Mac: "aa:bb:cc:dd:ee:ff", LinkUp: true, Addresses: []string{"10.0.0.2/24"}}},
+		},
+	}
+	ev, err := events.NewRegistration("svmm-agent/a", reg, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := events.ParseRegistration(roundTrip(t, ev))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !proto.Equal(got, reg) {
+		t.Fatalf("payload differs: %v vs %v", got, reg)
+	}
+}
+
+func TestVMRoundTripSetsSubject(t *testing.T) {
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	vm := &agentv1.Vm{
+		Change: agentv1.Vm_CHANGE_ADDED, Uuid: "vm-1", Name: "web", State: agentv1.Vm_STATE_RUNNING,
+		Vcpus: 2, MemoryBytes: 2 << 30, Xml: "<domain/>",
+	}
+	ev, err := events.NewVM("svmm-agent/a", vm, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := ev.GetAttributes()["subject"].GetCeString(); got != "vm-1" {
+		t.Fatalf("subject = %q", got)
+	}
+	got, err := events.ParseVM(roundTrip(t, ev))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !proto.Equal(got, vm) {
+		t.Fatalf("payload differs: %v vs %v", got, vm)
+	}
+}
+
+func TestVMSyncCompleteRoundTrip(t *testing.T) {
+	ev, err := events.NewVMSyncComplete("svmm-agent/a", []string{"a", "b"}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := events.ParseVMSyncComplete(roundTrip(t, ev))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.GetVmUuids()) != 2 {
+		t.Fatalf("uuids = %v", got.GetVmUuids())
+	}
+}
+
+func TestParseRejectsWrongTypeAndMissingData(t *testing.T) {
+	other := &cloudeventsv1.CloudEvent{Type: "io.svmm.agent.other.v1"}
+	if _, err := events.ParseRegistration(other); err == nil {
+		t.Error("registration: expected type error")
+	}
+	if _, err := events.ParseVM(other); err == nil {
+		t.Error("vm: expected type error")
+	}
+	if _, err := events.ParseVMSyncComplete(other); err == nil {
+		t.Error("sync: expected type error")
+	}
+	if _, err := events.ParseVM(&cloudeventsv1.CloudEvent{Type: events.TypeVM}); err == nil {
+		t.Error("vm: expected missing data error")
+	}
+}
+
+func TestCommandsRoundTrip(t *testing.T) {
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+
+	ping, _ := events.NewPing("hi", now)
+	if ping.GetSource() != events.ServerSource || ping.GetId() == "" {
+		t.Fatalf("bad envelope: %v", ping)
+	}
+	if p, err := events.ParsePing(roundTrip(t, ping)); err != nil || p.GetEcho() != "hi" {
+		t.Fatalf("ping = %v, %v", p, err)
+	}
+
+	start, _ := events.NewStartVM("vm-1", now)
+	if s, err := events.ParseStartVM(roundTrip(t, start)); err != nil || s.GetVmUuid() != "vm-1" {
+		t.Fatalf("start = %v, %v", s, err)
+	}
+
+	stop, _ := events.NewStopVM("vm-1", true, now)
+	if s, err := events.ParseStopVM(roundTrip(t, stop)); err != nil || s.GetVmUuid() != "vm-1" || !s.GetForce() {
+		t.Fatalf("stop = %v, %v", s, err)
+	}
+
+	refresh, _ := events.NewFullRefresh(now)
+	if _, err := events.ParseFullRefresh(roundTrip(t, refresh)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCommandResultCarriesCorrelationID(t *testing.T) {
+	res := &agentv1.CommandResult{
+		Status:    agentv1.CommandResult_STATUS_ERROR,
+		ErrorCode: agentv1.CommandResult_ERROR_CODE_NOT_FOUND,
+		Message:   "no such vm",
+		Data:      map[string]string{"k": "v"},
+	}
+	ev, err := events.NewCommandResult("svmm-agent/a", "cmd-123", res, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := roundTrip(t, ev)
+	if events.CorrelationID(got) != "cmd-123" {
+		t.Fatalf("correlation id = %q", events.CorrelationID(got))
+	}
+	parsed, err := events.ParseCommandResult(got)
+	if err != nil || !proto.Equal(parsed, res) {
+		t.Fatalf("result = %v, %v", parsed, err)
+	}
+	if events.CorrelationID(&cloudeventsv1.CloudEvent{}) != "" {
+		t.Fatal("expected empty correlation id")
+	}
+}
+
+func TestCommandParsersRejectOtherTypes(t *testing.T) {
+	other := &cloudeventsv1.CloudEvent{Type: "io.svmm.agent.other.v1"}
+	if _, err := events.ParsePing(other); err == nil {
+		t.Error("ping")
+	}
+	if _, err := events.ParseStartVM(other); err == nil {
+		t.Error("start")
+	}
+	if _, err := events.ParseStopVM(other); err == nil {
+		t.Error("stop")
+	}
+	if _, err := events.ParseFullRefresh(other); err == nil {
+		t.Error("refresh")
+	}
+	if _, err := events.ParseCommandResult(other); err == nil {
+		t.Error("result")
 	}
 }

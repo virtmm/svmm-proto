@@ -22,4 +22,102 @@ defmodule SvmmProto.EventsTest do
   test "parse_heartbeat rejects other types" do
     assert {:error, {:unexpected_type, "x"}} = Events.parse_heartbeat(%CloudEvent{type: "x"})
   end
+
+  alias Svmm.Agent.V1.{HostHardware, NetworkInterface, Registration, Vm, VmSyncComplete}
+
+  defp wire(ev), do: ev |> CloudEvent.encode() |> CloudEvent.decode()
+
+  test "registration round-trips" do
+    reg = %Registration{
+      connection_type: :CONNECTION_TYPE_SESSION,
+      user: "alice",
+      agent_version: "0.2.0",
+      host: %HostHardware{
+        uuid: "host-1",
+        hostname: "kvm1",
+        cpu_count: 16,
+        memory_bytes: 64 * 1024 * 1024 * 1024,
+        nics: [%NetworkInterface{name: "eno1", link_up: true, addresses: ["10.0.0.2/24"]}]
+      }
+    }
+
+    ev = Events.new_registration("svmm-agent/a", reg)
+    assert ev.type == Events.type_registration()
+    assert {:ok, ^reg} = ev |> wire() |> Events.parse_registration()
+  end
+
+  test "vm round-trips and sets the subject" do
+    vm = %Vm{change: :CHANGE_ADDED, uuid: "vm-1", name: "web", state: :STATE_RUNNING, xml: "<d/>"}
+    ev = Events.new_vm("svmm-agent/a", vm)
+
+    assert %{attr: {:ce_string, "vm-1"}} = ev.attributes["subject"]
+    assert {:ok, ^vm} = ev |> wire() |> Events.parse_vm()
+  end
+
+  test "vm_sync_complete round-trips" do
+    ev = Events.new_vm_sync_complete("svmm-agent/a", ["a", "b"])
+
+    assert {:ok, %VmSyncComplete{vm_uuids: ["a", "b"]}} =
+             ev |> wire() |> Events.parse_vm_sync_complete()
+  end
+
+  test "parsers reject other types and missing data" do
+    other = %CloudEvent{type: "x"}
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_registration(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_vm(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_vm_sync_complete(other)
+    assert {:error, :no_proto_data} = Events.parse_vm(%CloudEvent{type: Events.type_vm()})
+  end
+
+  alias Svmm.Agent.V1.CommandResult
+
+  test "commands round-trip and use the caller's id" do
+    for {ev, parser} <- [
+          {Events.new_ping("c1", "hi"), &Events.parse_ping/1},
+          {Events.new_start_vm("c1", "vm-1"), &Events.parse_start_vm/1},
+          {Events.new_stop_vm("c1", "vm-1", true), &Events.parse_stop_vm/1},
+          {Events.new_full_refresh("c1"), &Events.parse_full_refresh/1}
+        ] do
+      assert ev.id == "c1"
+      assert ev.source == "svmm-server"
+      assert {:ok, _payload} = ev |> wire() |> parser.()
+    end
+
+    assert {:ok, %{echo: "hi"}} = "c1" |> Events.new_ping("hi") |> wire() |> Events.parse_ping()
+
+    assert {:ok, %{vm_uuid: "vm-1", force: true}} =
+             "c1" |> Events.new_stop_vm("vm-1", true) |> wire() |> Events.parse_stop_vm()
+  end
+
+  test "command result carries the correlation id" do
+    result = %CommandResult{
+      status: :STATUS_ERROR,
+      error_code: :ERROR_CODE_NOT_FOUND,
+      message: "no such vm",
+      data: %{"k" => "v"}
+    }
+
+    ev = Events.new_command_result("svmm-agent/a", "cmd-123", result)
+    assert Events.correlation_id(ev) == "cmd-123"
+    assert {:ok, ^result} = ev |> wire() |> Events.parse_command_result()
+    assert ev |> wire() |> Events.correlation_id() == "cmd-123"
+    assert Events.correlation_id(%CloudEvent{}) == nil
+  end
+
+  test "command parsers reject other types" do
+    other = %CloudEvent{type: "x"}
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_ping(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_start_vm(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_stop_vm(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_full_refresh(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_command_result(other)
+  end
+
+  test "type accessors" do
+    assert Events.type_ping() == "io.svmm.command.ping.v1"
+    assert Events.type_start_vm() == "io.svmm.command.start_vm.v1"
+    assert Events.type_stop_vm() == "io.svmm.command.stop_vm.v1"
+    assert Events.type_full_refresh() == "io.svmm.command.full_refresh.v1"
+    assert Events.type_command_result() == "io.svmm.command.result.v1"
+  end
 end

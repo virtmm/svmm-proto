@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// PingCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.ping.v1" (server -> agent).
+//
+// It does nothing on the host. The agent answers with a CommandResult whose
+// `data["echo"]` is the same text, which proves the whole command round trip.
+// The command id is the CloudEvent `id`.
+message PingCommand {
+  // Text the agent echoes back. May be empty.
+  string echo = 1;
+}
