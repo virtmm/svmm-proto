@@ -11,8 +11,8 @@ import (
 	"google.golang.org/protobuf/types/known/anypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	cloudeventsv1 "github.com/propedeutica/svmm-proto/gen/go/io/cloudevents/v1"
-	agentv1 "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1"
+	cloudeventsv1 "github.com/virtmm/svmm-proto/gen/go/io/cloudevents/v1"
+	agentv1 "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1"
 )
 
 // SpecVersion is the CloudEvents specification version used on the wire.

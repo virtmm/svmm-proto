@@ -89,7 +89,7 @@ const file_svmm_agent_v1_heartbeat_proto_rawDesc = "" +
 	"\x1dsvmm/agent/v1/heartbeat.proto\x12\rsvmm.agent.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"e\n" +
 	"\tHeartbeat\x123\n" +
 	"\asent_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x06sentAt\x12#\n" +
-	"\ragent_version\x18\x02 \x01(\tR\fagentVersionBAZ?github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\ragent_version\x18\x02 \x01(\tR\fagentVersionB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_heartbeat_proto_rawDescOnce sync.Once

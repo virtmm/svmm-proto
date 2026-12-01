@@ -77,7 +77,7 @@ const file_svmm_agent_v1_command_start_vm_proto_rawDesc = "" +
 	"\n" +
 	"$svmm/agent/v1/command_start_vm.proto\x12\rsvmm.agent.v1\")\n" +
 	"\x0eStartVmCommand\x12\x17\n" +
-	"\avm_uuid\x18\x01 \x01(\tR\x06vmUuidBAZ?github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\avm_uuid\x18\x01 \x01(\tR\x06vmUuidB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_command_start_vm_proto_rawDescOnce sync.Once

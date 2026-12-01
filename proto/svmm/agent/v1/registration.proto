@@ -2,14 +2,16 @@ syntax = "proto3";
 
 package svmm.agent.v1;
 
-option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
 
 // Registration is the data payload of a CloudEvent with
 // type "io.svmm.agent.registration.v1" (agent -> server).
 //
 // The agent sends it on every (re)connection, before anything else. It tells
 // the server which libvirt connection the agent has and describes the physical
-// machine. Sending it again is how hardware changes (for example a NIC
+// machine. An agent whose libvirt is not working still sends it, with
+// libvirt_status UNAVAILABLE and no host, so the server knows the agent is there.
+// Sending it again is how hardware changes (for example a NIC
 // address) are reported. The agent identity is the CloudEvent `source`.
 message Registration {
   // How the agent is connected to libvirt.
@@ -30,8 +32,24 @@ message Registration {
   // Version of the agent software, for example "0.1.0".
   string agent_version = 3;
 
-  // The physical machine the agent runs on.
+  // The physical machine the agent runs on. Set only when libvirt works
+  // (libvirt_status OK); unset otherwise.
   HostHardware host = 4;
+
+  // Whether the agent can talk to libvirt.
+  LibvirtStatus libvirt_status = 5;
+
+  // Why libvirt is not usable. Empty when libvirt_status is OK.
+  string libvirt_error = 6;
+
+  // State of the agent's libvirt connection.
+  enum LibvirtStatus {
+    LIBVIRT_STATUS_UNSPECIFIED = 0;
+    // Libvirt answers; `host` is set.
+    LIBVIRT_STATUS_OK = 1;
+    // Libvirt cannot be used (not installed, not running, permission denied).
+    LIBVIRT_STATUS_UNAVAILABLE = 2;
+  }
 }
 
 // HostHardware describes a physical machine.

@@ -70,7 +70,7 @@ unknown event types (log and drop) so a newer peer never breaks an older one.
 // proto/svmm/agent/v1/vm_started.proto
 syntax = "proto3";
 package svmm.agent.v1;
-option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
 
 // Data of event type "io.svmm.vm.started.v1" (agent -> server).
 // The VM UUID is the CloudEvent `subject`.

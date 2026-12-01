@@ -78,7 +78,7 @@ const file_svmm_agent_v1_command_ping_proto_rawDesc = "" +
 	"\n" +
 	" svmm/agent/v1/command_ping.proto\x12\rsvmm.agent.v1\"!\n" +
 	"\vPingCommand\x12\x12\n" +
-	"\x04echo\x18\x01 \x01(\tR\x04echoBAZ?github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x04echo\x18\x01 \x01(\tR\x04echoB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_command_ping_proto_rawDescOnce sync.Once

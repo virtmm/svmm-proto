@@ -7,7 +7,7 @@
 package agentv1
 
 import (
-	v1 "github.com/propedeutica/svmm-proto/gen/go/io/cloudevents/v1"
+	v1 "github.com/virtmm/svmm-proto/gen/go/io/cloudevents/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -27,7 +27,7 @@ const file_svmm_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"\x19svmm/agent/v1/agent.proto\x12\rsvmm.agent.v1\x1a#io/cloudevents/v1/cloudevents.proto2[\n" +
 	"\fAgentService\x12K\n" +
-	"\aConnect\x12\x1d.io.cloudevents.v1.CloudEvent\x1a\x1d.io.cloudevents.v1.CloudEvent(\x010\x01BAZ?github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\aConnect\x12\x1d.io.cloudevents.v1.CloudEvent\x1a\x1d.io.cloudevents.v1.CloudEvent(\x010\x01B;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var file_svmm_agent_v1_agent_proto_goTypes = []any{
 	(*v1.CloudEvent)(nil), // 0: io.cloudevents.v1.CloudEvent

@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package svmm.agent.v1;
 
-option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
 
 // FullRefreshCommand is the data payload of a CloudEvent with type
 // "io.svmm.command.full_refresh.v1" (server -> agent).

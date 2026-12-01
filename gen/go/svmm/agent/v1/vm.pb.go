@@ -281,7 +281,7 @@ const file_svmm_agent_v1_vm_proto_rawDesc = "" +
 	"\x0eSTATE_SHUTDOWN\x10\x04\x12\x11\n" +
 	"\rSTATE_SHUTOFF\x10\x05\x12\x11\n" +
 	"\rSTATE_CRASHED\x10\x06\x12\x15\n" +
-	"\x11STATE_PMSUSPENDED\x10\aBAZ?github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x11STATE_PMSUSPENDED\x10\aB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_vm_proto_rawDescOnce sync.Once

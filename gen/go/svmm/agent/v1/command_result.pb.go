@@ -238,7 +238,7 @@ const file_svmm_agent_v1_command_result_proto_rawDesc = "" +
 	"\x1bERROR_CODE_HYPERVISOR_ERROR\x10\x03\x12\x1a\n" +
 	"\x16ERROR_CODE_UNSUPPORTED\x10\x04\x12\x16\n" +
 	"\x12ERROR_CODE_TIMEOUT\x10\x05\x12\x17\n" +
-	"\x13ERROR_CODE_INTERNAL\x10\x06BAZ?github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x13ERROR_CODE_INTERNAL\x10\x06B;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_command_result_proto_rawDescOnce sync.Once

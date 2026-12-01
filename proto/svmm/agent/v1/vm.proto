@@ -4,7 +4,7 @@ package svmm.agent.v1;
 
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
 
 // Vm is the data payload of a CloudEvent with type "io.svmm.agent.vm.v1"
 // (agent -> server). One event describes one VM (libvirt domain), so a host

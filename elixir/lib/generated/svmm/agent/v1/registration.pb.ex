@@ -12,6 +12,20 @@ defmodule Svmm.Agent.V1.Registration.ConnectionType do
   field :CONNECTION_TYPE_SESSION, 2
 end
 
+defmodule Svmm.Agent.V1.Registration.LibvirtStatus do
+  @moduledoc false
+
+  use Protobuf,
+    enum: true,
+    full_name: "svmm.agent.v1.Registration.LibvirtStatus",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :LIBVIRT_STATUS_UNSPECIFIED, 0
+  field :LIBVIRT_STATUS_OK, 1
+  field :LIBVIRT_STATUS_UNAVAILABLE, 2
+end
+
 defmodule Svmm.Agent.V1.Registration do
   @moduledoc false
 
@@ -28,6 +42,13 @@ defmodule Svmm.Agent.V1.Registration do
   field :user, 2, type: :string
   field :agent_version, 3, type: :string, json_name: "agentVersion"
   field :host, 4, type: Svmm.Agent.V1.HostHardware
+
+  field :libvirt_status, 5,
+    type: Svmm.Agent.V1.Registration.LibvirtStatus,
+    json_name: "libvirtStatus",
+    enum: true
+
+  field :libvirt_error, 6, type: :string, json_name: "libvirtError"
 end
 
 defmodule Svmm.Agent.V1.HostHardware do

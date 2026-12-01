@@ -50,13 +50,13 @@ under `gen/` or `elixir/lib/generated/`.
 **Go**
 
 ```
-go get github.com/propedeutica/svmm-proto@v0.1.0
+go get github.com/virtmm/svmm-proto@v0.1.0
 ```
 
 ```go
 import (
-    agentv1 "github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1"
-    "github.com/propedeutica/svmm-proto/events"
+    agentv1 "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1"
+    "github.com/virtmm/svmm-proto/events"
 )
 
 ev, _ := events.NewHeartbeat("svmm-agent/host-1", "0.1.0", time.Now())
@@ -66,7 +66,7 @@ ev, _ := events.NewHeartbeat("svmm-agent/host-1", "0.1.0", time.Now())
 **Elixir** (`mix.exs`)
 
 ```elixir
-{:svmm_proto, github: "propedeutica/svmm-proto", sparse: "elixir", tag: "v0.1.0"}
+{:svmm_proto, github: "virtmm/svmm-proto", sparse: "elixir", tag: "v0.1.0"}
 ```
 
 ```elixir

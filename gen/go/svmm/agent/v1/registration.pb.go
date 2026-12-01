@@ -73,12 +73,66 @@ func (Registration_ConnectionType) EnumDescriptor() ([]byte, []int) {
 	return file_svmm_agent_v1_registration_proto_rawDescGZIP(), []int{0, 0}
 }
 
+// State of the agent's libvirt connection.
+type Registration_LibvirtStatus int32
+
+const (
+	Registration_LIBVIRT_STATUS_UNSPECIFIED Registration_LibvirtStatus = 0
+	// Libvirt answers; `host` is set.
+	Registration_LIBVIRT_STATUS_OK Registration_LibvirtStatus = 1
+	// Libvirt cannot be used (not installed, not running, permission denied).
+	Registration_LIBVIRT_STATUS_UNAVAILABLE Registration_LibvirtStatus = 2
+)
+
+// Enum value maps for Registration_LibvirtStatus.
+var (
+	Registration_LibvirtStatus_name = map[int32]string{
+		0: "LIBVIRT_STATUS_UNSPECIFIED",
+		1: "LIBVIRT_STATUS_OK",
+		2: "LIBVIRT_STATUS_UNAVAILABLE",
+	}
+	Registration_LibvirtStatus_value = map[string]int32{
+		"LIBVIRT_STATUS_UNSPECIFIED": 0,
+		"LIBVIRT_STATUS_OK":          1,
+		"LIBVIRT_STATUS_UNAVAILABLE": 2,
+	}
+)
+
+func (x Registration_LibvirtStatus) Enum() *Registration_LibvirtStatus {
+	p := new(Registration_LibvirtStatus)
+	*p = x
+	return p
+}
+
+func (x Registration_LibvirtStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Registration_LibvirtStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_svmm_agent_v1_registration_proto_enumTypes[1].Descriptor()
+}
+
+func (Registration_LibvirtStatus) Type() protoreflect.EnumType {
+	return &file_svmm_agent_v1_registration_proto_enumTypes[1]
+}
+
+func (x Registration_LibvirtStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Registration_LibvirtStatus.Descriptor instead.
+func (Registration_LibvirtStatus) EnumDescriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_registration_proto_rawDescGZIP(), []int{0, 1}
+}
+
 // Registration is the data payload of a CloudEvent with
 // type "io.svmm.agent.registration.v1" (agent -> server).
 //
 // The agent sends it on every (re)connection, before anything else. It tells
 // the server which libvirt connection the agent has and describes the physical
-// machine. Sending it again is how hardware changes (for example a NIC
+// machine. An agent whose libvirt is not working still sends it, with
+// libvirt_status UNAVAILABLE and no host, so the server knows the agent is there.
+// Sending it again is how hardware changes (for example a NIC
 // address) are reported. The agent identity is the CloudEvent `source`.
 type Registration struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -88,8 +142,13 @@ type Registration struct {
 	User string `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
 	// Version of the agent software, for example "0.1.0".
 	AgentVersion string `protobuf:"bytes,3,opt,name=agent_version,json=agentVersion,proto3" json:"agent_version,omitempty"`
-	// The physical machine the agent runs on.
-	Host          *HostHardware `protobuf:"bytes,4,opt,name=host,proto3" json:"host,omitempty"`
+	// The physical machine the agent runs on. Set only when libvirt works
+	// (libvirt_status OK); unset otherwise.
+	Host *HostHardware `protobuf:"bytes,4,opt,name=host,proto3" json:"host,omitempty"`
+	// Whether the agent can talk to libvirt.
+	LibvirtStatus Registration_LibvirtStatus `protobuf:"varint,5,opt,name=libvirt_status,json=libvirtStatus,proto3,enum=svmm.agent.v1.Registration_LibvirtStatus" json:"libvirt_status,omitempty"`
+	// Why libvirt is not usable. Empty when libvirt_status is OK.
+	LibvirtError  string `protobuf:"bytes,6,opt,name=libvirt_error,json=libvirtError,proto3" json:"libvirt_error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -150,6 +209,20 @@ func (x *Registration) GetHost() *HostHardware {
 		return x.Host
 	}
 	return nil
+}
+
+func (x *Registration) GetLibvirtStatus() Registration_LibvirtStatus {
+	if x != nil {
+		return x.LibvirtStatus
+	}
+	return Registration_LIBVIRT_STATUS_UNSPECIFIED
+}
+
+func (x *Registration) GetLibvirtError() string {
+	if x != nil {
+		return x.LibvirtError
+	}
+	return ""
 }
 
 // HostHardware describes a physical machine.
@@ -393,16 +466,22 @@ var File_svmm_agent_v1_registration_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\n" +
-	" svmm/agent/v1/registration.proto\x12\rsvmm.agent.v1\"\xb9\x02\n" +
+	" svmm/agent/v1/registration.proto\x12\rsvmm.agent.v1\"\x98\x04\n" +
 	"\fRegistration\x12S\n" +
 	"\x0fconnection_type\x18\x01 \x01(\x0e2*.svmm.agent.v1.Registration.ConnectionTypeR\x0econnectionType\x12\x12\n" +
 	"\x04user\x18\x02 \x01(\tR\x04user\x12#\n" +
 	"\ragent_version\x18\x03 \x01(\tR\fagentVersion\x12/\n" +
-	"\x04host\x18\x04 \x01(\v2\x1b.svmm.agent.v1.HostHardwareR\x04host\"j\n" +
+	"\x04host\x18\x04 \x01(\v2\x1b.svmm.agent.v1.HostHardwareR\x04host\x12P\n" +
+	"\x0elibvirt_status\x18\x05 \x01(\x0e2).svmm.agent.v1.Registration.LibvirtStatusR\rlibvirtStatus\x12#\n" +
+	"\rlibvirt_error\x18\x06 \x01(\tR\flibvirtError\"j\n" +
 	"\x0eConnectionType\x12\x1f\n" +
 	"\x1bCONNECTION_TYPE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16CONNECTION_TYPE_SYSTEM\x10\x01\x12\x1b\n" +
-	"\x17CONNECTION_TYPE_SESSION\x10\x02\"\x80\x02\n" +
+	"\x17CONNECTION_TYPE_SESSION\x10\x02\"f\n" +
+	"\rLibvirtStatus\x12\x1e\n" +
+	"\x1aLIBVIRT_STATUS_UNSPECIFIED\x10\x00\x12\x15\n" +
+	"\x11LIBVIRT_STATUS_OK\x10\x01\x12\x1e\n" +
+	"\x1aLIBVIRT_STATUS_UNAVAILABLE\x10\x02\"\x80\x02\n" +
 	"\fHostHardware\x12\x12\n" +
 	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x1a\n" +
 	"\bhostname\x18\x02 \x01(\tR\bhostname\x12.\n" +
@@ -419,7 +498,7 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03mac\x18\x02 \x01(\tR\x03mac\x12\x17\n" +
 	"\alink_up\x18\x03 \x01(\bR\x06linkUp\x12\x1c\n" +
-	"\taddresses\x18\x04 \x03(\tR\taddressesBAZ?github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\taddresses\x18\x04 \x03(\tR\taddressesB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_registration_proto_rawDescOnce sync.Once
@@ -433,25 +512,27 @@ func file_svmm_agent_v1_registration_proto_rawDescGZIP() []byte {
 	return file_svmm_agent_v1_registration_proto_rawDescData
 }
 
-var file_svmm_agent_v1_registration_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_svmm_agent_v1_registration_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_svmm_agent_v1_registration_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_svmm_agent_v1_registration_proto_goTypes = []any{
 	(Registration_ConnectionType)(0), // 0: svmm.agent.v1.Registration.ConnectionType
-	(*Registration)(nil),             // 1: svmm.agent.v1.Registration
-	(*HostHardware)(nil),             // 2: svmm.agent.v1.HostHardware
-	(*OperatingSystem)(nil),          // 3: svmm.agent.v1.OperatingSystem
-	(*NetworkInterface)(nil),         // 4: svmm.agent.v1.NetworkInterface
+	(Registration_LibvirtStatus)(0),  // 1: svmm.agent.v1.Registration.LibvirtStatus
+	(*Registration)(nil),             // 2: svmm.agent.v1.Registration
+	(*HostHardware)(nil),             // 3: svmm.agent.v1.HostHardware
+	(*OperatingSystem)(nil),          // 4: svmm.agent.v1.OperatingSystem
+	(*NetworkInterface)(nil),         // 5: svmm.agent.v1.NetworkInterface
 }
 var file_svmm_agent_v1_registration_proto_depIdxs = []int32{
 	0, // 0: svmm.agent.v1.Registration.connection_type:type_name -> svmm.agent.v1.Registration.ConnectionType
-	2, // 1: svmm.agent.v1.Registration.host:type_name -> svmm.agent.v1.HostHardware
-	3, // 2: svmm.agent.v1.HostHardware.os:type_name -> svmm.agent.v1.OperatingSystem
-	4, // 3: svmm.agent.v1.HostHardware.nics:type_name -> svmm.agent.v1.NetworkInterface
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	3, // 1: svmm.agent.v1.Registration.host:type_name -> svmm.agent.v1.HostHardware
+	1, // 2: svmm.agent.v1.Registration.libvirt_status:type_name -> svmm.agent.v1.Registration.LibvirtStatus
+	4, // 3: svmm.agent.v1.HostHardware.os:type_name -> svmm.agent.v1.OperatingSystem
+	5, // 4: svmm.agent.v1.HostHardware.nics:type_name -> svmm.agent.v1.NetworkInterface
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_svmm_agent_v1_registration_proto_init() }
@@ -464,7 +545,7 @@ func file_svmm_agent_v1_registration_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_svmm_agent_v1_registration_proto_rawDesc), len(file_svmm_agent_v1_registration_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,

@@ -78,7 +78,7 @@ const file_svmm_agent_v1_vm_sync_complete_proto_rawDesc = "" +
 	"\n" +
 	"$svmm/agent/v1/vm_sync_complete.proto\x12\rsvmm.agent.v1\"+\n" +
 	"\x0eVmSyncComplete\x12\x19\n" +
-	"\bvm_uuids\x18\x01 \x03(\tR\avmUuidsBAZ?github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\bvm_uuids\x18\x01 \x03(\tR\avmUuidsB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_vm_sync_complete_proto_rawDescOnce sync.Once

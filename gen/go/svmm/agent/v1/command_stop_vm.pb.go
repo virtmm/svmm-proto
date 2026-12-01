@@ -88,7 +88,7 @@ const file_svmm_agent_v1_command_stop_vm_proto_rawDesc = "" +
 	"#svmm/agent/v1/command_stop_vm.proto\x12\rsvmm.agent.v1\">\n" +
 	"\rStopVmCommand\x12\x17\n" +
 	"\avm_uuid\x18\x01 \x01(\tR\x06vmUuid\x12\x14\n" +
-	"\x05force\x18\x02 \x01(\bR\x05forceBAZ?github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x05force\x18\x02 \x01(\bR\x05forceB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_command_stop_vm_proto_rawDescOnce sync.Once

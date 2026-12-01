@@ -68,7 +68,7 @@ var File_svmm_agent_v1_command_full_refresh_proto protoreflect.FileDescriptor
 const file_svmm_agent_v1_command_full_refresh_proto_rawDesc = "" +
 	"\n" +
 	"(svmm/agent/v1/command_full_refresh.proto\x12\rsvmm.agent.v1\"\x14\n" +
-	"\x12FullRefreshCommandBAZ?github.com/propedeutica/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x12FullRefreshCommandB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_command_full_refresh_proto_rawDescOnce sync.Once

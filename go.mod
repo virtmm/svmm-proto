@@ -1,4 +1,4 @@
-module github.com/propedeutica/svmm-proto
+module github.com/virtmm/svmm-proto
 
 go 1.26.0
 

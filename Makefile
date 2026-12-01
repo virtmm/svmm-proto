@@ -3,7 +3,7 @@
 
 PROTO_DIRS := proto third_party/cloudevents
 PROTOS := $(shell cd proto && find . -name '*.proto' | sed 's|^\./||') $(shell cd third_party/cloudevents && find . -name '*.proto' | sed 's|^\./||')
-CE_GO_PKG := github.com/propedeutica/svmm-proto/gen/go/io/cloudevents/v1;cloudeventsv1
+CE_GO_PKG := github.com/virtmm/svmm-proto/gen/go/io/cloudevents/v1;cloudeventsv1
 
 .PHONY: generate clean check
 
