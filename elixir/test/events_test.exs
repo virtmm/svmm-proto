@@ -76,6 +76,9 @@ defmodule SvmmProto.EventsTest do
           {Events.new_ping("c1", "hi"), &Events.parse_ping/1},
           {Events.new_start_vm("c1", "vm-1"), &Events.parse_start_vm/1},
           {Events.new_stop_vm("c1", "vm-1", true), &Events.parse_stop_vm/1},
+          {Events.new_reboot_vm("c1", "vm-1"), &Events.parse_reboot_vm/1},
+          {Events.new_pause_vm("c1", "vm-1"), &Events.parse_pause_vm/1},
+          {Events.new_resume_vm("c1", "vm-1"), &Events.parse_resume_vm/1},
           {Events.new_full_refresh("c1"), &Events.parse_full_refresh/1}
         ] do
       assert ev.id == "c1"
@@ -109,6 +112,9 @@ defmodule SvmmProto.EventsTest do
     assert {:error, {:unexpected_type, "x"}} = Events.parse_ping(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_start_vm(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_stop_vm(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_reboot_vm(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_pause_vm(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_resume_vm(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_full_refresh(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_command_result(other)
   end
@@ -117,6 +123,9 @@ defmodule SvmmProto.EventsTest do
     assert Events.type_ping() == "io.svmm.command.ping.v1"
     assert Events.type_start_vm() == "io.svmm.command.start_vm.v1"
     assert Events.type_stop_vm() == "io.svmm.command.stop_vm.v1"
+    assert Events.type_reboot_vm() == "io.svmm.command.reboot_vm.v1"
+    assert Events.type_pause_vm() == "io.svmm.command.pause_vm.v1"
+    assert Events.type_resume_vm() == "io.svmm.command.resume_vm.v1"
     assert Events.type_full_refresh() == "io.svmm.command.full_refresh.v1"
     assert Events.type_command_result() == "io.svmm.command.result.v1"
   end

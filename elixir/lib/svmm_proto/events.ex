@@ -11,7 +11,10 @@ defmodule SvmmProto.Events do
     CommandResult,
     FullRefreshCommand,
     Heartbeat,
+    PauseVmCommand,
     PingCommand,
+    RebootVmCommand,
+    ResumeVmCommand,
     Registration,
     StartVmCommand,
     StopVmCommand,
@@ -28,6 +31,9 @@ defmodule SvmmProto.Events do
   @type_start_vm "io.svmm.command.start_vm.v1"
   @type_stop_vm "io.svmm.command.stop_vm.v1"
   @type_full_refresh "io.svmm.command.full_refresh.v1"
+  @type_reboot_vm "io.svmm.command.reboot_vm.v1"
+  @type_pause_vm "io.svmm.command.pause_vm.v1"
+  @type_resume_vm "io.svmm.command.resume_vm.v1"
   @type_command_result "io.svmm.command.result.v1"
   @server_source "svmm-server"
 
@@ -170,6 +176,45 @@ defmodule SvmmProto.Events do
   @doc "Extracts a full_refresh payload, checking the event type."
   @spec parse_full_refresh(CloudEvent.t()) :: {:ok, FullRefreshCommand.t()} | {:error, term()}
   def parse_full_refresh(ev), do: parse(ev, @type_full_refresh, FullRefreshCommand)
+
+  @doc "Event type of a reboot_vm command."
+  @spec type_reboot_vm() :: String.t()
+  def type_reboot_vm, do: @type_reboot_vm
+
+  @doc "Builds a reboot_vm command with the given command `id`."
+  @spec new_reboot_vm(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
+  def new_reboot_vm(id, vm_uuid, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_reboot_vm, %RebootVmCommand{vm_uuid: vm_uuid}, now, id: id)
+
+  @doc "Extracts a reboot_vm payload, checking the event type."
+  @spec parse_reboot_vm(CloudEvent.t()) :: {:ok, RebootVmCommand.t()} | {:error, term()}
+  def parse_reboot_vm(ev), do: parse(ev, @type_reboot_vm, RebootVmCommand)
+
+  @doc "Event type of a pause_vm command."
+  @spec type_pause_vm() :: String.t()
+  def type_pause_vm, do: @type_pause_vm
+
+  @doc "Builds a pause_vm command with the given command `id`."
+  @spec new_pause_vm(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
+  def new_pause_vm(id, vm_uuid, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_pause_vm, %PauseVmCommand{vm_uuid: vm_uuid}, now, id: id)
+
+  @doc "Extracts a pause_vm payload, checking the event type."
+  @spec parse_pause_vm(CloudEvent.t()) :: {:ok, PauseVmCommand.t()} | {:error, term()}
+  def parse_pause_vm(ev), do: parse(ev, @type_pause_vm, PauseVmCommand)
+
+  @doc "Event type of a resume_vm command."
+  @spec type_resume_vm() :: String.t()
+  def type_resume_vm, do: @type_resume_vm
+
+  @doc "Builds a resume_vm command with the given command `id`."
+  @spec new_resume_vm(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
+  def new_resume_vm(id, vm_uuid, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_resume_vm, %ResumeVmCommand{vm_uuid: vm_uuid}, now, id: id)
+
+  @doc "Extracts a resume_vm payload, checking the event type."
+  @spec parse_resume_vm(CloudEvent.t()) :: {:ok, ResumeVmCommand.t()} | {:error, term()}
+  def parse_resume_vm(ev), do: parse(ev, @type_resume_vm, ResumeVmCommand)
 
   @doc "Builds the answer to the command `command_id`; the id goes in the `correlationid` attribute."
   @spec new_command_result(String.t(), String.t(), CommandResult.t(), DateTime.t()) ::

@@ -148,7 +148,9 @@ type Registration struct {
 	// Whether the agent can talk to libvirt.
 	LibvirtStatus Registration_LibvirtStatus `protobuf:"varint,5,opt,name=libvirt_status,json=libvirtStatus,proto3,enum=svmm.agent.v1.Registration_LibvirtStatus" json:"libvirt_status,omitempty"`
 	// Why libvirt is not usable. Empty when libvirt_status is OK.
-	LibvirtError  string `protobuf:"bytes,6,opt,name=libvirt_error,json=libvirtError,proto3" json:"libvirt_error,omitempty"`
+	LibvirtError string `protobuf:"bytes,6,opt,name=libvirt_error,json=libvirtError,proto3" json:"libvirt_error,omitempty"`
+	// What the host and its hypervisor can do. Set together with `host`.
+	Capabilities  *HostCapabilities `protobuf:"bytes,7,opt,name=capabilities,proto3" json:"capabilities,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -223,6 +225,13 @@ func (x *Registration) GetLibvirtError() string {
 		return x.LibvirtError
 	}
 	return ""
+}
+
+func (x *Registration) GetCapabilities() *HostCapabilities {
+	if x != nil {
+		return x.Capabilities
+	}
+	return nil
 }
 
 // HostHardware describes a physical machine.
@@ -462,18 +471,122 @@ func (x *NetworkInterface) GetAddresses() []string {
 	return nil
 }
 
+// HostCapabilities describes what the hypervisor on a host offers. The server
+// shows it and uses it as a feature gate. Every field is best effort: an unknown
+// value is left empty, zero or false.
+type HostCapabilities struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Version of the libvirt daemon, for example "10.10.0".
+	LibvirtVersion string `protobuf:"bytes,1,opt,name=libvirt_version,json=libvirtVersion,proto3" json:"libvirt_version,omitempty"`
+	// Hypervisor driver in use, for example "QEMU".
+	HypervisorType string `protobuf:"bytes,2,opt,name=hypervisor_type,json=hypervisorType,proto3" json:"hypervisor_type,omitempty"`
+	// Version of the hypervisor, for example "9.1.0".
+	HypervisorVersion string `protobuf:"bytes,3,opt,name=hypervisor_version,json=hypervisorVersion,proto3" json:"hypervisor_version,omitempty"`
+	// True when guests can use hardware virtualization (KVM) and not only emulation.
+	HardwareVirtualization bool `protobuf:"varint,4,opt,name=hardware_virtualization,json=hardwareVirtualization,proto3" json:"hardware_virtualization,omitempty"`
+	// Largest number of virtual CPUs one guest can have.
+	MaxVcpus uint32 `protobuf:"varint,5,opt,name=max_vcpus,json=maxVcpus,proto3" json:"max_vcpus,omitempty"`
+	// Guest architectures the hypervisor can run, for example "x86_64".
+	GuestArchitectures []string `protobuf:"bytes,6,rep,name=guest_architectures,json=guestArchitectures,proto3" json:"guest_architectures,omitempty"`
+	// Helper tools found on the host that features depend on, for example
+	// "qemu-img", "swtpm", "virtiofsd".
+	AvailableTools []string `protobuf:"bytes,7,rep,name=available_tools,json=availableTools,proto3" json:"available_tools,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *HostCapabilities) Reset() {
+	*x = HostCapabilities{}
+	mi := &file_svmm_agent_v1_registration_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HostCapabilities) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HostCapabilities) ProtoMessage() {}
+
+func (x *HostCapabilities) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_registration_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HostCapabilities.ProtoReflect.Descriptor instead.
+func (*HostCapabilities) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_registration_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *HostCapabilities) GetLibvirtVersion() string {
+	if x != nil {
+		return x.LibvirtVersion
+	}
+	return ""
+}
+
+func (x *HostCapabilities) GetHypervisorType() string {
+	if x != nil {
+		return x.HypervisorType
+	}
+	return ""
+}
+
+func (x *HostCapabilities) GetHypervisorVersion() string {
+	if x != nil {
+		return x.HypervisorVersion
+	}
+	return ""
+}
+
+func (x *HostCapabilities) GetHardwareVirtualization() bool {
+	if x != nil {
+		return x.HardwareVirtualization
+	}
+	return false
+}
+
+func (x *HostCapabilities) GetMaxVcpus() uint32 {
+	if x != nil {
+		return x.MaxVcpus
+	}
+	return 0
+}
+
+func (x *HostCapabilities) GetGuestArchitectures() []string {
+	if x != nil {
+		return x.GuestArchitectures
+	}
+	return nil
+}
+
+func (x *HostCapabilities) GetAvailableTools() []string {
+	if x != nil {
+		return x.AvailableTools
+	}
+	return nil
+}
+
 var File_svmm_agent_v1_registration_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\n" +
-	" svmm/agent/v1/registration.proto\x12\rsvmm.agent.v1\"\x98\x04\n" +
+	" svmm/agent/v1/registration.proto\x12\rsvmm.agent.v1\"\xdd\x04\n" +
 	"\fRegistration\x12S\n" +
 	"\x0fconnection_type\x18\x01 \x01(\x0e2*.svmm.agent.v1.Registration.ConnectionTypeR\x0econnectionType\x12\x12\n" +
 	"\x04user\x18\x02 \x01(\tR\x04user\x12#\n" +
 	"\ragent_version\x18\x03 \x01(\tR\fagentVersion\x12/\n" +
 	"\x04host\x18\x04 \x01(\v2\x1b.svmm.agent.v1.HostHardwareR\x04host\x12P\n" +
 	"\x0elibvirt_status\x18\x05 \x01(\x0e2).svmm.agent.v1.Registration.LibvirtStatusR\rlibvirtStatus\x12#\n" +
-	"\rlibvirt_error\x18\x06 \x01(\tR\flibvirtError\"j\n" +
+	"\rlibvirt_error\x18\x06 \x01(\tR\flibvirtError\x12C\n" +
+	"\fcapabilities\x18\a \x01(\v2\x1f.svmm.agent.v1.HostCapabilitiesR\fcapabilities\"j\n" +
 	"\x0eConnectionType\x12\x1f\n" +
 	"\x1bCONNECTION_TYPE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16CONNECTION_TYPE_SYSTEM\x10\x01\x12\x1b\n" +
@@ -498,7 +611,15 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03mac\x18\x02 \x01(\tR\x03mac\x12\x17\n" +
 	"\alink_up\x18\x03 \x01(\bR\x06linkUp\x12\x1c\n" +
-	"\taddresses\x18\x04 \x03(\tR\taddressesB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xc3\x02\n" +
+	"\x10HostCapabilities\x12'\n" +
+	"\x0flibvirt_version\x18\x01 \x01(\tR\x0elibvirtVersion\x12'\n" +
+	"\x0fhypervisor_type\x18\x02 \x01(\tR\x0ehypervisorType\x12-\n" +
+	"\x12hypervisor_version\x18\x03 \x01(\tR\x11hypervisorVersion\x127\n" +
+	"\x17hardware_virtualization\x18\x04 \x01(\bR\x16hardwareVirtualization\x12\x1b\n" +
+	"\tmax_vcpus\x18\x05 \x01(\rR\bmaxVcpus\x12/\n" +
+	"\x13guest_architectures\x18\x06 \x03(\tR\x12guestArchitectures\x12'\n" +
+	"\x0favailable_tools\x18\a \x03(\tR\x0eavailableToolsB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_registration_proto_rawDescOnce sync.Once
@@ -513,7 +634,7 @@ func file_svmm_agent_v1_registration_proto_rawDescGZIP() []byte {
 }
 
 var file_svmm_agent_v1_registration_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_svmm_agent_v1_registration_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_svmm_agent_v1_registration_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_svmm_agent_v1_registration_proto_goTypes = []any{
 	(Registration_ConnectionType)(0), // 0: svmm.agent.v1.Registration.ConnectionType
 	(Registration_LibvirtStatus)(0),  // 1: svmm.agent.v1.Registration.LibvirtStatus
@@ -521,18 +642,20 @@ var file_svmm_agent_v1_registration_proto_goTypes = []any{
 	(*HostHardware)(nil),             // 3: svmm.agent.v1.HostHardware
 	(*OperatingSystem)(nil),          // 4: svmm.agent.v1.OperatingSystem
 	(*NetworkInterface)(nil),         // 5: svmm.agent.v1.NetworkInterface
+	(*HostCapabilities)(nil),         // 6: svmm.agent.v1.HostCapabilities
 }
 var file_svmm_agent_v1_registration_proto_depIdxs = []int32{
 	0, // 0: svmm.agent.v1.Registration.connection_type:type_name -> svmm.agent.v1.Registration.ConnectionType
 	3, // 1: svmm.agent.v1.Registration.host:type_name -> svmm.agent.v1.HostHardware
 	1, // 2: svmm.agent.v1.Registration.libvirt_status:type_name -> svmm.agent.v1.Registration.LibvirtStatus
-	4, // 3: svmm.agent.v1.HostHardware.os:type_name -> svmm.agent.v1.OperatingSystem
-	5, // 4: svmm.agent.v1.HostHardware.nics:type_name -> svmm.agent.v1.NetworkInterface
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	6, // 3: svmm.agent.v1.Registration.capabilities:type_name -> svmm.agent.v1.HostCapabilities
+	4, // 4: svmm.agent.v1.HostHardware.os:type_name -> svmm.agent.v1.OperatingSystem
+	5, // 5: svmm.agent.v1.HostHardware.nics:type_name -> svmm.agent.v1.NetworkInterface
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_svmm_agent_v1_registration_proto_init() }
@@ -546,7 +669,7 @@ func file_svmm_agent_v1_registration_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_svmm_agent_v1_registration_proto_rawDesc), len(file_svmm_agent_v1_registration_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

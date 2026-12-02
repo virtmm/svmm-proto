@@ -49,6 +49,7 @@ defmodule Svmm.Agent.V1.Registration do
     enum: true
 
   field :libvirt_error, 6, type: :string, json_name: "libvirtError"
+  field :capabilities, 7, type: Svmm.Agent.V1.HostCapabilities
 end
 
 defmodule Svmm.Agent.V1.HostHardware do
@@ -93,4 +94,21 @@ defmodule Svmm.Agent.V1.NetworkInterface do
   field :mac, 2, type: :string
   field :link_up, 3, type: :bool, json_name: "linkUp"
   field :addresses, 4, repeated: true, type: :string
+end
+
+defmodule Svmm.Agent.V1.HostCapabilities do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.HostCapabilities",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :libvirt_version, 1, type: :string, json_name: "libvirtVersion"
+  field :hypervisor_type, 2, type: :string, json_name: "hypervisorType"
+  field :hypervisor_version, 3, type: :string, json_name: "hypervisorVersion"
+  field :hardware_virtualization, 4, type: :bool, json_name: "hardwareVirtualization"
+  field :max_vcpus, 5, type: :uint32, json_name: "maxVcpus"
+  field :guest_architectures, 6, repeated: true, type: :string, json_name: "guestArchitectures"
+  field :available_tools, 7, repeated: true, type: :string, json_name: "availableTools"
 end

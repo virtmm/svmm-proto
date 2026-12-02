@@ -30,6 +30,9 @@ message CommandResult {
     // The agent gave up waiting for the hypervisor.
     ERROR_CODE_TIMEOUT = 5;
     ERROR_CODE_INTERNAL = 6;
+    // The VM is in a state that does not allow the operation (for example
+    // rebooting a VM that is shut off).
+    ERROR_CODE_INVALID_STATE = 7;
   }
 
   Status status = 1;

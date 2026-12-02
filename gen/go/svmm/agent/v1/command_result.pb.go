@@ -85,6 +85,9 @@ const (
 	// The agent gave up waiting for the hypervisor.
 	CommandResult_ERROR_CODE_TIMEOUT  CommandResult_ErrorCode = 5
 	CommandResult_ERROR_CODE_INTERNAL CommandResult_ErrorCode = 6
+	// The VM is in a state that does not allow the operation (for example
+	// rebooting a VM that is shut off).
+	CommandResult_ERROR_CODE_INVALID_STATE CommandResult_ErrorCode = 7
 )
 
 // Enum value maps for CommandResult_ErrorCode.
@@ -97,6 +100,7 @@ var (
 		4: "ERROR_CODE_UNSUPPORTED",
 		5: "ERROR_CODE_TIMEOUT",
 		6: "ERROR_CODE_INTERNAL",
+		7: "ERROR_CODE_INVALID_STATE",
 	}
 	CommandResult_ErrorCode_value = map[string]int32{
 		"ERROR_CODE_UNSPECIFIED":      0,
@@ -106,6 +110,7 @@ var (
 		"ERROR_CODE_UNSUPPORTED":      4,
 		"ERROR_CODE_TIMEOUT":          5,
 		"ERROR_CODE_INTERNAL":         6,
+		"ERROR_CODE_INVALID_STATE":    7,
 	}
 )
 
@@ -217,7 +222,7 @@ var File_svmm_agent_v1_command_result_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_command_result_proto_rawDesc = "" +
 	"\n" +
-	"\"svmm/agent/v1/command_result.proto\x12\rsvmm.agent.v1\"\xb6\x04\n" +
+	"\"svmm/agent/v1/command_result.proto\x12\rsvmm.agent.v1\"\xd4\x04\n" +
 	"\rCommandResult\x12;\n" +
 	"\x06status\x18\x01 \x01(\x0e2#.svmm.agent.v1.CommandResult.StatusR\x06status\x12E\n" +
 	"\n" +
@@ -230,7 +235,7 @@ const file_svmm_agent_v1_command_result_proto_rawDesc = "" +
 	"\x06Status\x12\x16\n" +
 	"\x12STATUS_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tSTATUS_OK\x10\x01\x12\x10\n" +
-	"\fSTATUS_ERROR\x10\x02\"\xce\x01\n" +
+	"\fSTATUS_ERROR\x10\x02\"\xec\x01\n" +
 	"\tErrorCode\x12\x1a\n" +
 	"\x16ERROR_CODE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14ERROR_CODE_NOT_FOUND\x10\x01\x12\x1d\n" +
@@ -238,7 +243,8 @@ const file_svmm_agent_v1_command_result_proto_rawDesc = "" +
 	"\x1bERROR_CODE_HYPERVISOR_ERROR\x10\x03\x12\x1a\n" +
 	"\x16ERROR_CODE_UNSUPPORTED\x10\x04\x12\x16\n" +
 	"\x12ERROR_CODE_TIMEOUT\x10\x05\x12\x17\n" +
-	"\x13ERROR_CODE_INTERNAL\x10\x06B;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x13ERROR_CODE_INTERNAL\x10\x06\x12\x1c\n" +
+	"\x18ERROR_CODE_INVALID_STATE\x10\aB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_command_result_proto_rawDescOnce sync.Once

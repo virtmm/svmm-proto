@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// PauseVmCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.pause_vm.v1" (server -> agent).
+//
+// Suspends a running domain in memory. It is idempotent: pausing a paused domain succeeds. Fails with INVALID_STATE when the domain is not running. The command id is the CloudEvent `id`.
+message PauseVmCommand {
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+}

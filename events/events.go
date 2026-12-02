@@ -30,6 +30,9 @@ const (
 	TypeStartVM       = "io.svmm.command.start_vm.v1"
 	TypeStopVM        = "io.svmm.command.stop_vm.v1"
 	TypeFullRefresh   = "io.svmm.command.full_refresh.v1"
+	TypeRebootVM      = "io.svmm.command.reboot_vm.v1"
+	TypePauseVM       = "io.svmm.command.pause_vm.v1"
+	TypeResumeVM      = "io.svmm.command.resume_vm.v1"
 	TypeCommandResult = "io.svmm.command.result.v1"
 
 	// ServerSource is the CloudEvents source of everything the server sends.
@@ -181,6 +184,48 @@ func NewStopVM(vmUUID string, force bool, now time.Time) (*cloudeventsv1.CloudEv
 func ParseStopVM(ev *cloudeventsv1.CloudEvent) (*agentv1.StopVmCommand, error) {
 	out := &agentv1.StopVmCommand{}
 	if err := parse(ev, TypeStopVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewRebootVM builds a reboot_vm command. The command id is the returned event's Id.
+func NewRebootVM(vmUUID string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeRebootVM, &agentv1.RebootVmCommand{VmUuid: vmUUID}, now)
+}
+
+// ParseRebootVM extracts the reboot_vm payload, checking the event type.
+func ParseRebootVM(ev *cloudeventsv1.CloudEvent) (*agentv1.RebootVmCommand, error) {
+	out := &agentv1.RebootVmCommand{}
+	if err := parse(ev, TypeRebootVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewPauseVM builds a pause_vm command. The command id is the returned event's Id.
+func NewPauseVM(vmUUID string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypePauseVM, &agentv1.PauseVmCommand{VmUuid: vmUUID}, now)
+}
+
+// ParsePauseVM extracts the pause_vm payload, checking the event type.
+func ParsePauseVM(ev *cloudeventsv1.CloudEvent) (*agentv1.PauseVmCommand, error) {
+	out := &agentv1.PauseVmCommand{}
+	if err := parse(ev, TypePauseVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewResumeVM builds a resume_vm command. The command id is the returned event's Id.
+func NewResumeVM(vmUUID string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeResumeVM, &agentv1.ResumeVmCommand{VmUuid: vmUUID}, now)
+}
+
+// ParseResumeVM extracts the resume_vm payload, checking the event type.
+func ParseResumeVM(ev *cloudeventsv1.CloudEvent) (*agentv1.ResumeVmCommand, error) {
+	out := &agentv1.ResumeVmCommand{}
+	if err := parse(ev, TypeResumeVM, out); err != nil {
 		return nil, err
 	}
 	return out, nil

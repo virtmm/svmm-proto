@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// ResumeVmCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.resume_vm.v1" (server -> agent).
+//
+// Resumes a paused domain. It is idempotent: resuming a running domain succeeds. Fails with INVALID_STATE when the domain is shut off. The command id is the CloudEvent `id`.
+message ResumeVmCommand {
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+}

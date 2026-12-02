@@ -28,6 +28,7 @@ defmodule Svmm.Agent.V1.CommandResult.ErrorCode do
   field :ERROR_CODE_UNSUPPORTED, 4
   field :ERROR_CODE_TIMEOUT, 5
   field :ERROR_CODE_INTERNAL, 6
+  field :ERROR_CODE_INVALID_STATE, 7
 end
 
 defmodule Svmm.Agent.V1.CommandResult.DataEntry do

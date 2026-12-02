@@ -161,6 +161,19 @@ func TestCommandsRoundTrip(t *testing.T) {
 		t.Fatalf("stop = %v, %v", s, err)
 	}
 
+	reboot, _ := events.NewRebootVM("vm-1", now)
+	if r, err := events.ParseRebootVM(roundTrip(t, reboot)); err != nil || r.GetVmUuid() != "vm-1" {
+		t.Fatalf("reboot = %v, %v", r, err)
+	}
+	pause, _ := events.NewPauseVM("vm-1", now)
+	if r, err := events.ParsePauseVM(roundTrip(t, pause)); err != nil || r.GetVmUuid() != "vm-1" {
+		t.Fatalf("pause = %v, %v", r, err)
+	}
+	resume, _ := events.NewResumeVM("vm-1", now)
+	if r, err := events.ParseResumeVM(roundTrip(t, resume)); err != nil || r.GetVmUuid() != "vm-1" {
+		t.Fatalf("resume = %v, %v", r, err)
+	}
+
 	refresh, _ := events.NewFullRefresh(now)
 	if _, err := events.ParseFullRefresh(roundTrip(t, refresh)); err != nil {
 		t.Fatal(err)
@@ -201,6 +214,15 @@ func TestCommandParsersRejectOtherTypes(t *testing.T) {
 	}
 	if _, err := events.ParseStopVM(other); err == nil {
 		t.Error("stop")
+	}
+	if _, err := events.ParseRebootVM(other); err == nil {
+		t.Error("reboot")
+	}
+	if _, err := events.ParsePauseVM(other); err == nil {
+		t.Error("pause")
+	}
+	if _, err := events.ParseResumeVM(other); err == nil {
+		t.Error("resume")
 	}
 	if _, err := events.ParseFullRefresh(other); err == nil {
 		t.Error("refresh")

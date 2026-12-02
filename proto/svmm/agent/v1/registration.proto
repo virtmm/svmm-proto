@@ -42,6 +42,9 @@ message Registration {
   // Why libvirt is not usable. Empty when libvirt_status is OK.
   string libvirt_error = 6;
 
+  // What the host and its hypervisor can do. Set together with `host`.
+  HostCapabilities capabilities = 7;
+
   // State of the agent's libvirt connection.
   enum LibvirtStatus {
     LIBVIRT_STATUS_UNSPECIFIED = 0;
@@ -96,4 +99,31 @@ message NetworkInterface {
   bool link_up = 3;
   // Configured addresses in CIDR notation, for example "192.168.1.10/24".
   repeated string addresses = 4;
+}
+
+// HostCapabilities describes what the hypervisor on a host offers. The server
+// shows it and uses it as a feature gate. Every field is best effort: an unknown
+// value is left empty, zero or false.
+message HostCapabilities {
+  // Version of the libvirt daemon, for example "10.10.0".
+  string libvirt_version = 1;
+
+  // Hypervisor driver in use, for example "QEMU".
+  string hypervisor_type = 2;
+
+  // Version of the hypervisor, for example "9.1.0".
+  string hypervisor_version = 3;
+
+  // True when guests can use hardware virtualization (KVM) and not only emulation.
+  bool hardware_virtualization = 4;
+
+  // Largest number of virtual CPUs one guest can have.
+  uint32 max_vcpus = 5;
+
+  // Guest architectures the hypervisor can run, for example "x86_64".
+  repeated string guest_architectures = 6;
+
+  // Helper tools found on the host that features depend on, for example
+  // "qemu-img", "swtpm", "virtiofsd".
+  repeated string available_tools = 7;
 }

@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// RebootVmCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.reboot_vm.v1" (server -> agent).
+//
+// Asks a running domain to reboot (graceful, through ACPI or the guest agent). Fails with INVALID_STATE when the domain is not running. The command id is the CloudEvent `id`.
+message RebootVmCommand {
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+}
