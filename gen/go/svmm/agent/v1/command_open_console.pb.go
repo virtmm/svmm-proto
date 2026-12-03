@@ -28,6 +28,10 @@ const (
 	OpenConsoleCommand_KIND_UNSPECIFIED OpenConsoleCommand_Kind = 0
 	// The graphical console (RFB over the VM's VNC endpoint).
 	OpenConsoleCommand_KIND_VNC OpenConsoleCommand_Kind = 1
+	// The text console of the VM's first `<console type="pty">`: a byte stream to
+	// the guest's serial port. The agent opens it with libvirt, not through a
+	// local socket, so it works on system and session connections.
+	OpenConsoleCommand_KIND_SERIAL OpenConsoleCommand_Kind = 2
 )
 
 // Enum value maps for OpenConsoleCommand_Kind.
@@ -35,10 +39,12 @@ var (
 	OpenConsoleCommand_Kind_name = map[int32]string{
 		0: "KIND_UNSPECIFIED",
 		1: "KIND_VNC",
+		2: "KIND_SERIAL",
 	}
 	OpenConsoleCommand_Kind_value = map[string]int32{
 		"KIND_UNSPECIFIED": 0,
 		"KIND_VNC":         1,
+		"KIND_SERIAL":      2,
 	}
 )
 
@@ -74,7 +80,7 @@ func (OpenConsoleCommand_Kind) EnumDescriptor() ([]byte, []int) {
 //
 // Asks the agent to open a console tunnel to one VM. The agent answers with a
 // normal command result: OK once it has found the VM's console endpoint and will
-// open the tunnel, or an error (VM not found, not running, no VNC, VNC reachable
+// open the tunnel, or an error (VM not found, not running, no such console, VNC reachable
 // from the network). After an OK it opens the AgentService/ConsoleTunnel stream
 // and sends `session_key` as the first frame. The command id is the CloudEvent `id`.
 type OpenConsoleCommand struct {
@@ -144,15 +150,16 @@ var File_svmm_agent_v1_command_open_console_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_command_open_console_proto_rawDesc = "" +
 	"\n" +
-	"(svmm/agent/v1/command_open_console.proto\x12\rsvmm.agent.v1\"\xb6\x01\n" +
+	"(svmm/agent/v1/command_open_console.proto\x12\rsvmm.agent.v1\"\xc7\x01\n" +
 	"\x12OpenConsoleCommand\x12\x17\n" +
 	"\avm_uuid\x18\x01 \x01(\tR\x06vmUuid\x12:\n" +
 	"\x04kind\x18\x02 \x01(\x0e2&.svmm.agent.v1.OpenConsoleCommand.KindR\x04kind\x12\x1f\n" +
 	"\vsession_key\x18\x03 \x01(\tR\n" +
-	"sessionKey\"*\n" +
+	"sessionKey\";\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\f\n" +
-	"\bKIND_VNC\x10\x01B;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\bKIND_VNC\x10\x01\x12\x0f\n" +
+	"\vKIND_SERIAL\x10\x02B;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_command_open_console_proto_rawDescOnce sync.Once

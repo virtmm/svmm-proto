@@ -95,7 +95,39 @@ defmodule SvmmProto.EventsTest do
 
   test "open_console carries the VM, kind and session key" do
     assert {:ok, %{vm_uuid: "vm-1", kind: :KIND_VNC, session_key: "key"}} =
-             "c1" |> Events.new_open_console("vm-1", "key") |> wire() |> Events.parse_open_console()
+             "c1"
+             |> Events.new_open_console("vm-1", "key")
+             |> wire()
+             |> Events.parse_open_console()
+  end
+
+  test "open_console can ask for the serial console" do
+    assert {:ok, %{kind: :KIND_SERIAL}} =
+             "c1"
+             |> Events.new_open_console("vm-1", "key", :serial)
+             |> wire()
+             |> Events.parse_open_console()
+  end
+
+  test "define_vm and create_vm carry their payload" do
+    assert {:ok, %{xml: "<domain/>", start: true}} =
+             "c1" |> Events.new_define_vm("<domain/>", true) |> wire() |> Events.parse_define_vm()
+
+    spec = %Svmm.Agent.V1.VmSpec{
+      name: "web1",
+      memory_bytes: 1_073_741_824,
+      vcpus: 2,
+      firmware: :FIRMWARE_UEFI,
+      disk: %Svmm.Agent.V1.VmSpec.Disk{kind: :KIND_NEW_QCOW2, size_bytes: 10_737_418_240},
+      source: %Svmm.Agent.V1.VmSpec.InstallSource{kind: :KIND_ISO, path: "/isos/a.iso"},
+      vnc: true
+    }
+
+    assert {:ok, %{start: false, spec: %{name: "web1", vcpus: 2, vnc: true} = got}} =
+             "c1" |> Events.new_create_vm(spec, false) |> wire() |> Events.parse_create_vm()
+
+    assert got.disk.kind == :KIND_NEW_QCOW2
+    assert got.source.path == "/isos/a.iso"
   end
 
   test "command result carries the correlation id" do
@@ -122,6 +154,8 @@ defmodule SvmmProto.EventsTest do
     assert {:error, {:unexpected_type, "x"}} = Events.parse_pause_vm(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_resume_vm(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_open_console(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_define_vm(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_create_vm(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_full_refresh(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_command_result(other)
   end

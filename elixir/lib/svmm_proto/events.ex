@@ -11,6 +11,8 @@ defmodule SvmmProto.Events do
     CommandResult,
     FullRefreshCommand,
     Heartbeat,
+    CreateVmCommand,
+    DefineVmCommand,
     OpenConsoleCommand,
     PauseVmCommand,
     PingCommand,
@@ -36,6 +38,8 @@ defmodule SvmmProto.Events do
   @type_pause_vm "io.svmm.command.pause_vm.v1"
   @type_resume_vm "io.svmm.command.resume_vm.v1"
   @type_open_console "io.svmm.command.open_console.v1"
+  @type_define_vm "io.svmm.command.define_vm.v1"
+  @type_create_vm "io.svmm.command.create_vm.v1"
   @type_command_result "io.svmm.command.result.v1"
   @server_source "svmm-server"
 
@@ -186,7 +190,8 @@ defmodule SvmmProto.Events do
   @doc "Builds a reboot_vm command with the given command `id`."
   @spec new_reboot_vm(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
   def new_reboot_vm(id, vm_uuid, %DateTime{} = now \\ DateTime.utc_now()),
-    do: new_event(@server_source, @type_reboot_vm, %RebootVmCommand{vm_uuid: vm_uuid}, now, id: id)
+    do:
+      new_event(@server_source, @type_reboot_vm, %RebootVmCommand{vm_uuid: vm_uuid}, now, id: id)
 
   @doc "Extracts a reboot_vm payload, checking the event type."
   @spec parse_reboot_vm(CloudEvent.t()) :: {:ok, RebootVmCommand.t()} | {:error, term()}
@@ -212,7 +217,8 @@ defmodule SvmmProto.Events do
   @doc "Builds a resume_vm command with the given command `id`."
   @spec new_resume_vm(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
   def new_resume_vm(id, vm_uuid, %DateTime{} = now \\ DateTime.utc_now()),
-    do: new_event(@server_source, @type_resume_vm, %ResumeVmCommand{vm_uuid: vm_uuid}, now, id: id)
+    do:
+      new_event(@server_source, @type_resume_vm, %ResumeVmCommand{vm_uuid: vm_uuid}, now, id: id)
 
   @doc "Extracts a resume_vm payload, checking the event type."
   @spec parse_resume_vm(CloudEvent.t()) :: {:ok, ResumeVmCommand.t()} | {:error, term()}
@@ -222,21 +228,77 @@ defmodule SvmmProto.Events do
   @spec type_open_console() :: String.t()
   def type_open_console, do: @type_open_console
 
-  @doc "Builds an open_console command (VNC) with the given command `id` and tunnel `session_key`."
-  @spec new_open_console(String.t(), String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
-  def new_open_console(id, vm_uuid, session_key, %DateTime{} = now \\ DateTime.utc_now()),
-    do:
-      new_event(
-        @server_source,
-        @type_open_console,
-        %OpenConsoleCommand{vm_uuid: vm_uuid, kind: :KIND_VNC, session_key: session_key},
-        now,
-        id: id
+  @doc """
+  Builds an open_console command with the given command `id` and tunnel `session_key`.
+  `kind` is `:vnc` (default) or `:serial`.
+  """
+  @spec new_open_console(String.t(), String.t(), String.t(), :vnc | :serial, DateTime.t()) ::
+          CloudEvent.t()
+  def new_open_console(
+        id,
+        vm_uuid,
+        session_key,
+        kind \\ :vnc,
+        %DateTime{} = now \\ DateTime.utc_now()
       )
+      when kind in [:vnc, :serial],
+      do:
+        new_event(
+          @server_source,
+          @type_open_console,
+          %OpenConsoleCommand{
+            vm_uuid: vm_uuid,
+            kind: if(kind == :serial, do: :KIND_SERIAL, else: :KIND_VNC),
+            session_key: session_key
+          },
+          now,
+          id: id
+        )
 
   @doc "Extracts an open_console payload, checking the event type."
   @spec parse_open_console(CloudEvent.t()) :: {:ok, OpenConsoleCommand.t()} | {:error, term()}
   def parse_open_console(ev), do: parse(ev, @type_open_console, OpenConsoleCommand)
+
+  @doc "Event type of a define_vm command."
+  @spec type_define_vm() :: String.t()
+  def type_define_vm, do: @type_define_vm
+
+  @doc "Event type of a create_vm command."
+  @spec type_create_vm() :: String.t()
+  def type_create_vm, do: @type_create_vm
+
+  @doc "Builds a define_vm command with the given command `id`."
+  @spec new_define_vm(String.t(), String.t(), boolean(), DateTime.t()) :: CloudEvent.t()
+  def new_define_vm(id, xml, start, %DateTime{} = now \\ DateTime.utc_now()),
+    do:
+      new_event(@server_source, @type_define_vm, %DefineVmCommand{xml: xml, start: start}, now,
+        id: id
+      )
+
+  @doc "Extracts a define_vm payload, checking the event type."
+  @spec parse_define_vm(CloudEvent.t()) :: {:ok, DefineVmCommand.t()} | {:error, term()}
+  def parse_define_vm(ev), do: parse(ev, @type_define_vm, DefineVmCommand)
+
+  @doc "Builds a create_vm command with the given command `id` from a `Svmm.Agent.V1.VmSpec`."
+  @spec new_create_vm(String.t(), struct(), boolean(), DateTime.t()) :: CloudEvent.t()
+  def new_create_vm(
+        id,
+        %Svmm.Agent.V1.VmSpec{} = spec,
+        start,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do:
+        new_event(
+          @server_source,
+          @type_create_vm,
+          %CreateVmCommand{spec: spec, start: start},
+          now,
+          id: id
+        )
+
+  @doc "Extracts a create_vm payload, checking the event type."
+  @spec parse_create_vm(CloudEvent.t()) :: {:ok, CreateVmCommand.t()} | {:error, term()}
+  def parse_create_vm(ev), do: parse(ev, @type_create_vm, CreateVmCommand)
 
   @doc "Builds the answer to the command `command_id`; the id goes in the `correlationid` attribute."
   @spec new_command_result(String.t(), String.t(), CommandResult.t(), DateTime.t()) ::

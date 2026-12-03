@@ -9,6 +9,7 @@ defmodule Svmm.Agent.V1.OpenConsoleCommand.Kind do
 
   field :KIND_UNSPECIFIED, 0
   field :KIND_VNC, 1
+  field :KIND_SERIAL, 2
 end
 
 defmodule Svmm.Agent.V1.OpenConsoleCommand do

@@ -34,6 +34,8 @@ const (
 	TypePauseVM       = "io.svmm.command.pause_vm.v1"
 	TypeResumeVM      = "io.svmm.command.resume_vm.v1"
 	TypeOpenConsole   = "io.svmm.command.open_console.v1"
+	TypeDefineVM      = "io.svmm.command.define_vm.v1"
+	TypeCreateVM      = "io.svmm.command.create_vm.v1"
 	TypeCommandResult = "io.svmm.command.result.v1"
 
 	// ServerSource is the CloudEvents source of everything the server sends.
@@ -286,4 +288,32 @@ func ParseCommandResult(ev *cloudeventsv1.CloudEvent) (*agentv1.CommandResult, e
 // CorrelationID returns the id of the command a result answers, or "" if unset.
 func CorrelationID(ev *cloudeventsv1.CloudEvent) string {
 	return ev.GetAttributes()[attrCorrelationID].GetCeString()
+}
+
+// NewDefineVM builds a define_vm command. The command id is the returned event's Id.
+func NewDefineVM(xml string, start bool, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeDefineVM, &agentv1.DefineVmCommand{Xml: xml, Start: start}, now)
+}
+
+// ParseDefineVM extracts the define_vm payload, checking the event type.
+func ParseDefineVM(ev *cloudeventsv1.CloudEvent) (*agentv1.DefineVmCommand, error) {
+	out := &agentv1.DefineVmCommand{}
+	if err := parse(ev, TypeDefineVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewCreateVM builds a create_vm command. The command id is the returned event's Id.
+func NewCreateVM(spec *agentv1.VmSpec, start bool, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeCreateVM, &agentv1.CreateVmCommand{Spec: spec, Start: start}, now)
+}
+
+// ParseCreateVM extracts the create_vm payload, checking the event type.
+func ParseCreateVM(ev *cloudeventsv1.CloudEvent) (*agentv1.CreateVmCommand, error) {
+	out := &agentv1.CreateVmCommand{}
+	if err := parse(ev, TypeCreateVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }

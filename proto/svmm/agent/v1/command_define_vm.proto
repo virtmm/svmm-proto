@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// DefineVmCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.define_vm.v1" (server -> agent).
+//
+// Defines a persistent domain from libvirt domain XML exactly as given, and
+// optionally starts it. The agent does not rewrite the XML. A successful result
+// carries the new domain's `vm_uuid` and `name` in its data. When the domain was
+// defined but could not be started the result is an error and still carries
+// `vm_uuid`. The command id is the CloudEvent `id`.
+message DefineVmCommand {
+  // Libvirt domain XML.
+  string xml = 1;
+
+  // Start the domain after defining it.
+  bool start = 2;
+}

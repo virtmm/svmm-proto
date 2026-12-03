@@ -9,7 +9,7 @@ option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
 //
 // Asks the agent to open a console tunnel to one VM. The agent answers with a
 // normal command result: OK once it has found the VM's console endpoint and will
-// open the tunnel, or an error (VM not found, not running, no VNC, VNC reachable
+// open the tunnel, or an error (VM not found, not running, no such console, VNC reachable
 // from the network). After an OK it opens the AgentService/ConsoleTunnel stream
 // and sends `session_key` as the first frame. The command id is the CloudEvent `id`.
 message OpenConsoleCommand {
@@ -18,6 +18,10 @@ message OpenConsoleCommand {
     KIND_UNSPECIFIED = 0;
     // The graphical console (RFB over the VM's VNC endpoint).
     KIND_VNC = 1;
+    // The text console of the VM's first `<console type="pty">`: a byte stream to
+    // the guest's serial port. The agent opens it with libvirt, not through a
+    // local socket, so it works on system and session connections.
+    KIND_SERIAL = 2;
   }
 
   // Libvirt domain UUID.

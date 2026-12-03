@@ -32,6 +32,8 @@ server's TTL (60 s) is reported as timed out.
 | `io.svmm.command.pause_vm.v1` | server → agent | `svmm.agent.v1.PauseVmCommand` (`vm_uuid`). Idempotent; INVALID_STATE unless running or paused. |
 | `io.svmm.command.resume_vm.v1` | server → agent | `svmm.agent.v1.ResumeVmCommand` (`vm_uuid`). Idempotent; INVALID_STATE when shut off. |
 | `io.svmm.command.open_console.v1` | server → agent | `svmm.agent.v1.OpenConsoleCommand` (`vm_uuid`, `kind`, `session_key`). OK means the agent will open `AgentService/ConsoleTunnel`. |
+| `io.svmm.command.define_vm.v1` | server → agent | `svmm.agent.v1.DefineVmCommand` (`xml`, `start`). Defines the XML as given. The result data has `vm_uuid` and `name`. |
+| `io.svmm.command.create_vm.v1` | server → agent | `svmm.agent.v1.CreateVmCommand` (`spec` = `VmSpec`, `start`). The agent builds the XML. Same result data. |
 | `io.svmm.command.full_refresh.v1` | server → agent | `svmm.agent.v1.FullRefreshCommand`. After the result the agent resends registration, VMs and sync. |
 | `io.svmm.command.result.v1` | agent → server | `svmm.agent.v1.CommandResult` (`status`, `error_code`, `message`, `data`). |
 

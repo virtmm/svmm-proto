@@ -180,6 +180,24 @@ func TestCommandsRoundTrip(t *testing.T) {
 		t.Fatalf("open_console = %v, %v", c, err)
 	}
 
+	def, _ := events.NewDefineVM("<domain/>", true, now)
+	if d, err := events.ParseDefineVM(roundTrip(t, def)); err != nil || d.GetXml() != "<domain/>" || !d.GetStart() {
+		t.Fatalf("define = %v, %v", d, err)
+	}
+
+	spec := &agentv1.VmSpec{
+		Name: "web1", MemoryBytes: 1 << 30, Vcpus: 2, Firmware: agentv1.VmSpec_FIRMWARE_UEFI,
+		Disk:   &agentv1.VmSpec_Disk{Kind: agentv1.VmSpec_Disk_KIND_NEW_QCOW2, SizeBytes: 10 << 30, Pool: "default"},
+		Source: &agentv1.VmSpec_InstallSource{Kind: agentv1.VmSpec_InstallSource_KIND_ISO, Path: "/isos/a.iso"},
+		Vnc:    true, Serial: true,
+	}
+	cr, _ := events.NewCreateVM(spec, true, now)
+	if c, err := events.ParseCreateVM(roundTrip(t, cr)); err != nil || c.GetSpec().GetName() != "web1" ||
+		c.GetSpec().GetDisk().GetSizeBytes() != 10<<30 || c.GetSpec().GetSource().GetPath() != "/isos/a.iso" ||
+		!c.GetStart() || !c.GetSpec().GetSerial() {
+		t.Fatalf("create = %v, %v", c, err)
+	}
+
 	refresh, _ := events.NewFullRefresh(now)
 	if _, err := events.ParseFullRefresh(roundTrip(t, refresh)); err != nil {
 		t.Fatal(err)
@@ -229,6 +247,12 @@ func TestCommandParsersRejectOtherTypes(t *testing.T) {
 	}
 	if _, err := events.ParseResumeVM(other); err == nil {
 		t.Error("resume")
+	}
+	if _, err := events.ParseDefineVM(other); err == nil {
+		t.Error("define")
+	}
+	if _, err := events.ParseCreateVM(other); err == nil {
+		t.Error("create")
 	}
 	if _, err := events.ParseOpenConsole(other); err == nil {
 		t.Error("open_console")

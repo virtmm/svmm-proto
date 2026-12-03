@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// CreateVmCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.create_vm.v1" (server -> agent).
+//
+// Creates a VM from a few options. The agent builds the domain XML itself (no
+// virt-install), creates the disk volume when asked to, defines the domain and
+// optionally starts it. The result is as for DefineVmCommand: `vm_uuid` and `name`
+// in its data. The command id is the CloudEvent `id`.
+message CreateVmCommand {
+  VmSpec spec = 1;
+
+  // Start the VM after creating it.
+  bool start = 2;
+}
+
+// VmSpec describes the VM to create.
+message VmSpec {
+  // Domain name: letters, digits, '.', '_' and '-', at most 64 characters.
+  string name = 1;
+
+  // Memory in bytes, at least 64 MiB.
+  uint64 memory_bytes = 2;
+
+  // Number of virtual CPUs, at least 1.
+  uint32 vcpus = 3;
+
+  // Operating system short id, for example "fedora40". Only recorded in the
+  // domain metadata; it does not change the hardware.
+  string os_variant = 4;
+
+  enum Firmware {
+    FIRMWARE_UNSPECIFIED = 0;
+    FIRMWARE_BIOS = 1;
+    FIRMWARE_UEFI = 2;
+  }
+  Firmware firmware = 5;
+
+  // The VM's disk. Unset means a new qcow2 volume with default size and pool.
+  Disk disk = 6;
+
+  // What the VM boots from first. Unset means the disk.
+  InstallSource source = 7;
+
+  // Libvirt network the NIC attaches to. Empty means "default".
+  string network = 8;
+
+  // A VNC display listening on 127.0.0.1 only (the web console relays it).
+  bool vnc = 9;
+
+  // A pty serial console (the web serial console opens it).
+  bool serial = 10;
+
+  message Disk {
+    enum Kind {
+      KIND_UNSPECIFIED = 0;
+      // A new qcow2 volume created in `pool`.
+      KIND_NEW_QCOW2 = 1;
+      // A new raw volume created in `pool`.
+      KIND_NEW_RAW = 2;
+      // An existing image at `path` on the host.
+      KIND_EXISTING = 3;
+      // No disk.
+      KIND_NONE = 4;
+    }
+    Kind kind = 1;
+
+    // Size of a new volume in bytes.
+    uint64 size_bytes = 2;
+
+    // Storage pool for a new volume. Empty means "default".
+    string pool = 3;
+
+    // Absolute path of an existing image (KIND_EXISTING).
+    string path = 4;
+  }
+
+  message InstallSource {
+    enum Kind {
+      KIND_UNSPECIFIED = 0;
+      // Boot from the disk only.
+      KIND_NONE = 1;
+      // Attach the ISO at `path` as a CD-ROM and boot from it first.
+      KIND_ISO = 2;
+      // Boot from the network (PXE) first.
+      KIND_PXE = 3;
+    }
+    Kind kind = 1;
+
+    // Absolute path of the ISO on the host (KIND_ISO).
+    string path = 2;
+  }
+}
