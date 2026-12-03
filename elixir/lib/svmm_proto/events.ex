@@ -22,7 +22,8 @@ defmodule SvmmProto.Events do
     StartVmCommand,
     StopVmCommand,
     Vm,
-    VmSyncComplete
+    VmSyncComplete,
+    VmUsage
   }
 
   @spec_version "1.0"
@@ -30,6 +31,7 @@ defmodule SvmmProto.Events do
   @type_registration "io.svmm.agent.registration.v1"
   @type_vm "io.svmm.agent.vm.v1"
   @type_vm_sync_complete "io.svmm.agent.vm_sync_complete.v1"
+  @type_vm_usage "io.svmm.agent.vm_usage.v1"
   @type_ping "io.svmm.command.ping.v1"
   @type_start_vm "io.svmm.command.start_vm.v1"
   @type_stop_vm "io.svmm.command.stop_vm.v1"
@@ -62,6 +64,9 @@ defmodule SvmmProto.Events do
   @doc "Event type that ends a full VM refresh."
   @spec type_vm_sync_complete() :: String.t()
   def type_vm_sync_complete, do: @type_vm_sync_complete
+
+  @spec type_vm_usage() :: String.t()
+  def type_vm_usage, do: @type_vm_usage
 
   @doc "Builds a heartbeat CloudEvent. `source` is `svmm-agent/<agent-id>` for agents."
   @spec new_heartbeat(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
@@ -113,6 +118,15 @@ defmodule SvmmProto.Events do
   @doc "Extracts the sync-complete payload, checking the event type."
   @spec parse_vm_sync_complete(CloudEvent.t()) :: {:ok, VmSyncComplete.t()} | {:error, term()}
   def parse_vm_sync_complete(ev), do: parse(ev, @type_vm_sync_complete, VmSyncComplete)
+
+  @doc "Builds the periodic usage report from a list of `Svmm.Agent.V1.VmUsage.Sample`."
+  @spec new_vm_usage(String.t(), [struct()], DateTime.t()) :: CloudEvent.t()
+  def new_vm_usage(source, samples, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(source, @type_vm_usage, %VmUsage{samples: samples}, now)
+
+  @doc "Extracts the usage payload, checking the event type."
+  @spec parse_vm_usage(CloudEvent.t()) :: {:ok, VmUsage.t()} | {:error, term()}
+  def parse_vm_usage(ev), do: parse(ev, @type_vm_usage, VmUsage)
 
   # --- Commands (server -> agent) and their result (agent -> server) ---
 

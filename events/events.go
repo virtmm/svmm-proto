@@ -24,6 +24,7 @@ const (
 	TypeRegistration   = "io.svmm.agent.registration.v1"
 	TypeVM             = "io.svmm.agent.vm.v1"
 	TypeVMSyncComplete = "io.svmm.agent.vm_sync_complete.v1"
+	TypeVMUsage        = "io.svmm.agent.vm_usage.v1"
 
 	// Commands (server -> agent) and their result (agent -> server).
 	TypePing          = "io.svmm.command.ping.v1"
@@ -145,6 +146,20 @@ func NewVMSyncComplete(source string, vmUUIDs []string, now time.Time) (*cloudev
 func ParseVMSyncComplete(ev *cloudeventsv1.CloudEvent) (*agentv1.VmSyncComplete, error) {
 	out := &agentv1.VmSyncComplete{}
 	if err := parse(ev, TypeVMSyncComplete, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewVMUsage builds the periodic usage report.
+func NewVMUsage(source string, samples []*agentv1.VmUsage_Sample, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(source, TypeVMUsage, &agentv1.VmUsage{Samples: samples}, now)
+}
+
+// ParseVMUsage extracts the usage payload, checking the event type.
+func ParseVMUsage(ev *cloudeventsv1.CloudEvent) (*agentv1.VmUsage, error) {
+	out := &agentv1.VmUsage{}
+	if err := parse(ev, TypeVMUsage, out); err != nil {
 		return nil, err
 	}
 	return out, nil

@@ -491,8 +491,10 @@ type HostCapabilities struct {
 	// Helper tools found on the host that features depend on, for example
 	// "qemu-img", "swtpm", "virtiofsd".
 	AvailableTools []string `protobuf:"bytes,7,rep,name=available_tools,json=availableTools,proto3" json:"available_tools,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// What a guest can use on this host. Unset when libvirt could not say.
+	Domain        *DomainCapabilities `protobuf:"bytes,8,opt,name=domain,proto3" json:"domain,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *HostCapabilities) Reset() {
@@ -574,6 +576,176 @@ func (x *HostCapabilities) GetAvailableTools() []string {
 	return nil
 }
 
+func (x *HostCapabilities) GetDomain() *DomainCapabilities {
+	if x != nil {
+		return x.Domain
+	}
+	return nil
+}
+
+// DomainCapabilities is what libvirt says a guest of one architecture and machine
+// type can use (virConnectGetDomainCapabilities, plus the snapshot features of the
+// hypervisor's capabilities). It gates features in the UI: no TPM option on a host
+// that cannot offer one, no UEFI without firmware installed. The agent describes
+// the architecture it builds VMs for (the host's own).
+type DomainCapabilities struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Architecture and machine type described, for example "x86_64" and "q35".
+	Arch    string `protobuf:"bytes,1,opt,name=arch,proto3" json:"arch,omitempty"`
+	Machine string `protobuf:"bytes,2,opt,name=machine,proto3" json:"machine,omitempty"`
+	// Largest vCPU count of one guest of this machine type.
+	MaxVcpus uint32 `protobuf:"varint,3,opt,name=max_vcpus,json=maxVcpus,proto3" json:"max_vcpus,omitempty"`
+	// True when the hypervisor can load firmware (UEFI) for this machine.
+	Uefi bool `protobuf:"varint,4,opt,name=uefi,proto3" json:"uefi,omitempty"`
+	// Firmware kinds the host knows, for example "bios", "efi".
+	FirmwareValues []string `protobuf:"bytes,5,rep,name=firmware_values,json=firmwareValues,proto3" json:"firmware_values,omitempty"`
+	// Named CPU models usable in custom mode, and the model of "host-model".
+	CpuModels    []string `protobuf:"bytes,6,rep,name=cpu_models,json=cpuModels,proto3" json:"cpu_models,omitempty"`
+	CpuHostModel string   `protobuf:"bytes,7,opt,name=cpu_host_model,json=cpuHostModel,proto3" json:"cpu_host_model,omitempty"`
+	// Disk bus types guests can use, for example "virtio", "sata", "scsi", "usb".
+	DiskBusTypes []string `protobuf:"bytes,8,rep,name=disk_bus_types,json=diskBusTypes,proto3" json:"disk_bus_types,omitempty"`
+	// Graphics types: whether the hypervisor supports SPICE or VNC.
+	Spice bool `protobuf:"varint,9,opt,name=spice,proto3" json:"spice,omitempty"`
+	Vnc   bool `protobuf:"varint,10,opt,name=vnc,proto3" json:"vnc,omitempty"`
+	// True when a virtual TPM can be added (TPM models listed by libvirt).
+	Tpm bool `protobuf:"varint,11,opt,name=tpm,proto3" json:"tpm,omitempty"`
+	// Network interface backends beyond the defaults, for example "passt".
+	InterfaceBackends []string `protobuf:"bytes,12,rep,name=interface_backends,json=interfaceBackends,proto3" json:"interface_backends,omitempty"`
+	// Snapshot support of the hypervisor for this guest type.
+	DiskSnapshot     bool `protobuf:"varint,13,opt,name=disk_snapshot,json=diskSnapshot,proto3" json:"disk_snapshot,omitempty"`
+	ExternalSnapshot bool `protobuf:"varint,14,opt,name=external_snapshot,json=externalSnapshot,proto3" json:"external_snapshot,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *DomainCapabilities) Reset() {
+	*x = DomainCapabilities{}
+	mi := &file_svmm_agent_v1_registration_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DomainCapabilities) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DomainCapabilities) ProtoMessage() {}
+
+func (x *DomainCapabilities) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_registration_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DomainCapabilities.ProtoReflect.Descriptor instead.
+func (*DomainCapabilities) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_registration_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *DomainCapabilities) GetArch() string {
+	if x != nil {
+		return x.Arch
+	}
+	return ""
+}
+
+func (x *DomainCapabilities) GetMachine() string {
+	if x != nil {
+		return x.Machine
+	}
+	return ""
+}
+
+func (x *DomainCapabilities) GetMaxVcpus() uint32 {
+	if x != nil {
+		return x.MaxVcpus
+	}
+	return 0
+}
+
+func (x *DomainCapabilities) GetUefi() bool {
+	if x != nil {
+		return x.Uefi
+	}
+	return false
+}
+
+func (x *DomainCapabilities) GetFirmwareValues() []string {
+	if x != nil {
+		return x.FirmwareValues
+	}
+	return nil
+}
+
+func (x *DomainCapabilities) GetCpuModels() []string {
+	if x != nil {
+		return x.CpuModels
+	}
+	return nil
+}
+
+func (x *DomainCapabilities) GetCpuHostModel() string {
+	if x != nil {
+		return x.CpuHostModel
+	}
+	return ""
+}
+
+func (x *DomainCapabilities) GetDiskBusTypes() []string {
+	if x != nil {
+		return x.DiskBusTypes
+	}
+	return nil
+}
+
+func (x *DomainCapabilities) GetSpice() bool {
+	if x != nil {
+		return x.Spice
+	}
+	return false
+}
+
+func (x *DomainCapabilities) GetVnc() bool {
+	if x != nil {
+		return x.Vnc
+	}
+	return false
+}
+
+func (x *DomainCapabilities) GetTpm() bool {
+	if x != nil {
+		return x.Tpm
+	}
+	return false
+}
+
+func (x *DomainCapabilities) GetInterfaceBackends() []string {
+	if x != nil {
+		return x.InterfaceBackends
+	}
+	return nil
+}
+
+func (x *DomainCapabilities) GetDiskSnapshot() bool {
+	if x != nil {
+		return x.DiskSnapshot
+	}
+	return false
+}
+
+func (x *DomainCapabilities) GetExternalSnapshot() bool {
+	if x != nil {
+		return x.ExternalSnapshot
+	}
+	return false
+}
+
 var File_svmm_agent_v1_registration_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_registration_proto_rawDesc = "" +
@@ -611,7 +783,7 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03mac\x18\x02 \x01(\tR\x03mac\x12\x17\n" +
 	"\alink_up\x18\x03 \x01(\bR\x06linkUp\x12\x1c\n" +
-	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xc3\x02\n" +
+	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xfe\x02\n" +
 	"\x10HostCapabilities\x12'\n" +
 	"\x0flibvirt_version\x18\x01 \x01(\tR\x0elibvirtVersion\x12'\n" +
 	"\x0fhypervisor_type\x18\x02 \x01(\tR\x0ehypervisorType\x12-\n" +
@@ -619,7 +791,25 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x17hardware_virtualization\x18\x04 \x01(\bR\x16hardwareVirtualization\x12\x1b\n" +
 	"\tmax_vcpus\x18\x05 \x01(\rR\bmaxVcpus\x12/\n" +
 	"\x13guest_architectures\x18\x06 \x03(\tR\x12guestArchitectures\x12'\n" +
-	"\x0favailable_tools\x18\a \x03(\tR\x0eavailableToolsB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x0favailable_tools\x18\a \x03(\tR\x0eavailableTools\x129\n" +
+	"\x06domain\x18\b \x01(\v2!.svmm.agent.v1.DomainCapabilitiesR\x06domain\"\xc2\x03\n" +
+	"\x12DomainCapabilities\x12\x12\n" +
+	"\x04arch\x18\x01 \x01(\tR\x04arch\x12\x18\n" +
+	"\amachine\x18\x02 \x01(\tR\amachine\x12\x1b\n" +
+	"\tmax_vcpus\x18\x03 \x01(\rR\bmaxVcpus\x12\x12\n" +
+	"\x04uefi\x18\x04 \x01(\bR\x04uefi\x12'\n" +
+	"\x0ffirmware_values\x18\x05 \x03(\tR\x0efirmwareValues\x12\x1d\n" +
+	"\n" +
+	"cpu_models\x18\x06 \x03(\tR\tcpuModels\x12$\n" +
+	"\x0ecpu_host_model\x18\a \x01(\tR\fcpuHostModel\x12$\n" +
+	"\x0edisk_bus_types\x18\b \x03(\tR\fdiskBusTypes\x12\x14\n" +
+	"\x05spice\x18\t \x01(\bR\x05spice\x12\x10\n" +
+	"\x03vnc\x18\n" +
+	" \x01(\bR\x03vnc\x12\x10\n" +
+	"\x03tpm\x18\v \x01(\bR\x03tpm\x12-\n" +
+	"\x12interface_backends\x18\f \x03(\tR\x11interfaceBackends\x12#\n" +
+	"\rdisk_snapshot\x18\r \x01(\bR\fdiskSnapshot\x12+\n" +
+	"\x11external_snapshot\x18\x0e \x01(\bR\x10externalSnapshotB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_registration_proto_rawDescOnce sync.Once
@@ -634,7 +824,7 @@ func file_svmm_agent_v1_registration_proto_rawDescGZIP() []byte {
 }
 
 var file_svmm_agent_v1_registration_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_svmm_agent_v1_registration_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_svmm_agent_v1_registration_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_svmm_agent_v1_registration_proto_goTypes = []any{
 	(Registration_ConnectionType)(0), // 0: svmm.agent.v1.Registration.ConnectionType
 	(Registration_LibvirtStatus)(0),  // 1: svmm.agent.v1.Registration.LibvirtStatus
@@ -643,6 +833,7 @@ var file_svmm_agent_v1_registration_proto_goTypes = []any{
 	(*OperatingSystem)(nil),          // 4: svmm.agent.v1.OperatingSystem
 	(*NetworkInterface)(nil),         // 5: svmm.agent.v1.NetworkInterface
 	(*HostCapabilities)(nil),         // 6: svmm.agent.v1.HostCapabilities
+	(*DomainCapabilities)(nil),       // 7: svmm.agent.v1.DomainCapabilities
 }
 var file_svmm_agent_v1_registration_proto_depIdxs = []int32{
 	0, // 0: svmm.agent.v1.Registration.connection_type:type_name -> svmm.agent.v1.Registration.ConnectionType
@@ -651,11 +842,12 @@ var file_svmm_agent_v1_registration_proto_depIdxs = []int32{
 	6, // 3: svmm.agent.v1.Registration.capabilities:type_name -> svmm.agent.v1.HostCapabilities
 	4, // 4: svmm.agent.v1.HostHardware.os:type_name -> svmm.agent.v1.OperatingSystem
 	5, // 5: svmm.agent.v1.HostHardware.nics:type_name -> svmm.agent.v1.NetworkInterface
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	7, // 6: svmm.agent.v1.HostCapabilities.domain:type_name -> svmm.agent.v1.DomainCapabilities
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_svmm_agent_v1_registration_proto_init() }
@@ -669,7 +861,7 @@ func file_svmm_agent_v1_registration_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_svmm_agent_v1_registration_proto_rawDesc), len(file_svmm_agent_v1_registration_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

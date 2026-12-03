@@ -124,6 +124,24 @@ func TestVMSyncCompleteRoundTrip(t *testing.T) {
 	}
 }
 
+func TestVMUsageRoundTrip(t *testing.T) {
+	in := []*agentv1.VmUsage_Sample{{VmUuid: "a", Vcpus: 2, CpuTimeNs: 5, MemoryUsedKnown: true}}
+	ev, err := events.NewVMUsage("svmm-agent/a", in, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := events.ParseVMUsage(roundTrip(t, ev))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := got.GetSamples(); len(s) != 1 || s[0].GetVmUuid() != "a" || s[0].GetCpuTimeNs() != 5 || !s[0].GetMemoryUsedKnown() {
+		t.Fatalf("samples = %v", s)
+	}
+	if _, err := events.ParseVMUsage(&cloudeventsv1.CloudEvent{Type: events.TypeVM}); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+}
+
 func TestParseRejectsWrongTypeAndMissingData(t *testing.T) {
 	other := &cloudeventsv1.CloudEvent{Type: "io.svmm.agent.other.v1"}
 	if _, err := events.ParseRegistration(other); err == nil {

@@ -111,4 +111,29 @@ defmodule Svmm.Agent.V1.HostCapabilities do
   field :max_vcpus, 5, type: :uint32, json_name: "maxVcpus"
   field :guest_architectures, 6, repeated: true, type: :string, json_name: "guestArchitectures"
   field :available_tools, 7, repeated: true, type: :string, json_name: "availableTools"
+  field :domain, 8, type: Svmm.Agent.V1.DomainCapabilities
+end
+
+defmodule Svmm.Agent.V1.DomainCapabilities do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.DomainCapabilities",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :arch, 1, type: :string
+  field :machine, 2, type: :string
+  field :max_vcpus, 3, type: :uint32, json_name: "maxVcpus"
+  field :uefi, 4, type: :bool
+  field :firmware_values, 5, repeated: true, type: :string, json_name: "firmwareValues"
+  field :cpu_models, 6, repeated: true, type: :string, json_name: "cpuModels"
+  field :cpu_host_model, 7, type: :string, json_name: "cpuHostModel"
+  field :disk_bus_types, 8, repeated: true, type: :string, json_name: "diskBusTypes"
+  field :spice, 9, type: :bool
+  field :vnc, 10, type: :bool
+  field :tpm, 11, type: :bool
+  field :interface_backends, 12, repeated: true, type: :string, json_name: "interfaceBackends"
+  field :disk_snapshot, 13, type: :bool, json_name: "diskSnapshot"
+  field :external_snapshot, 14, type: :bool, json_name: "externalSnapshot"
 end

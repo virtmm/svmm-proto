@@ -126,4 +126,48 @@ message HostCapabilities {
   // Helper tools found on the host that features depend on, for example
   // "qemu-img", "swtpm", "virtiofsd".
   repeated string available_tools = 7;
+
+  // What a guest can use on this host. Unset when libvirt could not say.
+  DomainCapabilities domain = 8;
+}
+
+// DomainCapabilities is what libvirt says a guest of one architecture and machine
+// type can use (virConnectGetDomainCapabilities, plus the snapshot features of the
+// hypervisor's capabilities). It gates features in the UI: no TPM option on a host
+// that cannot offer one, no UEFI without firmware installed. The agent describes
+// the architecture it builds VMs for (the host's own).
+message DomainCapabilities {
+  // Architecture and machine type described, for example "x86_64" and "q35".
+  string arch = 1;
+  string machine = 2;
+
+  // Largest vCPU count of one guest of this machine type.
+  uint32 max_vcpus = 3;
+
+  // True when the hypervisor can load firmware (UEFI) for this machine.
+  bool uefi = 4;
+
+  // Firmware kinds the host knows, for example "bios", "efi".
+  repeated string firmware_values = 5;
+
+  // Named CPU models usable in custom mode, and the model of "host-model".
+  repeated string cpu_models = 6;
+  string cpu_host_model = 7;
+
+  // Disk bus types guests can use, for example "virtio", "sata", "scsi", "usb".
+  repeated string disk_bus_types = 8;
+
+  // Graphics types: whether the hypervisor supports SPICE or VNC.
+  bool spice = 9;
+  bool vnc = 10;
+
+  // True when a virtual TPM can be added (TPM models listed by libvirt).
+  bool tpm = 11;
+
+  // Network interface backends beyond the defaults, for example "passt".
+  repeated string interface_backends = 12;
+
+  // Snapshot support of the hypervisor for this guest type.
+  bool disk_snapshot = 13;
+  bool external_snapshot = 14;
 }

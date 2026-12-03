@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// VmUsage is the data payload of a CloudEvent with type
+// "io.svmm.agent.vm_usage.v1" (agent -> server).
+//
+// The agent sends it periodically (every 10 s by default) with one sample for each
+// VM that is running on its libvirt connection. It carries counters, not
+// percentages: the server turns two samples into a CPU percentage, so a lost event
+// only widens the interval. VMs that are not running have no sample, which is how
+// the server knows their usage is gone. Delivery is at-most-once.
+message VmUsage {
+  message Sample {
+    string vm_uuid = 1;
+
+    // When libvirt was asked.
+    google.protobuf.Timestamp observed_at = 2;
+
+    // Virtual CPUs the VM has now.
+    uint32 vcpus = 3;
+
+    // CPU time used by all vCPUs since the VM started, in nanoseconds.
+    uint64 cpu_time_ns = 4;
+
+    // Memory the guest currently has (balloon size), in bytes.
+    uint64 memory_total_bytes = 5;
+
+    // Memory the guest uses, in bytes: total minus what the balloon driver reports
+    // as usable. Only meaningful when memory_used_known is true; a guest without
+    // the balloon driver (or before its first report) does not tell.
+    uint64 memory_used_bytes = 6;
+    bool memory_used_known = 7;
+  }
+
+  repeated Sample samples = 1;
+}

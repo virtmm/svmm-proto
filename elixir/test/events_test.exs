@@ -61,6 +61,22 @@ defmodule SvmmProto.EventsTest do
              ev |> wire() |> Events.parse_vm_sync_complete()
   end
 
+  test "vm_usage round-trips" do
+    sample = %Svmm.Agent.V1.VmUsage.Sample{
+      vm_uuid: "a",
+      vcpus: 2,
+      cpu_time_ns: 7,
+      memory_used_known: true
+    }
+
+    ev = Events.new_vm_usage("svmm-agent/a", [sample])
+
+    assert {:ok, %{samples: [%{vm_uuid: "a", cpu_time_ns: 7}]}} =
+             ev |> wire() |> Events.parse_vm_usage()
+
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_vm_usage(%CloudEvent{type: "x"})
+  end
+
   test "parsers reject other types and missing data" do
     other = %CloudEvent{type: "x"}
     assert {:error, {:unexpected_type, "x"}} = Events.parse_registration(other)
