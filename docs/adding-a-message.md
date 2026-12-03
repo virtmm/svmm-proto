@@ -1,5 +1,8 @@
 # Adding a new message
 
+> The one exception is the console: `AgentService/ConsoleTunnel` carries raw bytes (`ConsoleFrame`) so
+> bulk traffic cannot delay commands. Everything else is a CloudEvent as described here.
+
 Every message is a **CloudEvent** whose payload is a protobuf message. The gRPC
 service never changes. A new message is: one `.proto` message, one event type name,
 and a builder and parser in each language.

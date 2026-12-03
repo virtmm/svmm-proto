@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// ConsoleFrame is one message of the AgentService/ConsoleTunnel stream, which
+// carries the raw bytes of one console session in both directions. It is not a
+// CloudEvent: console traffic is bulk data and must not delay commands.
+//
+// The first frame the agent sends has `session_key` set (from the open_console
+// command) and no data. The server answers by closing the stream with an error
+// when the key is unknown, expired or already used. Every later frame carries
+// data only.
+message ConsoleFrame {
+  // Set on the first frame, from the agent only.
+  string session_key = 1;
+
+  // Bytes of the console protocol (RFB for VNC), in order.
+  bytes data = 2;
+}

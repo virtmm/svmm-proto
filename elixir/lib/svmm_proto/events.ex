@@ -11,6 +11,7 @@ defmodule SvmmProto.Events do
     CommandResult,
     FullRefreshCommand,
     Heartbeat,
+    OpenConsoleCommand,
     PauseVmCommand,
     PingCommand,
     RebootVmCommand,
@@ -34,6 +35,7 @@ defmodule SvmmProto.Events do
   @type_reboot_vm "io.svmm.command.reboot_vm.v1"
   @type_pause_vm "io.svmm.command.pause_vm.v1"
   @type_resume_vm "io.svmm.command.resume_vm.v1"
+  @type_open_console "io.svmm.command.open_console.v1"
   @type_command_result "io.svmm.command.result.v1"
   @server_source "svmm-server"
 
@@ -215,6 +217,26 @@ defmodule SvmmProto.Events do
   @doc "Extracts a resume_vm payload, checking the event type."
   @spec parse_resume_vm(CloudEvent.t()) :: {:ok, ResumeVmCommand.t()} | {:error, term()}
   def parse_resume_vm(ev), do: parse(ev, @type_resume_vm, ResumeVmCommand)
+
+  @doc "Event type of an open_console command."
+  @spec type_open_console() :: String.t()
+  def type_open_console, do: @type_open_console
+
+  @doc "Builds an open_console command (VNC) with the given command `id` and tunnel `session_key`."
+  @spec new_open_console(String.t(), String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
+  def new_open_console(id, vm_uuid, session_key, %DateTime{} = now \\ DateTime.utc_now()),
+    do:
+      new_event(
+        @server_source,
+        @type_open_console,
+        %OpenConsoleCommand{vm_uuid: vm_uuid, kind: :KIND_VNC, session_key: session_key},
+        now,
+        id: id
+      )
+
+  @doc "Extracts an open_console payload, checking the event type."
+  @spec parse_open_console(CloudEvent.t()) :: {:ok, OpenConsoleCommand.t()} | {:error, term()}
+  def parse_open_console(ev), do: parse(ev, @type_open_console, OpenConsoleCommand)
 
   @doc "Builds the answer to the command `command_id`; the id goes in the `correlationid` attribute."
   @spec new_command_result(String.t(), String.t(), CommandResult.t(), DateTime.t()) ::

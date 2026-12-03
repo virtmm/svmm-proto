@@ -20,26 +20,32 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AgentService_Connect_FullMethodName = "/svmm.agent.v1.AgentService/Connect"
+	AgentService_Connect_FullMethodName       = "/svmm.agent.v1.AgentService/Connect"
+	AgentService_ConsoleTunnel_FullMethodName = "/svmm.agent.v1.AgentService/ConsoleTunnel"
 )
 
 // AgentServiceClient is the client API for AgentService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// AgentService is the only RPC between an SVMM agent and the SVMM server.
+// AgentService is the RPC between an SVMM agent and the SVMM server.
 //
 // Every message in both directions is a CloudEvent
 // (https://github.com/cloudevents/spec/blob/main/cloudevents/formats/protobuf-format.md).
 // The kind of message is the CloudEvent `type` attribute and its payload is the
 // `proto_data` field. Adding a new message therefore never changes this service;
-// see docs/adding-a-message.md.
+// see docs/adding-a-message.md. The one exception is ConsoleTunnel, which carries
+// raw console bytes and so is not CloudEvents.
 type AgentServiceClient interface {
 	// Connect opens a long-lived bidirectional stream.
 	//
 	//	agent  -> server: events (heartbeat, status, command responses, ...)
 	//	server -> agent : events (commands)
 	Connect(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[v1.CloudEvent, v1.CloudEvent], error)
+	// ConsoleTunnel carries the bytes of one console session (see ConsoleFrame).
+	// The agent opens it after the server's open_console command; one stream per
+	// session, closed by either side when the console ends.
+	ConsoleTunnel(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[ConsoleFrame, ConsoleFrame], error)
 }
 
 type agentServiceClient struct {
@@ -63,23 +69,41 @@ func (c *agentServiceClient) Connect(ctx context.Context, opts ...grpc.CallOptio
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type AgentService_ConnectClient = grpc.BidiStreamingClient[v1.CloudEvent, v1.CloudEvent]
 
+func (c *agentServiceClient) ConsoleTunnel(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[ConsoleFrame, ConsoleFrame], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &AgentService_ServiceDesc.Streams[1], AgentService_ConsoleTunnel_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[ConsoleFrame, ConsoleFrame]{ClientStream: stream}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type AgentService_ConsoleTunnelClient = grpc.BidiStreamingClient[ConsoleFrame, ConsoleFrame]
+
 // AgentServiceServer is the server API for AgentService service.
 // All implementations must embed UnimplementedAgentServiceServer
 // for forward compatibility.
 //
-// AgentService is the only RPC between an SVMM agent and the SVMM server.
+// AgentService is the RPC between an SVMM agent and the SVMM server.
 //
 // Every message in both directions is a CloudEvent
 // (https://github.com/cloudevents/spec/blob/main/cloudevents/formats/protobuf-format.md).
 // The kind of message is the CloudEvent `type` attribute and its payload is the
 // `proto_data` field. Adding a new message therefore never changes this service;
-// see docs/adding-a-message.md.
+// see docs/adding-a-message.md. The one exception is ConsoleTunnel, which carries
+// raw console bytes and so is not CloudEvents.
 type AgentServiceServer interface {
 	// Connect opens a long-lived bidirectional stream.
 	//
 	//	agent  -> server: events (heartbeat, status, command responses, ...)
 	//	server -> agent : events (commands)
 	Connect(grpc.BidiStreamingServer[v1.CloudEvent, v1.CloudEvent]) error
+	// ConsoleTunnel carries the bytes of one console session (see ConsoleFrame).
+	// The agent opens it after the server's open_console command; one stream per
+	// session, closed by either side when the console ends.
+	ConsoleTunnel(grpc.BidiStreamingServer[ConsoleFrame, ConsoleFrame]) error
 	mustEmbedUnimplementedAgentServiceServer()
 }
 
@@ -92,6 +116,9 @@ type UnimplementedAgentServiceServer struct{}
 
 func (UnimplementedAgentServiceServer) Connect(grpc.BidiStreamingServer[v1.CloudEvent, v1.CloudEvent]) error {
 	return status.Error(codes.Unimplemented, "method Connect not implemented")
+}
+func (UnimplementedAgentServiceServer) ConsoleTunnel(grpc.BidiStreamingServer[ConsoleFrame, ConsoleFrame]) error {
+	return status.Error(codes.Unimplemented, "method ConsoleTunnel not implemented")
 }
 func (UnimplementedAgentServiceServer) mustEmbedUnimplementedAgentServiceServer() {}
 func (UnimplementedAgentServiceServer) testEmbeddedByValue()                      {}
@@ -121,6 +148,13 @@ func _AgentService_Connect_Handler(srv interface{}, stream grpc.ServerStream) er
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type AgentService_ConnectServer = grpc.BidiStreamingServer[v1.CloudEvent, v1.CloudEvent]
 
+func _AgentService_ConsoleTunnel_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(AgentServiceServer).ConsoleTunnel(&grpc.GenericServerStream[ConsoleFrame, ConsoleFrame]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type AgentService_ConsoleTunnelServer = grpc.BidiStreamingServer[ConsoleFrame, ConsoleFrame]
+
 // AgentService_ServiceDesc is the grpc.ServiceDesc for AgentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -132,6 +166,12 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "Connect",
 			Handler:       _AgentService_Connect_Handler,
+			ServerStreams: true,
+			ClientStreams: true,
+		},
+		{
+			StreamName:    "ConsoleTunnel",
+			Handler:       _AgentService_ConsoleTunnel_Handler,
 			ServerStreams: true,
 			ClientStreams: true,
 		},

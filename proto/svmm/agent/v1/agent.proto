@@ -3,19 +3,26 @@ syntax = "proto3";
 package svmm.agent.v1;
 
 import "io/cloudevents/v1/cloudevents.proto";
+import "svmm/agent/v1/console_frame.proto";
 
 option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
 
-// AgentService is the only RPC between an SVMM agent and the SVMM server.
+// AgentService is the RPC between an SVMM agent and the SVMM server.
 //
 // Every message in both directions is a CloudEvent
 // (https://github.com/cloudevents/spec/blob/main/cloudevents/formats/protobuf-format.md).
 // The kind of message is the CloudEvent `type` attribute and its payload is the
 // `proto_data` field. Adding a new message therefore never changes this service;
-// see docs/adding-a-message.md.
+// see docs/adding-a-message.md. The one exception is ConsoleTunnel, which carries
+// raw console bytes and so is not CloudEvents.
 service AgentService {
   // Connect opens a long-lived bidirectional stream.
   //   agent  -> server: events (heartbeat, status, command responses, ...)
   //   server -> agent : events (commands)
   rpc Connect(stream io.cloudevents.v1.CloudEvent) returns (stream io.cloudevents.v1.CloudEvent);
+
+  // ConsoleTunnel carries the bytes of one console session (see ConsoleFrame).
+  // The agent opens it after the server's open_console command; one stream per
+  // session, closed by either side when the console ends.
+  rpc ConsoleTunnel(stream ConsoleFrame) returns (stream ConsoleFrame);
 }

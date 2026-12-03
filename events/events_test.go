@@ -174,6 +174,12 @@ func TestCommandsRoundTrip(t *testing.T) {
 		t.Fatalf("resume = %v, %v", r, err)
 	}
 
+	oc, _ := events.NewOpenConsole("vm-1", agentv1.OpenConsoleCommand_KIND_VNC, "key-1", now)
+	if c, err := events.ParseOpenConsole(roundTrip(t, oc)); err != nil || c.GetVmUuid() != "vm-1" ||
+		c.GetKind() != agentv1.OpenConsoleCommand_KIND_VNC || c.GetSessionKey() != "key-1" {
+		t.Fatalf("open_console = %v, %v", c, err)
+	}
+
 	refresh, _ := events.NewFullRefresh(now)
 	if _, err := events.ParseFullRefresh(roundTrip(t, refresh)); err != nil {
 		t.Fatal(err)
@@ -223,6 +229,9 @@ func TestCommandParsersRejectOtherTypes(t *testing.T) {
 	}
 	if _, err := events.ParseResumeVM(other); err == nil {
 		t.Error("resume")
+	}
+	if _, err := events.ParseOpenConsole(other); err == nil {
+		t.Error("open_console")
 	}
 	if _, err := events.ParseFullRefresh(other); err == nil {
 		t.Error("refresh")

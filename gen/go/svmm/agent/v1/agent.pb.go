@@ -25,18 +25,22 @@ var File_svmm_agent_v1_agent_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x19svmm/agent/v1/agent.proto\x12\rsvmm.agent.v1\x1a#io/cloudevents/v1/cloudevents.proto2[\n" +
+	"\x19svmm/agent/v1/agent.proto\x12\rsvmm.agent.v1\x1a#io/cloudevents/v1/cloudevents.proto\x1a!svmm/agent/v1/console_frame.proto2\xaa\x01\n" +
 	"\fAgentService\x12K\n" +
-	"\aConnect\x12\x1d.io.cloudevents.v1.CloudEvent\x1a\x1d.io.cloudevents.v1.CloudEvent(\x010\x01B;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\aConnect\x12\x1d.io.cloudevents.v1.CloudEvent\x1a\x1d.io.cloudevents.v1.CloudEvent(\x010\x01\x12M\n" +
+	"\rConsoleTunnel\x12\x1b.svmm.agent.v1.ConsoleFrame\x1a\x1b.svmm.agent.v1.ConsoleFrame(\x010\x01B;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var file_svmm_agent_v1_agent_proto_goTypes = []any{
 	(*v1.CloudEvent)(nil), // 0: io.cloudevents.v1.CloudEvent
+	(*ConsoleFrame)(nil),  // 1: svmm.agent.v1.ConsoleFrame
 }
 var file_svmm_agent_v1_agent_proto_depIdxs = []int32{
 	0, // 0: svmm.agent.v1.AgentService.Connect:input_type -> io.cloudevents.v1.CloudEvent
-	0, // 1: svmm.agent.v1.AgentService.Connect:output_type -> io.cloudevents.v1.CloudEvent
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
+	1, // 1: svmm.agent.v1.AgentService.ConsoleTunnel:input_type -> svmm.agent.v1.ConsoleFrame
+	0, // 2: svmm.agent.v1.AgentService.Connect:output_type -> io.cloudevents.v1.CloudEvent
+	1, // 3: svmm.agent.v1.AgentService.ConsoleTunnel:output_type -> svmm.agent.v1.ConsoleFrame
+	2, // [2:4] is the sub-list for method output_type
+	0, // [0:2] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -47,6 +51,7 @@ func file_svmm_agent_v1_agent_proto_init() {
 	if File_svmm_agent_v1_agent_proto != nil {
 		return
 	}
+	file_svmm_agent_v1_console_frame_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

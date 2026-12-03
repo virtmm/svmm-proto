@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// OpenConsoleCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.open_console.v1" (server -> agent).
+//
+// Asks the agent to open a console tunnel to one VM. The agent answers with a
+// normal command result: OK once it has found the VM's console endpoint and will
+// open the tunnel, or an error (VM not found, not running, no VNC, VNC reachable
+// from the network). After an OK it opens the AgentService/ConsoleTunnel stream
+// and sends `session_key` as the first frame. The command id is the CloudEvent `id`.
+message OpenConsoleCommand {
+  // Kind of console.
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    // The graphical console (RFB over the VM's VNC endpoint).
+    KIND_VNC = 1;
+  }
+
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+
+  Kind kind = 2;
+
+  // Secret that identifies this session on the tunnel stream. Single use, short
+  // lived, never persisted or logged.
+  string session_key = 3;
+}

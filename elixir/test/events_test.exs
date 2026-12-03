@@ -79,6 +79,7 @@ defmodule SvmmProto.EventsTest do
           {Events.new_reboot_vm("c1", "vm-1"), &Events.parse_reboot_vm/1},
           {Events.new_pause_vm("c1", "vm-1"), &Events.parse_pause_vm/1},
           {Events.new_resume_vm("c1", "vm-1"), &Events.parse_resume_vm/1},
+          {Events.new_open_console("c1", "vm-1", "key"), &Events.parse_open_console/1},
           {Events.new_full_refresh("c1"), &Events.parse_full_refresh/1}
         ] do
       assert ev.id == "c1"
@@ -90,6 +91,11 @@ defmodule SvmmProto.EventsTest do
 
     assert {:ok, %{vm_uuid: "vm-1", force: true}} =
              "c1" |> Events.new_stop_vm("vm-1", true) |> wire() |> Events.parse_stop_vm()
+  end
+
+  test "open_console carries the VM, kind and session key" do
+    assert {:ok, %{vm_uuid: "vm-1", kind: :KIND_VNC, session_key: "key"}} =
+             "c1" |> Events.new_open_console("vm-1", "key") |> wire() |> Events.parse_open_console()
   end
 
   test "command result carries the correlation id" do
@@ -115,6 +121,7 @@ defmodule SvmmProto.EventsTest do
     assert {:error, {:unexpected_type, "x"}} = Events.parse_reboot_vm(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_pause_vm(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_resume_vm(other)
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_open_console(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_full_refresh(other)
     assert {:error, {:unexpected_type, "x"}} = Events.parse_command_result(other)
   end

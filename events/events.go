@@ -33,6 +33,7 @@ const (
 	TypeRebootVM      = "io.svmm.command.reboot_vm.v1"
 	TypePauseVM       = "io.svmm.command.pause_vm.v1"
 	TypeResumeVM      = "io.svmm.command.resume_vm.v1"
+	TypeOpenConsole   = "io.svmm.command.open_console.v1"
 	TypeCommandResult = "io.svmm.command.result.v1"
 
 	// ServerSource is the CloudEvents source of everything the server sends.
@@ -226,6 +227,21 @@ func NewResumeVM(vmUUID string, now time.Time) (*cloudeventsv1.CloudEvent, error
 func ParseResumeVM(ev *cloudeventsv1.CloudEvent) (*agentv1.ResumeVmCommand, error) {
 	out := &agentv1.ResumeVmCommand{}
 	if err := parse(ev, TypeResumeVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewOpenConsole builds an open_console command. The command id is the returned event's Id.
+func NewOpenConsole(vmUUID string, kind agentv1.OpenConsoleCommand_Kind, sessionKey string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeOpenConsole,
+		&agentv1.OpenConsoleCommand{VmUuid: vmUUID, Kind: kind, SessionKey: sessionKey}, now)
+}
+
+// ParseOpenConsole extracts the open_console payload, checking the event type.
+func ParseOpenConsole(ev *cloudeventsv1.CloudEvent) (*agentv1.OpenConsoleCommand, error) {
+	out := &agentv1.OpenConsoleCommand{}
+	if err := parse(ev, TypeOpenConsole, out); err != nil {
 		return nil, err
 	}
 	return out, nil
