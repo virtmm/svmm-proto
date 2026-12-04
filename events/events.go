@@ -25,6 +25,7 @@ const (
 	TypeVM             = "io.svmm.agent.vm.v1"
 	TypeVMSyncComplete = "io.svmm.agent.vm_sync_complete.v1"
 	TypeVMUsage        = "io.svmm.agent.vm_usage.v1"
+	TypeHostResources  = "io.svmm.agent.host_resources.v1"
 
 	// Commands (server -> agent) and their result (agent -> server).
 	TypePing          = "io.svmm.command.ping.v1"
@@ -160,6 +161,20 @@ func NewVMUsage(source string, samples []*agentv1.VmUsage_Sample, now time.Time)
 func ParseVMUsage(ev *cloudeventsv1.CloudEvent) (*agentv1.VmUsage, error) {
 	out := &agentv1.VmUsage{}
 	if err := parse(ev, TypeVMUsage, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewHostResources builds the report of networks and storage pools.
+func NewHostResources(source string, res *agentv1.HostResources, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(source, TypeHostResources, res, now)
+}
+
+// ParseHostResources extracts the host resources payload, checking the event type.
+func ParseHostResources(ev *cloudeventsv1.CloudEvent) (*agentv1.HostResources, error) {
+	out := &agentv1.HostResources{}
+	if err := parse(ev, TypeHostResources, out); err != nil {
 		return nil, err
 	}
 	return out, nil

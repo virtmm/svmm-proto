@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// HostResources is the data payload of a CloudEvent with type
+// "io.svmm.agent.host_resources.v1" (agent -> server).
+//
+// It lists the virtual networks and storage pools of the agent's libvirt
+// connection, with their current state. The agent sends it after registering and
+// then every minute; each message replaces the previous one, so a network or pool
+// that was removed simply stops being listed. A system and a session connection of
+// one machine see different networks and pools, which is why the server keeps the
+// list per connection.
+message HostResources {
+  // A libvirt virtual network.
+  message Network {
+    string name = 1;
+    string uuid = 2;
+    // True when the network is running.
+    bool active = 3;
+    // True when the network is defined (survives a libvirt restart).
+    bool persistent = 4;
+    // True when libvirt starts it with the host.
+    bool autostart = 5;
+    // Name of the host bridge device, for example "virbr0".
+    string bridge = 6;
+    // How guests reach the outside: "nat", "route", "bridge", "open", ... Empty
+    // for an isolated network.
+    string forward_mode = 7;
+    // The host's address on the network in CIDR form, for example "192.168.122.1/24".
+    string address = 8;
+    // True when libvirt runs a DHCP server on the network.
+    bool dhcp = 9;
+  }
+
+  // A libvirt storage pool.
+  message StoragePool {
+    string name = 1;
+    string uuid = 2;
+    bool active = 3;
+    bool persistent = 4;
+    bool autostart = 5;
+    // Pool type: "dir", "logical", "netfs", "iscsi", "zfs", ...
+    string type = 6;
+    // Where the pool's volumes live (directory, volume group, ...).
+    string path = 7;
+    // Sizes in bytes. Unknown (zero) while the pool is not active.
+    uint64 capacity_bytes = 8;
+    uint64 allocation_bytes = 9;
+    uint64 available_bytes = 10;
+    // Number of volumes in the pool; only known while it is active.
+    uint32 volume_count = 11;
+  }
+
+  repeated Network networks = 1;
+  repeated StoragePool pools = 2;
+}

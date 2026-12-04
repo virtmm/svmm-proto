@@ -142,6 +142,27 @@ func TestVMUsageRoundTrip(t *testing.T) {
 	}
 }
 
+func TestHostResourcesRoundTrip(t *testing.T) {
+	in := &agentv1.HostResources{
+		Networks: []*agentv1.HostResources_Network{{Name: "default", Active: true, Bridge: "virbr0"}},
+		Pools:    []*agentv1.HostResources_StoragePool{{Name: "images", CapacityBytes: 100, VolumeCount: 3}},
+	}
+	ev, err := events.NewHostResources("svmm-agent/a", in, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := events.ParseHostResources(roundTrip(t, ev))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := got.GetNetworks(); len(n) != 1 || n[0].GetBridge() != "virbr0" || got.GetPools()[0].GetVolumeCount() != 3 {
+		t.Fatalf("got %v", got)
+	}
+	if _, err := events.ParseHostResources(&cloudeventsv1.CloudEvent{Type: events.TypeVM}); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+}
+
 func TestParseRejectsWrongTypeAndMissingData(t *testing.T) {
 	other := &cloudeventsv1.CloudEvent{Type: "io.svmm.agent.other.v1"}
 	if _, err := events.ParseRegistration(other); err == nil {

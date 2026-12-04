@@ -77,6 +77,20 @@ defmodule SvmmProto.EventsTest do
     assert {:error, {:unexpected_type, "x"}} = Events.parse_vm_usage(%CloudEvent{type: "x"})
   end
 
+  test "host_resources round-trips" do
+    res = %Svmm.Agent.V1.HostResources{
+      networks: [%Svmm.Agent.V1.HostResources.Network{name: "default", active: true}],
+      pools: [%Svmm.Agent.V1.HostResources.StoragePool{name: "images", capacity_bytes: 9}]
+    }
+
+    ev = Events.new_host_resources("svmm-agent/a", res)
+
+    assert {:ok, %{networks: [%{name: "default"}], pools: [%{capacity_bytes: 9}]}} =
+             ev |> wire() |> Events.parse_host_resources()
+
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_host_resources(%CloudEvent{type: "x"})
+  end
+
   test "parsers reject other types and missing data" do
     other = %CloudEvent{type: "x"}
     assert {:error, {:unexpected_type, "x"}} = Events.parse_registration(other)

@@ -23,7 +23,8 @@ defmodule SvmmProto.Events do
     StopVmCommand,
     Vm,
     VmSyncComplete,
-    VmUsage
+    VmUsage,
+    HostResources
   }
 
   @spec_version "1.0"
@@ -32,6 +33,7 @@ defmodule SvmmProto.Events do
   @type_vm "io.svmm.agent.vm.v1"
   @type_vm_sync_complete "io.svmm.agent.vm_sync_complete.v1"
   @type_vm_usage "io.svmm.agent.vm_usage.v1"
+  @type_host_resources "io.svmm.agent.host_resources.v1"
   @type_ping "io.svmm.command.ping.v1"
   @type_start_vm "io.svmm.command.start_vm.v1"
   @type_stop_vm "io.svmm.command.stop_vm.v1"
@@ -67,6 +69,9 @@ defmodule SvmmProto.Events do
 
   @spec type_vm_usage() :: String.t()
   def type_vm_usage, do: @type_vm_usage
+
+  @spec type_host_resources() :: String.t()
+  def type_host_resources, do: @type_host_resources
 
   @doc "Builds a heartbeat CloudEvent. `source` is `svmm-agent/<agent-id>` for agents."
   @spec new_heartbeat(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
@@ -127,6 +132,15 @@ defmodule SvmmProto.Events do
   @doc "Extracts the usage payload, checking the event type."
   @spec parse_vm_usage(CloudEvent.t()) :: {:ok, VmUsage.t()} | {:error, term()}
   def parse_vm_usage(ev), do: parse(ev, @type_vm_usage, VmUsage)
+
+  @doc "Builds the report of virtual networks and storage pools from a `Svmm.Agent.V1.HostResources`."
+  @spec new_host_resources(String.t(), struct(), DateTime.t()) :: CloudEvent.t()
+  def new_host_resources(source, %HostResources{} = res, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(source, @type_host_resources, res, now)
+
+  @doc "Extracts the host resources payload, checking the event type."
+  @spec parse_host_resources(CloudEvent.t()) :: {:ok, HostResources.t()} | {:error, term()}
+  def parse_host_resources(ev), do: parse(ev, @type_host_resources, HostResources)
 
   # --- Commands (server -> agent) and their result (agent -> server) ---
 
