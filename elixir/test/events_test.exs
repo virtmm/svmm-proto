@@ -160,6 +160,31 @@ defmodule SvmmProto.EventsTest do
     assert got.source.path == "/isos/a.iso"
   end
 
+  test "create_network and network_action carry their payload" do
+    cmd = %Svmm.Agent.V1.CreateNetworkCommand{
+      name: "lab",
+      mode: :MODE_NAT,
+      address: "192.168.150.1/24",
+      dhcp: true,
+      autostart: true
+    }
+
+    assert {:ok, %{name: "lab", mode: :MODE_NAT, dhcp: true, autostart: true, start: false}} =
+             "c1" |> Events.new_create_network(cmd) |> wire() |> Events.parse_create_network()
+
+    assert {:ok, %{name: "lab", action: :ACTION_STOP}} =
+             "c2"
+             |> Events.new_network_action("lab", :ACTION_STOP)
+             |> wire()
+             |> Events.parse_network_action()
+
+    assert {:error, {:unexpected_type, _}} =
+             "c3"
+             |> Events.new_network_action("lab", :ACTION_STOP)
+             |> wire()
+             |> Events.parse_create_network()
+  end
+
   test "command result carries the correlation id" do
     result = %CommandResult{
       status: :STATUS_ERROR,

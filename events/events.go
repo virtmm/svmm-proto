@@ -38,6 +38,8 @@ const (
 	TypeOpenConsole   = "io.svmm.command.open_console.v1"
 	TypeDefineVM      = "io.svmm.command.define_vm.v1"
 	TypeCreateVM      = "io.svmm.command.create_vm.v1"
+	TypeCreateNetwork = "io.svmm.command.create_network.v1"
+	TypeNetworkAction = "io.svmm.command.network_action.v1"
 	TypeCommandResult = "io.svmm.command.result.v1"
 
 	// ServerSource is the CloudEvents source of everything the server sends.
@@ -343,6 +345,34 @@ func NewCreateVM(spec *agentv1.VmSpec, start bool, now time.Time) (*cloudeventsv
 func ParseCreateVM(ev *cloudeventsv1.CloudEvent) (*agentv1.CreateVmCommand, error) {
 	out := &agentv1.CreateVmCommand{}
 	if err := parse(ev, TypeCreateVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewCreateNetwork builds a create_network command. The command id is the returned event's Id.
+func NewCreateNetwork(cmd *agentv1.CreateNetworkCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeCreateNetwork, cmd, now)
+}
+
+// ParseCreateNetwork extracts the create_network payload, checking the event type.
+func ParseCreateNetwork(ev *cloudeventsv1.CloudEvent) (*agentv1.CreateNetworkCommand, error) {
+	out := &agentv1.CreateNetworkCommand{}
+	if err := parse(ev, TypeCreateNetwork, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewNetworkAction builds a network_action command. The command id is the returned event's Id.
+func NewNetworkAction(name string, action agentv1.NetworkActionCommand_Action, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeNetworkAction, &agentv1.NetworkActionCommand{Name: name, Action: action}, now)
+}
+
+// ParseNetworkAction extracts the network_action payload, checking the event type.
+func ParseNetworkAction(ev *cloudeventsv1.CloudEvent) (*agentv1.NetworkActionCommand, error) {
+	out := &agentv1.NetworkActionCommand{}
+	if err := parse(ev, TypeNetworkAction, out); err != nil {
 		return nil, err
 	}
 	return out, nil

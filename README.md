@@ -30,6 +30,8 @@ server's TTL (60 s) is reported as timed out.
 | `io.svmm.command.ping.v1` | server → agent | `svmm.agent.v1.PingCommand` (`echo`). The result's `data["echo"]` returns it. |
 | `io.svmm.command.start_vm.v1` | server → agent | `svmm.agent.v1.StartVmCommand` (`vm_uuid`). Idempotent. |
 | `io.svmm.command.stop_vm.v1` | server → agent | `svmm.agent.v1.StopVmCommand` (`vm_uuid`, `force`). Idempotent. |
+| `io.svmm.command.create_network.v1` | server → agent | `svmm.agent.v1.CreateNetworkCommand` (name, mode NAT/isolated/bridge, bridge, address, dhcp, autostart, start). System connection only. |
+| `io.svmm.command.network_action.v1` | server → agent | `svmm.agent.v1.NetworkActionCommand` (name, start/stop/delete/autostart on/off). Delete refuses an active network. |
 | `io.svmm.command.reboot_vm.v1` | server → agent | `svmm.agent.v1.RebootVmCommand` (`vm_uuid`). Graceful reboot; INVALID_STATE unless running. |
 | `io.svmm.command.pause_vm.v1` | server → agent | `svmm.agent.v1.PauseVmCommand` (`vm_uuid`). Idempotent; INVALID_STATE unless running or paused. |
 | `io.svmm.command.resume_vm.v1` | server → agent | `svmm.agent.v1.ResumeVmCommand` (`vm_uuid`). Idempotent; INVALID_STATE when shut off. |

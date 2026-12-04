@@ -237,6 +237,24 @@ func TestCommandsRoundTrip(t *testing.T) {
 		t.Fatalf("create = %v, %v", c, err)
 	}
 
+	cn, _ := events.NewCreateNetwork(&agentv1.CreateNetworkCommand{
+		Name: "lab", Mode: agentv1.CreateNetworkCommand_MODE_NAT, Address: "192.168.150.1/24", Dhcp: true, Autostart: true,
+	}, now)
+	if c, err := events.ParseCreateNetwork(roundTrip(t, cn)); err != nil || c.GetName() != "lab" ||
+		c.GetMode() != agentv1.CreateNetworkCommand_MODE_NAT || c.GetAddress() != "192.168.150.1/24" ||
+		!c.GetDhcp() || !c.GetAutostart() || c.GetStart() {
+		t.Fatalf("create_network = %v, %v", c, err)
+	}
+
+	na, _ := events.NewNetworkAction("lab", agentv1.NetworkActionCommand_ACTION_DELETE, now)
+	if c, err := events.ParseNetworkAction(roundTrip(t, na)); err != nil || c.GetName() != "lab" ||
+		c.GetAction() != agentv1.NetworkActionCommand_ACTION_DELETE {
+		t.Fatalf("network_action = %v, %v", c, err)
+	}
+	if _, err := events.ParseNetworkAction(cn); err == nil {
+		t.Fatal("a create_network event parsed as network_action")
+	}
+
 	refresh, _ := events.NewFullRefresh(now)
 	if _, err := events.ParseFullRefresh(roundTrip(t, refresh)); err != nil {
 		t.Fatal(err)

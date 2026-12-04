@@ -12,6 +12,8 @@ defmodule SvmmProto.Events do
     FullRefreshCommand,
     Heartbeat,
     CreateVmCommand,
+    CreateNetworkCommand,
+    NetworkActionCommand,
     DefineVmCommand,
     OpenConsoleCommand,
     PauseVmCommand,
@@ -44,6 +46,8 @@ defmodule SvmmProto.Events do
   @type_open_console "io.svmm.command.open_console.v1"
   @type_define_vm "io.svmm.command.define_vm.v1"
   @type_create_vm "io.svmm.command.create_vm.v1"
+  @type_create_network "io.svmm.command.create_network.v1"
+  @type_network_action "io.svmm.command.network_action.v1"
   @type_command_result "io.svmm.command.result.v1"
   @server_source "svmm-server"
 
@@ -327,6 +331,45 @@ defmodule SvmmProto.Events do
   @doc "Extracts a create_vm payload, checking the event type."
   @spec parse_create_vm(CloudEvent.t()) :: {:ok, CreateVmCommand.t()} | {:error, term()}
   def parse_create_vm(ev), do: parse(ev, @type_create_vm, CreateVmCommand)
+
+  @doc "Event type of a create_network command."
+  @spec type_create_network() :: String.t()
+  def type_create_network, do: @type_create_network
+
+  @doc "Event type of a network_action command."
+  @spec type_network_action() :: String.t()
+  def type_network_action, do: @type_network_action
+
+  @doc "Builds a create_network command with the given command `id`."
+  @spec new_create_network(String.t(), CreateNetworkCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_create_network(
+        id,
+        %CreateNetworkCommand{} = cmd,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do: new_event(@server_source, @type_create_network, cmd, now, id: id)
+
+  @doc "Extracts a create_network payload, checking the event type."
+  @spec parse_create_network(CloudEvent.t()) ::
+          {:ok, CreateNetworkCommand.t()} | {:error, term()}
+  def parse_create_network(ev), do: parse(ev, @type_create_network, CreateNetworkCommand)
+
+  @doc "Builds a network_action command (`:ACTION_START`, `:ACTION_STOP`, ...) with the given `id`."
+  @spec new_network_action(String.t(), String.t(), atom(), DateTime.t()) :: CloudEvent.t()
+  def new_network_action(id, name, action, %DateTime{} = now \\ DateTime.utc_now()),
+    do:
+      new_event(
+        @server_source,
+        @type_network_action,
+        %NetworkActionCommand{name: name, action: action},
+        now,
+        id: id
+      )
+
+  @doc "Extracts a network_action payload, checking the event type."
+  @spec parse_network_action(CloudEvent.t()) ::
+          {:ok, NetworkActionCommand.t()} | {:error, term()}
+  def parse_network_action(ev), do: parse(ev, @type_network_action, NetworkActionCommand)
 
   @doc "Builds the answer to the command `command_id`; the id goes in the `correlationid` attribute."
   @spec new_command_result(String.t(), String.t(), CommandResult.t(), DateTime.t()) ::

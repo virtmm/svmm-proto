@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// CreateNetworkCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.create_network.v1" (server -> agent).
+//
+// Defines a persistent libvirt virtual network and optionally starts it. The agent
+// builds the network XML. Needs a system libvirt connection. The command id is the
+// CloudEvent `id`.
+message CreateNetworkCommand {
+  // Network name: letters, digits, '.', '_' and '-', at most 64 characters.
+  string name = 1;
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    // A NAT network: guests reach the outside through the host, behind `address`.
+    MODE_NAT = 1;
+    // An isolated network: guests only reach each other and the host.
+    MODE_ISOLATED = 2;
+    // Guests attach to the existing host bridge `bridge` (no addressing by libvirt).
+    MODE_BRIDGE = 3;
+  }
+  Mode mode = 2;
+
+  // MODE_BRIDGE: the existing host bridge. NAT and isolated: the name of the bridge
+  // libvirt creates; empty lets libvirt choose.
+  string bridge = 3;
+
+  // The host's address on the network in CIDR form, for example "192.168.150.1/24"
+  // (NAT and isolated only).
+  string address = 4;
+
+  // Serve DHCP on the network, from .2 to the last usable address (NAT and isolated).
+  bool dhcp = 5;
+
+  // Start the network when the host starts.
+  bool autostart = 6;
+
+  // Start the network after defining it.
+  bool start = 7;
+}
