@@ -13,6 +13,7 @@ defmodule SvmmProto.Events do
     Heartbeat,
     CreateVmCommand,
     CreateNetworkCommand,
+    DeleteVmCommand,
     NetworkActionCommand,
     DefineVmCommand,
     OpenConsoleCommand,
@@ -48,6 +49,7 @@ defmodule SvmmProto.Events do
   @type_create_vm "io.svmm.command.create_vm.v1"
   @type_create_network "io.svmm.command.create_network.v1"
   @type_network_action "io.svmm.command.network_action.v1"
+  @type_delete_vm "io.svmm.command.delete_vm.v1"
   @type_command_result "io.svmm.command.result.v1"
   @server_source "svmm-server"
 
@@ -371,7 +373,39 @@ defmodule SvmmProto.Events do
           {:ok, NetworkActionCommand.t()} | {:error, term()}
   def parse_network_action(ev), do: parse(ev, @type_network_action, NetworkActionCommand)
 
-  @doc "Builds the answer to the command `command_id`; the id goes in the `correlationid` attribute."
+  @doc "Event type of a delete_vm command."
+  @spec type_delete_vm() :: String.t()
+  def type_delete_vm, do: @type_delete_vm
+
+  @doc "Builds a delete_vm command with the given `id`."
+  @spec new_delete_vm(String.t(), String.t(), boolean(), [String.t()], DateTime.t()) ::
+          CloudEvent.t()
+  def new_delete_vm(
+        id,
+        vm_uuid,
+        remove_storage,
+        remove_paths \\ [],
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do:
+        new_event(
+          @server_source,
+          @type_delete_vm,
+          %DeleteVmCommand{
+            vm_uuid: vm_uuid,
+            remove_storage: remove_storage,
+            remove_paths: remove_paths
+          },
+          now,
+          id: id
+        )
+
+  @doc "Extracts a delete_vm payload, checking the event type."
+  @spec parse_delete_vm(CloudEvent.t()) :: {:ok, DeleteVmCommand.t()} | {:error, term()}
+  def parse_delete_vm(ev), do: parse(ev, @type_delete_vm, DeleteVmCommand)
+
+  @doc "Builds the answer to the command `command_id`;
+ the id goes in the `correlationid` attribute."
   @spec new_command_result(String.t(), String.t(), CommandResult.t(), DateTime.t()) ::
           CloudEvent.t()
   def new_command_result(

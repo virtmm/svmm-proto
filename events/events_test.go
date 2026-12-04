@@ -246,6 +246,14 @@ func TestCommandsRoundTrip(t *testing.T) {
 		t.Fatalf("create_network = %v, %v", c, err)
 	}
 
+	dv, _ := events.NewDeleteVM("u1", true, []string{"/a"}, now)
+	if c, err := events.ParseDeleteVM(roundTrip(t, dv)); err != nil || c.GetVmUuid() != "u1" || !c.GetRemoveStorage() || len(c.GetRemovePaths()) != 1 {
+		t.Fatalf("delete_vm = %v, %v", c, err)
+	}
+	if _, err := events.ParseDeleteVM(cn); err == nil {
+		t.Fatal("a create_network event parsed as delete_vm")
+	}
+
 	na, _ := events.NewNetworkAction("lab", agentv1.NetworkActionCommand_ACTION_DELETE, now)
 	if c, err := events.ParseNetworkAction(roundTrip(t, na)); err != nil || c.GetName() != "lab" ||
 		c.GetAction() != agentv1.NetworkActionCommand_ACTION_DELETE {

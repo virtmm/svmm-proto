@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// DeleteVmCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.delete_vm.v1" (server -> agent).
+//
+// Destroys the VM if it runs and removes its definition, with NVRAM and snapshot metadata.
+// With remove_paths the agent also deletes exactly those images, each of which must be a file
+// disk of this VM (CD-ROMs and read-only images included, when the operator picked them) that no
+// other VM on the host uses; anything else is left and reported. Without remove_paths,
+// remove_storage deletes the file disks the VM owns: no CD-ROM, read-only or shareable image,
+// and none another VM uses. A VM that does
+// not exist answers NOT_FOUND. The result data has the VM's `vm_uuid`, and `removed` lists the
+// deleted paths, comma separated. The command id is the CloudEvent `id`.
+message DeleteVmCommand {
+  string vm_uuid = 1;
+  bool remove_storage = 2;
+  // Images to delete, chosen by the operator. When not empty, remove_storage is ignored.
+  repeated string remove_paths = 3;
+}

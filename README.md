@@ -31,6 +31,7 @@ server's TTL (60 s) is reported as timed out.
 | `io.svmm.command.start_vm.v1` | server → agent | `svmm.agent.v1.StartVmCommand` (`vm_uuid`). Idempotent. |
 | `io.svmm.command.stop_vm.v1` | server → agent | `svmm.agent.v1.StopVmCommand` (`vm_uuid`, `force`). Idempotent. |
 | `io.svmm.command.create_network.v1` | server → agent | `svmm.agent.v1.CreateNetworkCommand` (name, mode NAT/isolated/bridge, bridge, address, dhcp, autostart, start). System connection only. |
+| `io.svmm.command.delete_vm.v1` | server → agent | `svmm.agent.v1.DeleteVmCommand` (vm_uuid, remove_storage). Destroys the VM and removes its definition; with `remove_storage`, also the disk images no other VM uses. |
 | `io.svmm.command.network_action.v1` | server → agent | `svmm.agent.v1.NetworkActionCommand` (name, start/stop/delete/autostart on/off). Delete refuses an active network. |
 | `io.svmm.command.reboot_vm.v1` | server → agent | `svmm.agent.v1.RebootVmCommand` (`vm_uuid`). Graceful reboot; INVALID_STATE unless running. |
 | `io.svmm.command.pause_vm.v1` | server → agent | `svmm.agent.v1.PauseVmCommand` (`vm_uuid`). Idempotent; INVALID_STATE unless running or paused. |
