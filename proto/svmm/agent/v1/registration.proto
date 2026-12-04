@@ -129,6 +129,10 @@ message HostCapabilities {
 
   // What a guest can use on this host. Unset when libvirt could not say.
   DomainCapabilities domain = 8;
+
+  // Why `domain` is unset: libvirt's own error, for example that no emulator binary is
+  // installed for the architecture. Empty when `domain` is set.
+  string domain_error = 9;
 }
 
 // DomainCapabilities is what libvirt says a guest of one architecture and machine

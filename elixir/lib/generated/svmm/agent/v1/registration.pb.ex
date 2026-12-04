@@ -112,6 +112,7 @@ defmodule Svmm.Agent.V1.HostCapabilities do
   field :guest_architectures, 6, repeated: true, type: :string, json_name: "guestArchitectures"
   field :available_tools, 7, repeated: true, type: :string, json_name: "availableTools"
   field :domain, 8, type: Svmm.Agent.V1.DomainCapabilities
+  field :domain_error, 9, type: :string, json_name: "domainError"
 end
 
 defmodule Svmm.Agent.V1.DomainCapabilities do

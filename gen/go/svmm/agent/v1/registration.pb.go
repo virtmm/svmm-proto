@@ -492,7 +492,10 @@ type HostCapabilities struct {
 	// "qemu-img", "swtpm", "virtiofsd".
 	AvailableTools []string `protobuf:"bytes,7,rep,name=available_tools,json=availableTools,proto3" json:"available_tools,omitempty"`
 	// What a guest can use on this host. Unset when libvirt could not say.
-	Domain        *DomainCapabilities `protobuf:"bytes,8,opt,name=domain,proto3" json:"domain,omitempty"`
+	Domain *DomainCapabilities `protobuf:"bytes,8,opt,name=domain,proto3" json:"domain,omitempty"`
+	// Why `domain` is unset: libvirt's own error, for example that no emulator binary is
+	// installed for the architecture. Empty when `domain` is set.
+	DomainError   string `protobuf:"bytes,9,opt,name=domain_error,json=domainError,proto3" json:"domain_error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -581,6 +584,13 @@ func (x *HostCapabilities) GetDomain() *DomainCapabilities {
 		return x.Domain
 	}
 	return nil
+}
+
+func (x *HostCapabilities) GetDomainError() string {
+	if x != nil {
+		return x.DomainError
+	}
+	return ""
 }
 
 // DomainCapabilities is what libvirt says a guest of one architecture and machine
@@ -783,7 +793,7 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03mac\x18\x02 \x01(\tR\x03mac\x12\x17\n" +
 	"\alink_up\x18\x03 \x01(\bR\x06linkUp\x12\x1c\n" +
-	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xfe\x02\n" +
+	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xa1\x03\n" +
 	"\x10HostCapabilities\x12'\n" +
 	"\x0flibvirt_version\x18\x01 \x01(\tR\x0elibvirtVersion\x12'\n" +
 	"\x0fhypervisor_type\x18\x02 \x01(\tR\x0ehypervisorType\x12-\n" +
@@ -792,7 +802,8 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\tmax_vcpus\x18\x05 \x01(\rR\bmaxVcpus\x12/\n" +
 	"\x13guest_architectures\x18\x06 \x03(\tR\x12guestArchitectures\x12'\n" +
 	"\x0favailable_tools\x18\a \x03(\tR\x0eavailableTools\x129\n" +
-	"\x06domain\x18\b \x01(\v2!.svmm.agent.v1.DomainCapabilitiesR\x06domain\"\xc2\x03\n" +
+	"\x06domain\x18\b \x01(\v2!.svmm.agent.v1.DomainCapabilitiesR\x06domain\x12!\n" +
+	"\fdomain_error\x18\t \x01(\tR\vdomainError\"\xc2\x03\n" +
 	"\x12DomainCapabilities\x12\x12\n" +
 	"\x04arch\x18\x01 \x01(\tR\x04arch\x12\x18\n" +
 	"\amachine\x18\x02 \x01(\tR\amachine\x12\x1b\n" +
