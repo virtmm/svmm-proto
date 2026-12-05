@@ -91,6 +91,51 @@ defmodule SvmmProto.EventsTest do
     assert {:error, {:unexpected_type, "x"}} = Events.parse_host_resources(%CloudEvent{type: "x"})
   end
 
+  test "host_resources carries devices and interfaces" do
+    res = %Svmm.Agent.V1.HostResources{
+      devices: [%Svmm.Agent.V1.HostResources.NodeDevice{address: "0000:01:00.0", iommu_group: 14}],
+      interfaces: [
+        %Svmm.Agent.V1.HostResources.HostInterface{name: "br0", kind: "bridge", mtu: 1500}
+      ]
+    }
+
+    assert {:ok, %{devices: [%{iommu_group: 14}], interfaces: [%{kind: "bridge"}]}} =
+             "svmm-agent/a"
+             |> Events.new_host_resources(res)
+             |> wire()
+             |> Events.parse_host_resources()
+  end
+
+  test "vm_addresses round-trips" do
+    res = %Svmm.Agent.V1.VmAddresses{
+      vms: [
+        %Svmm.Agent.V1.VmAddresses.Vm{
+          vm_uuid: "u",
+          interfaces: [
+            %Svmm.Agent.V1.VmAddresses.Interface{
+              mac: "52:54:00:00:00:01",
+              addresses: [
+                %Svmm.Agent.V1.VmAddresses.Address{
+                  ip: "192.168.122.5",
+                  prefix: 24,
+                  source: "lease"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+
+    ev = Events.new_vm_addresses("svmm-agent/a", res)
+
+    assert {:ok,
+            %{vms: [%{interfaces: [%{addresses: [%{ip: "192.168.122.5", source: "lease"}]}]}]}} =
+             ev |> wire() |> Events.parse_vm_addresses()
+
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_vm_addresses(%CloudEvent{type: "x"})
+  end
+
   test "parsers reject other types and missing data" do
     other = %CloudEvent{type: "x"}
     assert {:error, {:unexpected_type, "x"}} = Events.parse_registration(other)
@@ -197,7 +242,11 @@ defmodule SvmmProto.EventsTest do
              |> wire()
              |> Events.parse_pool_action()
 
-    ci = %Svmm.Agent.V1.ChangeInterfaceCommand{vm_uuid: "u1", op: :OP_ADD, mac: "52:54:00:00:00:01"}
+    ci = %Svmm.Agent.V1.ChangeInterfaceCommand{
+      vm_uuid: "u1",
+      op: :OP_ADD,
+      mac: "52:54:00:00:00:01"
+    }
 
     assert {:ok, %{vm_uuid: "u1", op: :OP_ADD}} =
              "c3" |> Events.new_change_interface(ci) |> wire() |> Events.parse_change_interface()

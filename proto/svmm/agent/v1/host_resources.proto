@@ -54,6 +54,54 @@ message HostResources {
     uint32 volume_count = 11;
   }
 
+  // A host device libvirt lists as a node device (today PCI devices), for passthrough.
+  message NodeDevice {
+    // libvirt's name for it, for example "pci_0000_01_00_0".
+    string name = 1;
+    // The kind of device: "pci".
+    string type = 2;
+    // PCI address, for example "0000:01:00.0".
+    string address = 3;
+    // PCI vendor and product ids without the 0x prefix, for example "10de" and "2684".
+    string vendor_id = 4;
+    string product_id = 5;
+    // Names from the PCI database, when libvirt has them.
+    string vendor = 6;
+    string product = 7;
+    // PCI class code as libvirt gives it, for example "0x030000" (a display controller).
+    string class = 8;
+    // IOMMU group number; -1 when the device has none (IOMMU off). A whole group is assigned together.
+    int32 iommu_group = 9;
+    // The kernel driver bound to it, for example "nvidia", "vfio-pci" or "" when none.
+    string driver = 10;
+    // NUMA node of the device; -1 when unknown.
+    int32 numa_node = 11;
+  }
+
+  // A network interface of the host itself (not a VM's): physical, bridge, bond, VLAN or virtual.
+  message HostInterface {
+    string name = 1;
+    // "physical", "bridge", "bond", "vlan" or "virtual" (taps, veth pairs, ...).
+    string kind = 2;
+    string mac = 3;
+    uint32 mtu = 4;
+    bool link_up = 5;
+    // Link speed in Mbit/s; 0 when unknown (link down, virtual).
+    uint32 speed_mbps = 6;
+    // Addresses in CIDR form, for example "10.0.0.2/24".
+    repeated string addresses = 7;
+    // The bridge or bond this interface is a port of, or "".
+    string master = 8;
+    // Kernel driver of a physical interface.
+    string driver = 9;
+  }
+
   repeated Network networks = 1;
   repeated StoragePool pools = 2;
+
+  // The host's PCI devices. Empty from an agent that does not report them.
+  repeated NodeDevice devices = 3;
+
+  // The host's own network interfaces. Empty from an agent that does not report them.
+  repeated HostInterface interfaces = 4;
 }

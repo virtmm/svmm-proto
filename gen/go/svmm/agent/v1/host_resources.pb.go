@@ -31,9 +31,13 @@ const (
 // one machine see different networks and pools, which is why the server keeps the
 // list per connection.
 type HostResources struct {
-	state         protoimpl.MessageState       `protogen:"open.v1"`
-	Networks      []*HostResources_Network     `protobuf:"bytes,1,rep,name=networks,proto3" json:"networks,omitempty"`
-	Pools         []*HostResources_StoragePool `protobuf:"bytes,2,rep,name=pools,proto3" json:"pools,omitempty"`
+	state    protoimpl.MessageState       `protogen:"open.v1"`
+	Networks []*HostResources_Network     `protobuf:"bytes,1,rep,name=networks,proto3" json:"networks,omitempty"`
+	Pools    []*HostResources_StoragePool `protobuf:"bytes,2,rep,name=pools,proto3" json:"pools,omitempty"`
+	// The host's PCI devices. Empty from an agent that does not report them.
+	Devices []*HostResources_NodeDevice `protobuf:"bytes,3,rep,name=devices,proto3" json:"devices,omitempty"`
+	// The host's own network interfaces. Empty from an agent that does not report them.
+	Interfaces    []*HostResources_HostInterface `protobuf:"bytes,4,rep,name=interfaces,proto3" json:"interfaces,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -78,6 +82,20 @@ func (x *HostResources) GetNetworks() []*HostResources_Network {
 func (x *HostResources) GetPools() []*HostResources_StoragePool {
 	if x != nil {
 		return x.Pools
+	}
+	return nil
+}
+
+func (x *HostResources) GetDevices() []*HostResources_NodeDevice {
+	if x != nil {
+		return x.Devices
+	}
+	return nil
+}
+
+func (x *HostResources) GetInterfaces() []*HostResources_HostInterface {
+	if x != nil {
+		return x.Interfaces
 	}
 	return nil
 }
@@ -328,14 +346,267 @@ func (x *HostResources_StoragePool) GetVolumeCount() uint32 {
 	return 0
 }
 
+// A host device libvirt lists as a node device (today PCI devices), for passthrough.
+type HostResources_NodeDevice struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// libvirt's name for it, for example "pci_0000_01_00_0".
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The kind of device: "pci".
+	Type string `protobuf:"bytes,2,opt,name=type,proto3" json:"type,omitempty"`
+	// PCI address, for example "0000:01:00.0".
+	Address string `protobuf:"bytes,3,opt,name=address,proto3" json:"address,omitempty"`
+	// PCI vendor and product ids without the 0x prefix, for example "10de" and "2684".
+	VendorId  string `protobuf:"bytes,4,opt,name=vendor_id,json=vendorId,proto3" json:"vendor_id,omitempty"`
+	ProductId string `protobuf:"bytes,5,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	// Names from the PCI database, when libvirt has them.
+	Vendor  string `protobuf:"bytes,6,opt,name=vendor,proto3" json:"vendor,omitempty"`
+	Product string `protobuf:"bytes,7,opt,name=product,proto3" json:"product,omitempty"`
+	// PCI class code as libvirt gives it, for example "0x030000" (a display controller).
+	Class string `protobuf:"bytes,8,opt,name=class,proto3" json:"class,omitempty"`
+	// IOMMU group number; -1 when the device has none (IOMMU off). A whole group is assigned together.
+	IommuGroup int32 `protobuf:"varint,9,opt,name=iommu_group,json=iommuGroup,proto3" json:"iommu_group,omitempty"`
+	// The kernel driver bound to it, for example "nvidia", "vfio-pci" or "" when none.
+	Driver string `protobuf:"bytes,10,opt,name=driver,proto3" json:"driver,omitempty"`
+	// NUMA node of the device; -1 when unknown.
+	NumaNode      int32 `protobuf:"varint,11,opt,name=numa_node,json=numaNode,proto3" json:"numa_node,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HostResources_NodeDevice) Reset() {
+	*x = HostResources_NodeDevice{}
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HostResources_NodeDevice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HostResources_NodeDevice) ProtoMessage() {}
+
+func (x *HostResources_NodeDevice) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HostResources_NodeDevice.ProtoReflect.Descriptor instead.
+func (*HostResources_NodeDevice) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 2}
+}
+
+func (x *HostResources_NodeDevice) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *HostResources_NodeDevice) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *HostResources_NodeDevice) GetAddress() string {
+	if x != nil {
+		return x.Address
+	}
+	return ""
+}
+
+func (x *HostResources_NodeDevice) GetVendorId() string {
+	if x != nil {
+		return x.VendorId
+	}
+	return ""
+}
+
+func (x *HostResources_NodeDevice) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *HostResources_NodeDevice) GetVendor() string {
+	if x != nil {
+		return x.Vendor
+	}
+	return ""
+}
+
+func (x *HostResources_NodeDevice) GetProduct() string {
+	if x != nil {
+		return x.Product
+	}
+	return ""
+}
+
+func (x *HostResources_NodeDevice) GetClass() string {
+	if x != nil {
+		return x.Class
+	}
+	return ""
+}
+
+func (x *HostResources_NodeDevice) GetIommuGroup() int32 {
+	if x != nil {
+		return x.IommuGroup
+	}
+	return 0
+}
+
+func (x *HostResources_NodeDevice) GetDriver() string {
+	if x != nil {
+		return x.Driver
+	}
+	return ""
+}
+
+func (x *HostResources_NodeDevice) GetNumaNode() int32 {
+	if x != nil {
+		return x.NumaNode
+	}
+	return 0
+}
+
+// A network interface of the host itself (not a VM's): physical, bridge, bond, VLAN or virtual.
+type HostResources_HostInterface struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// "physical", "bridge", "bond", "vlan" or "virtual" (taps, veth pairs, ...).
+	Kind   string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	Mac    string `protobuf:"bytes,3,opt,name=mac,proto3" json:"mac,omitempty"`
+	Mtu    uint32 `protobuf:"varint,4,opt,name=mtu,proto3" json:"mtu,omitempty"`
+	LinkUp bool   `protobuf:"varint,5,opt,name=link_up,json=linkUp,proto3" json:"link_up,omitempty"`
+	// Link speed in Mbit/s; 0 when unknown (link down, virtual).
+	SpeedMbps uint32 `protobuf:"varint,6,opt,name=speed_mbps,json=speedMbps,proto3" json:"speed_mbps,omitempty"`
+	// Addresses in CIDR form, for example "10.0.0.2/24".
+	Addresses []string `protobuf:"bytes,7,rep,name=addresses,proto3" json:"addresses,omitempty"`
+	// The bridge or bond this interface is a port of, or "".
+	Master string `protobuf:"bytes,8,opt,name=master,proto3" json:"master,omitempty"`
+	// Kernel driver of a physical interface.
+	Driver        string `protobuf:"bytes,9,opt,name=driver,proto3" json:"driver,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HostResources_HostInterface) Reset() {
+	*x = HostResources_HostInterface{}
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HostResources_HostInterface) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HostResources_HostInterface) ProtoMessage() {}
+
+func (x *HostResources_HostInterface) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HostResources_HostInterface.ProtoReflect.Descriptor instead.
+func (*HostResources_HostInterface) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 3}
+}
+
+func (x *HostResources_HostInterface) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *HostResources_HostInterface) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *HostResources_HostInterface) GetMac() string {
+	if x != nil {
+		return x.Mac
+	}
+	return ""
+}
+
+func (x *HostResources_HostInterface) GetMtu() uint32 {
+	if x != nil {
+		return x.Mtu
+	}
+	return 0
+}
+
+func (x *HostResources_HostInterface) GetLinkUp() bool {
+	if x != nil {
+		return x.LinkUp
+	}
+	return false
+}
+
+func (x *HostResources_HostInterface) GetSpeedMbps() uint32 {
+	if x != nil {
+		return x.SpeedMbps
+	}
+	return 0
+}
+
+func (x *HostResources_HostInterface) GetAddresses() []string {
+	if x != nil {
+		return x.Addresses
+	}
+	return nil
+}
+
+func (x *HostResources_HostInterface) GetMaster() string {
+	if x != nil {
+		return x.Master
+	}
+	return ""
+}
+
+func (x *HostResources_HostInterface) GetDriver() string {
+	if x != nil {
+		return x.Driver
+	}
+	return ""
+}
+
 var File_svmm_agent_v1_host_resources_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\n" +
-	"\"svmm/agent/v1/host_resources.proto\x12\rsvmm.agent.v1\"\xd8\x05\n" +
+	"\"svmm/agent/v1/host_resources.proto\x12\rsvmm.agent.v1\"\xf6\n" +
+	"\n" +
 	"\rHostResources\x12@\n" +
 	"\bnetworks\x18\x01 \x03(\v2$.svmm.agent.v1.HostResources.NetworkR\bnetworks\x12>\n" +
-	"\x05pools\x18\x02 \x03(\v2(.svmm.agent.v1.HostResources.StoragePoolR\x05pools\x1a\xf0\x01\n" +
+	"\x05pools\x18\x02 \x03(\v2(.svmm.agent.v1.HostResources.StoragePoolR\x05pools\x12A\n" +
+	"\adevices\x18\x03 \x03(\v2'.svmm.agent.v1.HostResources.NodeDeviceR\adevices\x12J\n" +
+	"\n" +
+	"interfaces\x18\x04 \x03(\v2*.svmm.agent.v1.HostResources.HostInterfaceR\n" +
+	"interfaces\x1a\xf0\x01\n" +
 	"\aNetwork\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04uuid\x18\x02 \x01(\tR\x04uuid\x12\x16\n" +
@@ -362,7 +633,34 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\x10allocation_bytes\x18\t \x01(\x04R\x0fallocationBytes\x12'\n" +
 	"\x0favailable_bytes\x18\n" +
 	" \x01(\x04R\x0eavailableBytes\x12!\n" +
-	"\fvolume_count\x18\v \x01(\rR\vvolumeCountB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\fvolume_count\x18\v \x01(\rR\vvolumeCount\x1a\xa8\x02\n" +
+	"\n" +
+	"NodeDevice\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04type\x18\x02 \x01(\tR\x04type\x12\x18\n" +
+	"\aaddress\x18\x03 \x01(\tR\aaddress\x12\x1b\n" +
+	"\tvendor_id\x18\x04 \x01(\tR\bvendorId\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x05 \x01(\tR\tproductId\x12\x16\n" +
+	"\x06vendor\x18\x06 \x01(\tR\x06vendor\x12\x18\n" +
+	"\aproduct\x18\a \x01(\tR\aproduct\x12\x14\n" +
+	"\x05class\x18\b \x01(\tR\x05class\x12\x1f\n" +
+	"\viommu_group\x18\t \x01(\x05R\n" +
+	"iommuGroup\x12\x16\n" +
+	"\x06driver\x18\n" +
+	" \x01(\tR\x06driver\x12\x1b\n" +
+	"\tnuma_node\x18\v \x01(\x05R\bnumaNode\x1a\xe1\x01\n" +
+	"\rHostInterface\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x10\n" +
+	"\x03mac\x18\x03 \x01(\tR\x03mac\x12\x10\n" +
+	"\x03mtu\x18\x04 \x01(\rR\x03mtu\x12\x17\n" +
+	"\alink_up\x18\x05 \x01(\bR\x06linkUp\x12\x1d\n" +
+	"\n" +
+	"speed_mbps\x18\x06 \x01(\rR\tspeedMbps\x12\x1c\n" +
+	"\taddresses\x18\a \x03(\tR\taddresses\x12\x16\n" +
+	"\x06master\x18\b \x01(\tR\x06master\x12\x16\n" +
+	"\x06driver\x18\t \x01(\tR\x06driverB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_host_resources_proto_rawDescOnce sync.Once
@@ -376,20 +674,24 @@ func file_svmm_agent_v1_host_resources_proto_rawDescGZIP() []byte {
 	return file_svmm_agent_v1_host_resources_proto_rawDescData
 }
 
-var file_svmm_agent_v1_host_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_svmm_agent_v1_host_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_svmm_agent_v1_host_resources_proto_goTypes = []any{
-	(*HostResources)(nil),             // 0: svmm.agent.v1.HostResources
-	(*HostResources_Network)(nil),     // 1: svmm.agent.v1.HostResources.Network
-	(*HostResources_StoragePool)(nil), // 2: svmm.agent.v1.HostResources.StoragePool
+	(*HostResources)(nil),               // 0: svmm.agent.v1.HostResources
+	(*HostResources_Network)(nil),       // 1: svmm.agent.v1.HostResources.Network
+	(*HostResources_StoragePool)(nil),   // 2: svmm.agent.v1.HostResources.StoragePool
+	(*HostResources_NodeDevice)(nil),    // 3: svmm.agent.v1.HostResources.NodeDevice
+	(*HostResources_HostInterface)(nil), // 4: svmm.agent.v1.HostResources.HostInterface
 }
 var file_svmm_agent_v1_host_resources_proto_depIdxs = []int32{
 	1, // 0: svmm.agent.v1.HostResources.networks:type_name -> svmm.agent.v1.HostResources.Network
 	2, // 1: svmm.agent.v1.HostResources.pools:type_name -> svmm.agent.v1.HostResources.StoragePool
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 2: svmm.agent.v1.HostResources.devices:type_name -> svmm.agent.v1.HostResources.NodeDevice
+	4, // 3: svmm.agent.v1.HostResources.interfaces:type_name -> svmm.agent.v1.HostResources.HostInterface
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_svmm_agent_v1_host_resources_proto_init() }
@@ -403,7 +705,7 @@ func file_svmm_agent_v1_host_resources_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_svmm_agent_v1_host_resources_proto_rawDesc), len(file_svmm_agent_v1_host_resources_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -26,29 +26,30 @@ const (
 	TypeVMSyncComplete = "io.svmm.agent.vm_sync_complete.v1"
 	TypeVMUsage        = "io.svmm.agent.vm_usage.v1"
 	TypeHostResources  = "io.svmm.agent.host_resources.v1"
+	TypeVMAddresses    = "io.svmm.agent.vm_addresses.v1"
 	TypePoolVolumes    = "io.svmm.agent.pool_volumes.v1"
 
 	// Commands (server -> agent) and their result (agent -> server).
-	TypePing          = "io.svmm.command.ping.v1"
-	TypeStartVM       = "io.svmm.command.start_vm.v1"
-	TypeStopVM        = "io.svmm.command.stop_vm.v1"
-	TypeFullRefresh   = "io.svmm.command.full_refresh.v1"
-	TypeRebootVM      = "io.svmm.command.reboot_vm.v1"
-	TypePauseVM       = "io.svmm.command.pause_vm.v1"
-	TypeResumeVM      = "io.svmm.command.resume_vm.v1"
-	TypeOpenConsole   = "io.svmm.command.open_console.v1"
-	TypeDefineVM      = "io.svmm.command.define_vm.v1"
-	TypeCreateVM      = "io.svmm.command.create_vm.v1"
-	TypeCreateNetwork = "io.svmm.command.create_network.v1"
-	TypeNetworkAction = "io.svmm.command.network_action.v1"
-	TypeDeleteVM      = "io.svmm.command.delete_vm.v1"
-	TypeListVolumes   = "io.svmm.command.list_volumes.v1"
-	TypeDeleteVolume  = "io.svmm.command.delete_volume.v1"
-	TypeChangeMedia   = "io.svmm.command.change_media.v1"
-	TypeCreatePool       = "io.svmm.command.create_pool.v1"
-	TypePoolAction       = "io.svmm.command.pool_action.v1"
-	TypeChangeInterface  = "io.svmm.command.change_interface.v1"
-	TypeCommandResult = "io.svmm.command.result.v1"
+	TypePing            = "io.svmm.command.ping.v1"
+	TypeStartVM         = "io.svmm.command.start_vm.v1"
+	TypeStopVM          = "io.svmm.command.stop_vm.v1"
+	TypeFullRefresh     = "io.svmm.command.full_refresh.v1"
+	TypeRebootVM        = "io.svmm.command.reboot_vm.v1"
+	TypePauseVM         = "io.svmm.command.pause_vm.v1"
+	TypeResumeVM        = "io.svmm.command.resume_vm.v1"
+	TypeOpenConsole     = "io.svmm.command.open_console.v1"
+	TypeDefineVM        = "io.svmm.command.define_vm.v1"
+	TypeCreateVM        = "io.svmm.command.create_vm.v1"
+	TypeCreateNetwork   = "io.svmm.command.create_network.v1"
+	TypeNetworkAction   = "io.svmm.command.network_action.v1"
+	TypeDeleteVM        = "io.svmm.command.delete_vm.v1"
+	TypeListVolumes     = "io.svmm.command.list_volumes.v1"
+	TypeDeleteVolume    = "io.svmm.command.delete_volume.v1"
+	TypeChangeMedia     = "io.svmm.command.change_media.v1"
+	TypeCreatePool      = "io.svmm.command.create_pool.v1"
+	TypePoolAction      = "io.svmm.command.pool_action.v1"
+	TypeChangeInterface = "io.svmm.command.change_interface.v1"
+	TypeCommandResult   = "io.svmm.command.result.v1"
 
 	// ServerSource is the CloudEvents source of everything the server sends.
 	ServerSource = "svmm-server"
@@ -185,6 +186,20 @@ func NewHostResources(source string, res *agentv1.HostResources, now time.Time) 
 func ParseHostResources(ev *cloudeventsv1.CloudEvent) (*agentv1.HostResources, error) {
 	out := &agentv1.HostResources{}
 	if err := parse(ev, TypeHostResources, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewVMAddresses builds the report of the IP addresses of the running VMs.
+func NewVMAddresses(source string, res *agentv1.VmAddresses, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(source, TypeVMAddresses, res, now)
+}
+
+// ParseVMAddresses extracts the VM addresses payload, checking the event type.
+func ParseVMAddresses(ev *cloudeventsv1.CloudEvent) (*agentv1.VmAddresses, error) {
+	out := &agentv1.VmAddresses{}
+	if err := parse(ev, TypeVMAddresses, out); err != nil {
 		return nil, err
 	}
 	return out, nil

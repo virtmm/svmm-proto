@@ -34,6 +34,7 @@ defmodule SvmmProto.Events do
     Vm,
     VmSyncComplete,
     VmUsage,
+    VmAddresses,
     HostResources
   }
 
@@ -44,6 +45,7 @@ defmodule SvmmProto.Events do
   @type_vm_sync_complete "io.svmm.agent.vm_sync_complete.v1"
   @type_vm_usage "io.svmm.agent.vm_usage.v1"
   @type_host_resources "io.svmm.agent.host_resources.v1"
+  @type_vm_addresses "io.svmm.agent.vm_addresses.v1"
   @type_ping "io.svmm.command.ping.v1"
   @type_start_vm "io.svmm.command.start_vm.v1"
   @type_stop_vm "io.svmm.command.stop_vm.v1"
@@ -92,6 +94,9 @@ defmodule SvmmProto.Events do
 
   @spec type_host_resources() :: String.t()
   def type_host_resources, do: @type_host_resources
+
+  @spec type_vm_addresses() :: String.t()
+  def type_vm_addresses, do: @type_vm_addresses
 
   @doc "Builds a heartbeat CloudEvent. `source` is `svmm-agent/<agent-id>` for agents."
   @spec new_heartbeat(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
@@ -161,6 +166,15 @@ defmodule SvmmProto.Events do
   @doc "Extracts the host resources payload, checking the event type."
   @spec parse_host_resources(CloudEvent.t()) :: {:ok, HostResources.t()} | {:error, term()}
   def parse_host_resources(ev), do: parse(ev, @type_host_resources, HostResources)
+
+  @doc "Builds the report of the IP addresses of the running VMs from a `Svmm.Agent.V1.VmAddresses`."
+  @spec new_vm_addresses(String.t(), struct(), DateTime.t()) :: CloudEvent.t()
+  def new_vm_addresses(source, %VmAddresses{} = res, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(source, @type_vm_addresses, res, now)
+
+  @doc "Extracts the VM addresses payload, checking the event type."
+  @spec parse_vm_addresses(CloudEvent.t()) :: {:ok, VmAddresses.t()} | {:error, term()}
+  def parse_vm_addresses(ev), do: parse(ev, @type_vm_addresses, VmAddresses)
 
   # --- Commands (server -> agent) and their result (agent -> server) ---
 
@@ -387,7 +401,6 @@ defmodule SvmmProto.Events do
           {:ok, NetworkActionCommand.t()} | {:error, term()}
   def parse_network_action(ev), do: parse(ev, @type_network_action, NetworkActionCommand)
 
-
   @doc "Event type of a create_pool command."
   @spec type_create_pool() :: String.t()
   def type_create_pool, do: @type_create_pool
@@ -407,15 +420,21 @@ defmodule SvmmProto.Events do
 
   @doc "Builds a pool_action command (`:ACTION_START`, `:ACTION_DELETE`, ...) with the given `id`."
   @spec new_pool_action(String.t(), String.t(), atom(), boolean(), DateTime.t()) :: CloudEvent.t()
-  def new_pool_action(id, name, action, delete_volumes \\ false, %DateTime{} = now \\ DateTime.utc_now()),
-    do:
-      new_event(
-        @server_source,
-        @type_pool_action,
-        %PoolActionCommand{name: name, action: action, delete_volumes: delete_volumes},
-        now,
-        id: id
-      )
+  def new_pool_action(
+        id,
+        name,
+        action,
+        delete_volumes \\ false,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do:
+        new_event(
+          @server_source,
+          @type_pool_action,
+          %PoolActionCommand{name: name, action: action, delete_volumes: delete_volumes},
+          now,
+          id: id
+        )
 
   @doc "Extracts a pool_action payload, checking the event type."
   @spec parse_pool_action(CloudEvent.t()) :: {:ok, PoolActionCommand.t()} | {:error, term()}

@@ -16,7 +16,8 @@ service. See **[docs/adding-a-message.md](docs/adding-a-message.md)**.
 | `io.svmm.agent.vm.v1` | agent → server | `svmm.agent.v1.Vm` (one VM: state, vCPUs, memory, raw XML; change added/modified/removed). The VM UUID is also the `subject`. |
 | `io.svmm.agent.vm_sync_complete.v1` | agent → server | `svmm.agent.v1.VmSyncComplete` (UUIDs of all VMs). Ends a full refresh; the server drops VMs not listed. |
 | `io.svmm.agent.vm_usage.v1` | agent → server | `svmm.agent.v1.VmUsage` (one sample per running VM: cumulative vCPU time, memory total and used). Sent every 10 s; counters, not percentages. |
-| `io.svmm.agent.host_resources.v1` | agent → server | `svmm.agent.v1.HostResources` (virtual networks and storage pools of the connection, with state). Sent after registering and every minute; each message replaces the last. |
+| `io.svmm.agent.host_resources.v1` | agent → server | `svmm.agent.v1.HostResources` (virtual networks and storage pools of the connection with state, the host's PCI devices with IOMMU group and driver, and its own network interfaces). Sent after registering and every minute; each message replaces the last. |
+| `io.svmm.agent.vm_addresses.v1` | agent → server | `svmm.agent.v1.VmAddresses` (IP addresses of the running VMs, from the guest agent, DHCP leases and the ARP table, each tagged with its source). Sent every 30 seconds; each message replaces the last. |
 
 ### Commands
 

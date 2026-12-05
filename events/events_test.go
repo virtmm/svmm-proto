@@ -378,3 +378,37 @@ func TestVolumeAndMediaEventsRoundTrip(t *testing.T) {
 		t.Fatalf("pool_volumes = %v, %v", c, err)
 	}
 }
+
+func TestVMAddressesAndHostDevicesRoundTrip(t *testing.T) {
+	in := &agentv1.VmAddresses{Vms: []*agentv1.VmAddresses_Vm{{VmUuid: "u", Interfaces: []*agentv1.VmAddresses_Interface{{
+		Mac:       "52:54:00:00:00:01",
+		Addresses: []*agentv1.VmAddresses_Address{{Ip: "192.168.122.5", Prefix: 24, Family: "ipv4", Source: "lease"}},
+	}}}}}
+	ev, err := events.NewVMAddresses("svmm-agent/a", in, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := events.ParseVMAddresses(roundTrip(t, ev))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a := got.GetVms()[0].GetInterfaces()[0].GetAddresses()[0]; a.GetIp() != "192.168.122.5" || a.GetSource() != "lease" {
+		t.Fatalf("got %v", got)
+	}
+	if _, err := events.ParseVMAddresses(&cloudeventsv1.CloudEvent{Type: events.TypeVM}); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+
+	res := &agentv1.HostResources{
+		Devices:    []*agentv1.HostResources_NodeDevice{{Address: "0000:01:00.0", IommuGroup: 14, Driver: "vfio-pci"}},
+		Interfaces: []*agentv1.HostResources_HostInterface{{Name: "br0", Kind: "bridge", Mtu: 1500}},
+	}
+	rev, err := events.NewHostResources("svmm-agent/a", res, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	back, err := events.ParseHostResources(roundTrip(t, rev))
+	if err != nil || back.GetDevices()[0].GetIommuGroup() != 14 || back.GetInterfaces()[0].GetKind() != "bridge" {
+		t.Fatalf("got %v err=%v", back, err)
+	}
+}

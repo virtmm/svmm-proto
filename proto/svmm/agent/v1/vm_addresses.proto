@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// VmAddresses lists the IP addresses of the running VMs, as the agent discovers them
+// (agent -> server, `io.svmm.agent.vm_addresses.v1`). A VM with no known address is left
+// out, and a report replaces the previous one.
+//
+// Three sources, in order of trust: the guest agent inside the VM ("agent", it also
+// sees addresses libvirt did not hand out), the DHCP lease of a libvirt network ("lease",
+// only for VMs on such a network) and the host's ARP table ("arp", any VM that spoke
+// lately, but no netmask).
+message VmAddresses {
+  message Address {
+    // The address without a prefix, for example "192.168.122.45".
+    string ip = 1;
+    // Prefix length; 0 when the source does not know it (arp).
+    uint32 prefix = 2;
+    // "ipv4" or "ipv6".
+    string family = 3;
+    // "agent", "lease" or "arp".
+    string source = 4;
+  }
+
+  message Interface {
+    // The interface name inside the guest, when the guest agent tells ("eth0").
+    string name = 1;
+    // MAC address, lower case, the key to the VM's NIC.
+    string mac = 2;
+    repeated Address addresses = 3;
+  }
+
+  message Vm {
+    string vm_uuid = 1;
+    repeated Interface interfaces = 2;
+  }
+
+  repeated Vm vms = 1;
+}
