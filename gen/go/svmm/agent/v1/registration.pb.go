@@ -250,7 +250,11 @@ type HostHardware struct {
 	// Total physical memory in bytes.
 	MemoryBytes uint64 `protobuf:"varint,6,opt,name=memory_bytes,json=memoryBytes,proto3" json:"memory_bytes,omitempty"`
 	// Physical network interfaces.
-	Nics          []*NetworkInterface `protobuf:"bytes,7,rep,name=nics,proto3" json:"nics,omitempty"`
+	Nics []*NetworkInterface `protobuf:"bytes,7,rep,name=nics,proto3" json:"nics,omitempty"`
+	// CPU generation as libvirt names the host CPU, for example "Cascadelake-Server" or
+	// "EPYC-Rome". Two hosts with the same value can live migrate between them; a VM using a
+	// newer generation cannot go to an older host. Empty when libvirt cannot say.
+	CpuGeneration string `protobuf:"bytes,8,opt,name=cpu_generation,json=cpuGeneration,proto3" json:"cpu_generation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -334,6 +338,13 @@ func (x *HostHardware) GetNics() []*NetworkInterface {
 	return nil
 }
 
+func (x *HostHardware) GetCpuGeneration() string {
+	if x != nil {
+		return x.CpuGeneration
+	}
+	return ""
+}
+
 // OperatingSystem identifies the host operating system.
 type OperatingSystem struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -342,7 +353,11 @@ type OperatingSystem struct {
 	// Distribution and version, for example "Fedora Linux 42".
 	Version string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
 	// Kernel release, for example "6.14.2".
-	Kernel        string `protobuf:"bytes,3,opt,name=kernel,proto3" json:"kernel,omitempty"`
+	Kernel string `protobuf:"bytes,3,opt,name=kernel,proto3" json:"kernel,omitempty"`
+	// The ID of /etc/os-release, for example "sles", "fedora" or "ubuntu".
+	Id string `protobuf:"bytes,4,opt,name=id,proto3" json:"id,omitempty"`
+	// The VERSION_ID of /etc/os-release, for example "15.6" or "42".
+	VersionId     string `protobuf:"bytes,5,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -394,6 +409,20 @@ func (x *OperatingSystem) GetVersion() string {
 func (x *OperatingSystem) GetKernel() string {
 	if x != nil {
 		return x.Kernel
+	}
+	return ""
+}
+
+func (x *OperatingSystem) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *OperatingSystem) GetVersionId() string {
+	if x != nil {
+		return x.VersionId
 	}
 	return ""
 }
@@ -502,6 +531,9 @@ type HostCapabilities struct {
 	Guests []*DomainCapabilities `protobuf:"bytes,10,rep,name=guests,proto3" json:"guests,omitempty"`
 	// Every machine type of every guest architecture, as libvirt lists them.
 	GuestMachines []*GuestMachines `protobuf:"bytes,11,rep,name=guest_machines,json=guestMachines,proto3" json:"guest_machines,omitempty"`
+	// The TuneD profile active on the host, for example "virtual-host" or "sap-hana". Empty
+	// when TuneD is not installed or no profile is active.
+	TunedProfile  string `protobuf:"bytes,12,opt,name=tuned_profile,json=tunedProfile,proto3" json:"tuned_profile,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -611,6 +643,13 @@ func (x *HostCapabilities) GetGuestMachines() []*GuestMachines {
 		return x.GuestMachines
 	}
 	return nil
+}
+
+func (x *HostCapabilities) GetTunedProfile() string {
+	if x != nil {
+		return x.TunedProfile
+	}
+	return ""
 }
 
 // GuestMachines lists the machine types of one guest architecture.
@@ -859,7 +898,7 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\rLibvirtStatus\x12\x1e\n" +
 	"\x1aLIBVIRT_STATUS_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11LIBVIRT_STATUS_OK\x10\x01\x12\x1e\n" +
-	"\x1aLIBVIRT_STATUS_UNAVAILABLE\x10\x02\"\x80\x02\n" +
+	"\x1aLIBVIRT_STATUS_UNAVAILABLE\x10\x02\"\xa7\x02\n" +
 	"\fHostHardware\x12\x12\n" +
 	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x1a\n" +
 	"\bhostname\x18\x02 \x01(\tR\bhostname\x12.\n" +
@@ -867,16 +906,20 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\tcpu_model\x18\x04 \x01(\tR\bcpuModel\x12\x1b\n" +
 	"\tcpu_count\x18\x05 \x01(\rR\bcpuCount\x12!\n" +
 	"\fmemory_bytes\x18\x06 \x01(\x04R\vmemoryBytes\x123\n" +
-	"\x04nics\x18\a \x03(\v2\x1f.svmm.agent.v1.NetworkInterfaceR\x04nics\"W\n" +
+	"\x04nics\x18\a \x03(\v2\x1f.svmm.agent.v1.NetworkInterfaceR\x04nics\x12%\n" +
+	"\x0ecpu_generation\x18\b \x01(\tR\rcpuGeneration\"\x86\x01\n" +
 	"\x0fOperatingSystem\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12\x16\n" +
-	"\x06kernel\x18\x03 \x01(\tR\x06kernel\"o\n" +
+	"\x06kernel\x18\x03 \x01(\tR\x06kernel\x12\x0e\n" +
+	"\x02id\x18\x04 \x01(\tR\x02id\x12\x1d\n" +
+	"\n" +
+	"version_id\x18\x05 \x01(\tR\tversionId\"o\n" +
 	"\x10NetworkInterface\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03mac\x18\x02 \x01(\tR\x03mac\x12\x17\n" +
 	"\alink_up\x18\x03 \x01(\bR\x06linkUp\x12\x1c\n" +
-	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xa1\x04\n" +
+	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xc6\x04\n" +
 	"\x10HostCapabilities\x12'\n" +
 	"\x0flibvirt_version\x18\x01 \x01(\tR\x0elibvirtVersion\x12'\n" +
 	"\x0fhypervisor_type\x18\x02 \x01(\tR\x0ehypervisorType\x12-\n" +
@@ -889,7 +932,8 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\fdomain_error\x18\t \x01(\tR\vdomainError\x129\n" +
 	"\x06guests\x18\n" +
 	" \x03(\v2!.svmm.agent.v1.DomainCapabilitiesR\x06guests\x12C\n" +
-	"\x0eguest_machines\x18\v \x03(\v2\x1c.svmm.agent.v1.GuestMachinesR\rguestMachines\"h\n" +
+	"\x0eguest_machines\x18\v \x03(\v2\x1c.svmm.agent.v1.GuestMachinesR\rguestMachines\x12#\n" +
+	"\rtuned_profile\x18\f \x01(\tR\ftunedProfile\"h\n" +
 	"\rGuestMachines\x12\x12\n" +
 	"\x04arch\x18\x01 \x01(\tR\x04arch\x12'\n" +
 	"\x0fdefault_machine\x18\x02 \x01(\tR\x0edefaultMachine\x12\x1a\n" +

@@ -67,6 +67,7 @@ defmodule Svmm.Agent.V1.HostHardware do
   field :cpu_count, 5, type: :uint32, json_name: "cpuCount"
   field :memory_bytes, 6, type: :uint64, json_name: "memoryBytes"
   field :nics, 7, repeated: true, type: Svmm.Agent.V1.NetworkInterface
+  field :cpu_generation, 8, type: :string, json_name: "cpuGeneration"
 end
 
 defmodule Svmm.Agent.V1.OperatingSystem do
@@ -80,6 +81,8 @@ defmodule Svmm.Agent.V1.OperatingSystem do
   field :name, 1, type: :string
   field :version, 2, type: :string
   field :kernel, 3, type: :string
+  field :id, 4, type: :string
+  field :version_id, 5, type: :string, json_name: "versionId"
 end
 
 defmodule Svmm.Agent.V1.NetworkInterface do
@@ -119,6 +122,8 @@ defmodule Svmm.Agent.V1.HostCapabilities do
     repeated: true,
     type: Svmm.Agent.V1.GuestMachines,
     json_name: "guestMachines"
+
+  field :tuned_profile, 12, type: :string, json_name: "tunedProfile"
 end
 
 defmodule Svmm.Agent.V1.GuestMachines do

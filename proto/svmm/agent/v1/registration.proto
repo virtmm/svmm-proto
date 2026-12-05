@@ -77,6 +77,11 @@ message HostHardware {
 
   // Physical network interfaces.
   repeated NetworkInterface nics = 7;
+
+  // CPU generation as libvirt names the host CPU, for example "Cascadelake-Server" or
+  // "EPYC-Rome". Two hosts with the same value can live migrate between them; a VM using a
+  // newer generation cannot go to an older host. Empty when libvirt cannot say.
+  string cpu_generation = 8;
 }
 
 // OperatingSystem identifies the host operating system.
@@ -87,6 +92,10 @@ message OperatingSystem {
   string version = 2;
   // Kernel release, for example "6.14.2".
   string kernel = 3;
+  // The ID of /etc/os-release, for example "sles", "fedora" or "ubuntu".
+  string id = 4;
+  // The VERSION_ID of /etc/os-release, for example "15.6" or "42".
+  string version_id = 5;
 }
 
 // NetworkInterface is a physical network card.
@@ -141,6 +150,10 @@ message HostCapabilities {
 
   // Every machine type of every guest architecture, as libvirt lists them.
   repeated GuestMachines guest_machines = 11;
+
+  // The TuneD profile active on the host, for example "virtual-host" or "sap-hana". Empty
+  // when TuneD is not installed or no profile is active.
+  string tuned_profile = 12;
 }
 
 // GuestMachines lists the machine types of one guest architecture.
