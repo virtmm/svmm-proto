@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// Server -> agent: add, edit, remove or plug/unplug one network interface of a VM.
+//
+// A NIC is identified by its MAC address. Add and remove apply to the saved definition and,
+// when the VM runs, to the running VM. Edit changes the saved definition only (a running VM
+// keeps its live NIC until it restarts). Set link changes the link state live and in the saved
+// definition.
+message ChangeInterfaceCommand {
+  string vm_uuid = 1;
+
+  enum Op {
+    OP_UNSPECIFIED = 0;
+    OP_ADD = 1;
+    OP_EDIT = 2;
+    OP_REMOVE = 3;
+    OP_SET_LINK = 4;
+  }
+  Op op = 2;
+
+  // ADD: the MAC to give (empty: libvirt generates one). EDIT, REMOVE, SET_LINK: the NIC.
+  string mac = 3;
+  // EDIT: a new MAC address; only allowed while the VM is shut off. Empty keeps it.
+  string new_mac = 4;
+  // ADD, EDIT: "network" (a libvirt virtual network), "bridge" (a host bridge) or "user"
+  // (user-mode networking, session connections).
+  string type = 5;
+  // ADD, EDIT: the network or bridge name; empty for "user".
+  string source = 6;
+  // ADD, EDIT: the NIC model, for example "virtio" or "e1000e".
+  string model = 7;
+  // SET_LINK: true plugs the NIC (link up), false unplugs it.
+  bool link_up = 8;
+}

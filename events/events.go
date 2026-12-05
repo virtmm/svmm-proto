@@ -45,6 +45,9 @@ const (
 	TypeListVolumes   = "io.svmm.command.list_volumes.v1"
 	TypeDeleteVolume  = "io.svmm.command.delete_volume.v1"
 	TypeChangeMedia   = "io.svmm.command.change_media.v1"
+	TypeCreatePool       = "io.svmm.command.create_pool.v1"
+	TypePoolAction       = "io.svmm.command.pool_action.v1"
+	TypeChangeInterface  = "io.svmm.command.change_interface.v1"
 	TypeCommandResult = "io.svmm.command.result.v1"
 
 	// ServerSource is the CloudEvents source of everything the server sends.
@@ -449,6 +452,48 @@ func NewPoolVolumes(source string, res *agentv1.PoolVolumes, now time.Time) (*cl
 func ParsePoolVolumes(ev *cloudeventsv1.CloudEvent) (*agentv1.PoolVolumes, error) {
 	out := &agentv1.PoolVolumes{}
 	if err := parse(ev, TypePoolVolumes, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewCreatePool builds a create_pool command. The command id is the returned event's Id.
+func NewCreatePool(cmd *agentv1.CreatePoolCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeCreatePool, cmd, now)
+}
+
+// ParseCreatePool extracts the create_pool payload, checking the event type.
+func ParseCreatePool(ev *cloudeventsv1.CloudEvent) (*agentv1.CreatePoolCommand, error) {
+	out := &agentv1.CreatePoolCommand{}
+	if err := parse(ev, TypeCreatePool, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewPoolAction builds a pool_action command. The command id is the returned event's Id.
+func NewPoolAction(name string, action agentv1.PoolActionCommand_Action, deleteVolumes bool, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypePoolAction, &agentv1.PoolActionCommand{Name: name, Action: action, DeleteVolumes: deleteVolumes}, now)
+}
+
+// ParsePoolAction extracts the pool_action payload, checking the event type.
+func ParsePoolAction(ev *cloudeventsv1.CloudEvent) (*agentv1.PoolActionCommand, error) {
+	out := &agentv1.PoolActionCommand{}
+	if err := parse(ev, TypePoolAction, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewChangeInterface builds a change_interface command. The command id is the returned event's Id.
+func NewChangeInterface(cmd *agentv1.ChangeInterfaceCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeChangeInterface, cmd, now)
+}
+
+// ParseChangeInterface extracts the change_interface payload, checking the event type.
+func ParseChangeInterface(ev *cloudeventsv1.CloudEvent) (*agentv1.ChangeInterfaceCommand, error) {
+	out := &agentv1.ChangeInterfaceCommand{}
+	if err := parse(ev, TypeChangeInterface, out); err != nil {
 		return nil, err
 	}
 	return out, nil

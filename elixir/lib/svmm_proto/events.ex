@@ -19,6 +19,9 @@ defmodule SvmmProto.Events do
     ListVolumesCommand,
     PoolVolumes,
     NetworkActionCommand,
+    CreatePoolCommand,
+    PoolActionCommand,
+    ChangeInterfaceCommand,
     DefineVmCommand,
     OpenConsoleCommand,
     PauseVmCommand,
@@ -57,6 +60,9 @@ defmodule SvmmProto.Events do
   @type_list_volumes "io.svmm.command.list_volumes.v1"
   @type_delete_volume "io.svmm.command.delete_volume.v1"
   @type_change_media "io.svmm.command.change_media.v1"
+  @type_create_pool "io.svmm.command.create_pool.v1"
+  @type_pool_action "io.svmm.command.pool_action.v1"
+  @type_change_interface "io.svmm.command.change_interface.v1"
   @type_pool_volumes "io.svmm.agent.pool_volumes.v1"
   @type_command_result "io.svmm.command.result.v1"
   @server_source "svmm-server"
@@ -380,6 +386,59 @@ defmodule SvmmProto.Events do
   @spec parse_network_action(CloudEvent.t()) ::
           {:ok, NetworkActionCommand.t()} | {:error, term()}
   def parse_network_action(ev), do: parse(ev, @type_network_action, NetworkActionCommand)
+
+
+  @doc "Event type of a create_pool command."
+  @spec type_create_pool() :: String.t()
+  def type_create_pool, do: @type_create_pool
+
+  @doc "Builds a create_pool command with the given command `id`."
+  @spec new_create_pool(String.t(), CreatePoolCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_create_pool(id, %CreatePoolCommand{} = cmd, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_create_pool, cmd, now, id: id)
+
+  @doc "Extracts a create_pool payload, checking the event type."
+  @spec parse_create_pool(CloudEvent.t()) :: {:ok, CreatePoolCommand.t()} | {:error, term()}
+  def parse_create_pool(ev), do: parse(ev, @type_create_pool, CreatePoolCommand)
+
+  @doc "Event type of a pool_action command."
+  @spec type_pool_action() :: String.t()
+  def type_pool_action, do: @type_pool_action
+
+  @doc "Builds a pool_action command (`:ACTION_START`, `:ACTION_DELETE`, ...) with the given `id`."
+  @spec new_pool_action(String.t(), String.t(), atom(), boolean(), DateTime.t()) :: CloudEvent.t()
+  def new_pool_action(id, name, action, delete_volumes \\ false, %DateTime{} = now \\ DateTime.utc_now()),
+    do:
+      new_event(
+        @server_source,
+        @type_pool_action,
+        %PoolActionCommand{name: name, action: action, delete_volumes: delete_volumes},
+        now,
+        id: id
+      )
+
+  @doc "Extracts a pool_action payload, checking the event type."
+  @spec parse_pool_action(CloudEvent.t()) :: {:ok, PoolActionCommand.t()} | {:error, term()}
+  def parse_pool_action(ev), do: parse(ev, @type_pool_action, PoolActionCommand)
+
+  @doc "Event type of a change_interface command."
+  @spec type_change_interface() :: String.t()
+  def type_change_interface, do: @type_change_interface
+
+  @doc "Builds a change_interface command with the given command `id`."
+  @spec new_change_interface(String.t(), ChangeInterfaceCommand.t(), DateTime.t()) ::
+          CloudEvent.t()
+  def new_change_interface(
+        id,
+        %ChangeInterfaceCommand{} = cmd,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do: new_event(@server_source, @type_change_interface, cmd, now, id: id)
+
+  @doc "Extracts a change_interface payload, checking the event type."
+  @spec parse_change_interface(CloudEvent.t()) ::
+          {:ok, ChangeInterfaceCommand.t()} | {:error, term()}
+  def parse_change_interface(ev), do: parse(ev, @type_change_interface, ChangeInterfaceCommand)
 
   @doc "Event type of a delete_vm command."
   @spec type_delete_vm() :: String.t()

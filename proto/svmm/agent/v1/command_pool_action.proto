@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// Server -> agent: act on a storage pool. The result is the usual command result; the pool's
+// new state arrives with the next resources report.
+message PoolActionCommand {
+  string name = 1;
+
+  enum Action {
+    ACTION_UNSPECIFIED = 0;
+    ACTION_START = 1;
+    ACTION_STOP = 2;
+    // Stop the pool if active and remove its definition. Refused while a VM uses a disk
+    // inside it (by path or by pool name).
+    ACTION_DELETE = 3;
+    ACTION_AUTOSTART_ON = 4;
+    ACTION_AUTOSTART_OFF = 5;
+    // Re-read the volumes of an active pool.
+    ACTION_REFRESH = 6;
+  }
+  Action action = 2;
+
+  // ACTION_DELETE: also delete the volumes of the pool first.
+  bool delete_volumes = 3;
+}

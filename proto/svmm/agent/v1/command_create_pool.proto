@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// Server -> agent: define a storage pool (libvirt `<pool>`), optionally start it. Only the two
+// types a lab needs; others can be added as enum values without changing the service.
+message CreatePoolCommand {
+  // Pool name: letters, digits, '.', '_' and '-', at most 64 characters.
+  string name = 1;
+
+  enum Type {
+    TYPE_UNSPECIFIED = 0;
+    // A directory on the host.
+    TYPE_DIR = 1;
+    // A directory exported by an NFS server, mounted by libvirt under target_path.
+    TYPE_NETFS = 2;
+  }
+  Type type = 2;
+
+  // Absolute path: the directory (dir) or the mount point (netfs).
+  string target_path = 3;
+  // netfs: the NFS server's host name or address.
+  string source_host = 4;
+  // netfs: the exported directory on the server, an absolute path.
+  string source_dir = 5;
+  // Start the pool when the host starts.
+  bool autostart = 6;
+  // Start the pool after defining it.
+  bool start = 7;
+}

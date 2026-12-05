@@ -185,6 +185,27 @@ defmodule SvmmProto.EventsTest do
              |> Events.parse_create_network()
   end
 
+  test "pool and interface commands carry their payload" do
+    cp = %Svmm.Agent.V1.CreatePoolCommand{name: "p", type: :TYPE_DIR, target_path: "/srv/p"}
+
+    assert {:ok, %{name: "p", type: :TYPE_DIR, target_path: "/srv/p"}} =
+             "c1" |> Events.new_create_pool(cp) |> wire() |> Events.parse_create_pool()
+
+    assert {:ok, %{name: "p", action: :ACTION_DELETE, delete_volumes: true}} =
+             "c2"
+             |> Events.new_pool_action("p", :ACTION_DELETE, true)
+             |> wire()
+             |> Events.parse_pool_action()
+
+    ci = %Svmm.Agent.V1.ChangeInterfaceCommand{vm_uuid: "u1", op: :OP_ADD, mac: "52:54:00:00:00:01"}
+
+    assert {:ok, %{vm_uuid: "u1", op: :OP_ADD}} =
+             "c3" |> Events.new_change_interface(ci) |> wire() |> Events.parse_change_interface()
+
+    assert {:error, {:unexpected_type, _}} =
+             "c4" |> Events.new_change_interface(ci) |> wire() |> Events.parse_create_pool()
+  end
+
   test "command result carries the correlation id" do
     result = %CommandResult{
       status: :STATUS_ERROR,

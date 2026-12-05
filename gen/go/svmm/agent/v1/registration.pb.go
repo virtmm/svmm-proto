@@ -495,7 +495,13 @@ type HostCapabilities struct {
 	Domain *DomainCapabilities `protobuf:"bytes,8,opt,name=domain,proto3" json:"domain,omitempty"`
 	// Why `domain` is unset: libvirt's own error, for example that no emulator binary is
 	// installed for the architecture. Empty when `domain` is set.
-	DomainError   string `protobuf:"bytes,9,opt,name=domain_error,json=domainError,proto3" json:"domain_error,omitempty"`
+	DomainError string `protobuf:"bytes,9,opt,name=domain_error,json=domainError,proto3" json:"domain_error,omitempty"`
+	// What a guest of every architecture and machine type the host offers can use, not only
+	// the host's own: one entry for each machine type that is not a versioned alias target
+	// (pc, q35, virt, ...). Entries libvirt could not describe are left out.
+	Guests []*DomainCapabilities `protobuf:"bytes,10,rep,name=guests,proto3" json:"guests,omitempty"`
+	// Every machine type of every guest architecture, as libvirt lists them.
+	GuestMachines []*GuestMachines `protobuf:"bytes,11,rep,name=guest_machines,json=guestMachines,proto3" json:"guest_machines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -593,6 +599,83 @@ func (x *HostCapabilities) GetDomainError() string {
 	return ""
 }
 
+func (x *HostCapabilities) GetGuests() []*DomainCapabilities {
+	if x != nil {
+		return x.Guests
+	}
+	return nil
+}
+
+func (x *HostCapabilities) GetGuestMachines() []*GuestMachines {
+	if x != nil {
+		return x.GuestMachines
+	}
+	return nil
+}
+
+// GuestMachines lists the machine types of one guest architecture.
+type GuestMachines struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Arch  string                 `protobuf:"bytes,1,opt,name=arch,proto3" json:"arch,omitempty"`
+	// The architecture's default machine type (the first libvirt lists).
+	DefaultMachine string `protobuf:"bytes,2,opt,name=default_machine,json=defaultMachine,proto3" json:"default_machine,omitempty"`
+	// Every machine type, versioned ones included (pc-q35-9.0).
+	Machines      []string `protobuf:"bytes,3,rep,name=machines,proto3" json:"machines,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GuestMachines) Reset() {
+	*x = GuestMachines{}
+	mi := &file_svmm_agent_v1_registration_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GuestMachines) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GuestMachines) ProtoMessage() {}
+
+func (x *GuestMachines) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_registration_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GuestMachines.ProtoReflect.Descriptor instead.
+func (*GuestMachines) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_registration_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GuestMachines) GetArch() string {
+	if x != nil {
+		return x.Arch
+	}
+	return ""
+}
+
+func (x *GuestMachines) GetDefaultMachine() string {
+	if x != nil {
+		return x.DefaultMachine
+	}
+	return ""
+}
+
+func (x *GuestMachines) GetMachines() []string {
+	if x != nil {
+		return x.Machines
+	}
+	return nil
+}
+
 // DomainCapabilities is what libvirt says a guest of one architecture and machine
 // type can use (virConnectGetDomainCapabilities, plus the snapshot features of the
 // hypervisor's capabilities). It gates features in the UI: no TPM option on a host
@@ -630,7 +713,7 @@ type DomainCapabilities struct {
 
 func (x *DomainCapabilities) Reset() {
 	*x = DomainCapabilities{}
-	mi := &file_svmm_agent_v1_registration_proto_msgTypes[5]
+	mi := &file_svmm_agent_v1_registration_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -642,7 +725,7 @@ func (x *DomainCapabilities) String() string {
 func (*DomainCapabilities) ProtoMessage() {}
 
 func (x *DomainCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_registration_proto_msgTypes[5]
+	mi := &file_svmm_agent_v1_registration_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -655,7 +738,7 @@ func (x *DomainCapabilities) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DomainCapabilities.ProtoReflect.Descriptor instead.
 func (*DomainCapabilities) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_registration_proto_rawDescGZIP(), []int{5}
+	return file_svmm_agent_v1_registration_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DomainCapabilities) GetArch() string {
@@ -793,7 +876,7 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03mac\x18\x02 \x01(\tR\x03mac\x12\x17\n" +
 	"\alink_up\x18\x03 \x01(\bR\x06linkUp\x12\x1c\n" +
-	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xa1\x03\n" +
+	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xa1\x04\n" +
 	"\x10HostCapabilities\x12'\n" +
 	"\x0flibvirt_version\x18\x01 \x01(\tR\x0elibvirtVersion\x12'\n" +
 	"\x0fhypervisor_type\x18\x02 \x01(\tR\x0ehypervisorType\x12-\n" +
@@ -803,7 +886,14 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x13guest_architectures\x18\x06 \x03(\tR\x12guestArchitectures\x12'\n" +
 	"\x0favailable_tools\x18\a \x03(\tR\x0eavailableTools\x129\n" +
 	"\x06domain\x18\b \x01(\v2!.svmm.agent.v1.DomainCapabilitiesR\x06domain\x12!\n" +
-	"\fdomain_error\x18\t \x01(\tR\vdomainError\"\xc2\x03\n" +
+	"\fdomain_error\x18\t \x01(\tR\vdomainError\x129\n" +
+	"\x06guests\x18\n" +
+	" \x03(\v2!.svmm.agent.v1.DomainCapabilitiesR\x06guests\x12C\n" +
+	"\x0eguest_machines\x18\v \x03(\v2\x1c.svmm.agent.v1.GuestMachinesR\rguestMachines\"h\n" +
+	"\rGuestMachines\x12\x12\n" +
+	"\x04arch\x18\x01 \x01(\tR\x04arch\x12'\n" +
+	"\x0fdefault_machine\x18\x02 \x01(\tR\x0edefaultMachine\x12\x1a\n" +
+	"\bmachines\x18\x03 \x03(\tR\bmachines\"\xc2\x03\n" +
 	"\x12DomainCapabilities\x12\x12\n" +
 	"\x04arch\x18\x01 \x01(\tR\x04arch\x12\x18\n" +
 	"\amachine\x18\x02 \x01(\tR\amachine\x12\x1b\n" +
@@ -835,7 +925,7 @@ func file_svmm_agent_v1_registration_proto_rawDescGZIP() []byte {
 }
 
 var file_svmm_agent_v1_registration_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_svmm_agent_v1_registration_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_svmm_agent_v1_registration_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_svmm_agent_v1_registration_proto_goTypes = []any{
 	(Registration_ConnectionType)(0), // 0: svmm.agent.v1.Registration.ConnectionType
 	(Registration_LibvirtStatus)(0),  // 1: svmm.agent.v1.Registration.LibvirtStatus
@@ -844,7 +934,8 @@ var file_svmm_agent_v1_registration_proto_goTypes = []any{
 	(*OperatingSystem)(nil),          // 4: svmm.agent.v1.OperatingSystem
 	(*NetworkInterface)(nil),         // 5: svmm.agent.v1.NetworkInterface
 	(*HostCapabilities)(nil),         // 6: svmm.agent.v1.HostCapabilities
-	(*DomainCapabilities)(nil),       // 7: svmm.agent.v1.DomainCapabilities
+	(*GuestMachines)(nil),            // 7: svmm.agent.v1.GuestMachines
+	(*DomainCapabilities)(nil),       // 8: svmm.agent.v1.DomainCapabilities
 }
 var file_svmm_agent_v1_registration_proto_depIdxs = []int32{
 	0, // 0: svmm.agent.v1.Registration.connection_type:type_name -> svmm.agent.v1.Registration.ConnectionType
@@ -853,12 +944,14 @@ var file_svmm_agent_v1_registration_proto_depIdxs = []int32{
 	6, // 3: svmm.agent.v1.Registration.capabilities:type_name -> svmm.agent.v1.HostCapabilities
 	4, // 4: svmm.agent.v1.HostHardware.os:type_name -> svmm.agent.v1.OperatingSystem
 	5, // 5: svmm.agent.v1.HostHardware.nics:type_name -> svmm.agent.v1.NetworkInterface
-	7, // 6: svmm.agent.v1.HostCapabilities.domain:type_name -> svmm.agent.v1.DomainCapabilities
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	8, // 6: svmm.agent.v1.HostCapabilities.domain:type_name -> svmm.agent.v1.DomainCapabilities
+	8, // 7: svmm.agent.v1.HostCapabilities.guests:type_name -> svmm.agent.v1.DomainCapabilities
+	7, // 8: svmm.agent.v1.HostCapabilities.guest_machines:type_name -> svmm.agent.v1.GuestMachines
+	9, // [9:9] is the sub-list for method output_type
+	9, // [9:9] is the sub-list for method input_type
+	9, // [9:9] is the sub-list for extension type_name
+	9, // [9:9] is the sub-list for extension extendee
+	0, // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_svmm_agent_v1_registration_proto_init() }
@@ -872,7 +965,7 @@ func file_svmm_agent_v1_registration_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_svmm_agent_v1_registration_proto_rawDesc), len(file_svmm_agent_v1_registration_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

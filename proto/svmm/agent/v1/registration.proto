@@ -133,6 +133,23 @@ message HostCapabilities {
   // Why `domain` is unset: libvirt's own error, for example that no emulator binary is
   // installed for the architecture. Empty when `domain` is set.
   string domain_error = 9;
+
+  // What a guest of every architecture and machine type the host offers can use, not only
+  // the host's own: one entry for each machine type that is not a versioned alias target
+  // (pc, q35, virt, ...). Entries libvirt could not describe are left out.
+  repeated DomainCapabilities guests = 10;
+
+  // Every machine type of every guest architecture, as libvirt lists them.
+  repeated GuestMachines guest_machines = 11;
+}
+
+// GuestMachines lists the machine types of one guest architecture.
+message GuestMachines {
+  string arch = 1;
+  // The architecture's default machine type (the first libvirt lists).
+  string default_machine = 2;
+  // Every machine type, versioned ones included (pc-q35-9.0).
+  repeated string machines = 3;
 }
 
 // DomainCapabilities is what libvirt says a guest of one architecture and machine

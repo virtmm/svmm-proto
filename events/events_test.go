@@ -263,6 +263,28 @@ func TestCommandsRoundTrip(t *testing.T) {
 		t.Fatal("a create_network event parsed as network_action")
 	}
 
+	cp, _ := events.NewCreatePool(&agentv1.CreatePoolCommand{Name: "p", Type: agentv1.CreatePoolCommand_TYPE_DIR, TargetPath: "/srv/p"}, now)
+	if c, err := events.ParseCreatePool(roundTrip(t, cp)); err != nil || c.GetName() != "p" || c.GetTargetPath() != "/srv/p" {
+		t.Fatalf("create_pool = %v, %v", c, err)
+	}
+	if _, err := events.ParseCreatePool(cn); err == nil {
+		t.Fatal("a create_network event parsed as create_pool")
+	}
+	pa, _ := events.NewPoolAction("p", agentv1.PoolActionCommand_ACTION_DELETE, true, now)
+	if c, err := events.ParsePoolAction(roundTrip(t, pa)); err != nil || !c.GetDeleteVolumes() || c.GetAction() != agentv1.PoolActionCommand_ACTION_DELETE {
+		t.Fatalf("pool_action = %v, %v", c, err)
+	}
+	if _, err := events.ParsePoolAction(cn); err == nil {
+		t.Fatal("a create_network event parsed as pool_action")
+	}
+	ci, _ := events.NewChangeInterface(&agentv1.ChangeInterfaceCommand{VmUuid: "u1", Op: agentv1.ChangeInterfaceCommand_OP_ADD, Mac: "52:54:00:00:00:01"}, now)
+	if c, err := events.ParseChangeInterface(roundTrip(t, ci)); err != nil || c.GetVmUuid() != "u1" || c.GetOp() != agentv1.ChangeInterfaceCommand_OP_ADD {
+		t.Fatalf("change_interface = %v, %v", c, err)
+	}
+	if _, err := events.ParseChangeInterface(cn); err == nil {
+		t.Fatal("a create_network event parsed as change_interface")
+	}
+
 	refresh, _ := events.NewFullRefresh(now)
 	if _, err := events.ParseFullRefresh(roundTrip(t, refresh)); err != nil {
 		t.Fatal(err)

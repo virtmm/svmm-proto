@@ -113,6 +113,25 @@ defmodule Svmm.Agent.V1.HostCapabilities do
   field :available_tools, 7, repeated: true, type: :string, json_name: "availableTools"
   field :domain, 8, type: Svmm.Agent.V1.DomainCapabilities
   field :domain_error, 9, type: :string, json_name: "domainError"
+  field :guests, 10, repeated: true, type: Svmm.Agent.V1.DomainCapabilities
+
+  field :guest_machines, 11,
+    repeated: true,
+    type: Svmm.Agent.V1.GuestMachines,
+    json_name: "guestMachines"
+end
+
+defmodule Svmm.Agent.V1.GuestMachines do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.GuestMachines",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :arch, 1, type: :string
+  field :default_machine, 2, type: :string, json_name: "defaultMachine"
+  field :machines, 3, repeated: true, type: :string
 end
 
 defmodule Svmm.Agent.V1.DomainCapabilities do
