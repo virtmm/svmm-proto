@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// PoolVolumes is the data payload of a CloudEvent with type
+// "io.svmm.agent.pool_volumes.v1" (agent -> server).
+//
+// The volumes of one storage pool, sent when the server asked (ListVolumesCommand) and after a
+// volume was deleted. Each message replaces what the server knew of that pool. The list can be
+// long, so the agent sends at most a limit of volumes and sets `truncated` when it left some
+// out.
+message PoolVolumes {
+  message Volume {
+    string name = 1;
+    // Where the volume is on the host (the path VM disks refer to).
+    string path = 2;
+    // "qcow2", "raw", "iso", ...; empty when libvirt does not say.
+    string format = 3;
+    // Size the guest sees, and what the volume takes on the host, in bytes.
+    uint64 capacity_bytes = 4;
+    uint64 allocation_bytes = 5;
+  }
+
+  string pool = 1;
+  repeated Volume volumes = 2;
+  // True when the pool has more volumes than were sent.
+  bool truncated = 3;
+}

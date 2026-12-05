@@ -13,7 +13,11 @@ defmodule SvmmProto.Events do
     Heartbeat,
     CreateVmCommand,
     CreateNetworkCommand,
+    ChangeMediaCommand,
     DeleteVmCommand,
+    DeleteVolumeCommand,
+    ListVolumesCommand,
+    PoolVolumes,
     NetworkActionCommand,
     DefineVmCommand,
     OpenConsoleCommand,
@@ -50,6 +54,10 @@ defmodule SvmmProto.Events do
   @type_create_network "io.svmm.command.create_network.v1"
   @type_network_action "io.svmm.command.network_action.v1"
   @type_delete_vm "io.svmm.command.delete_vm.v1"
+  @type_list_volumes "io.svmm.command.list_volumes.v1"
+  @type_delete_volume "io.svmm.command.delete_volume.v1"
+  @type_change_media "io.svmm.command.change_media.v1"
+  @type_pool_volumes "io.svmm.agent.pool_volumes.v1"
   @type_command_result "io.svmm.command.result.v1"
   @server_source "svmm-server"
 
@@ -403,6 +411,74 @@ defmodule SvmmProto.Events do
   @doc "Extracts a delete_vm payload, checking the event type."
   @spec parse_delete_vm(CloudEvent.t()) :: {:ok, DeleteVmCommand.t()} | {:error, term()}
   def parse_delete_vm(ev), do: parse(ev, @type_delete_vm, DeleteVmCommand)
+
+  @doc "Event type of a list_volumes command."
+  @spec type_list_volumes() :: String.t()
+  def type_list_volumes, do: @type_list_volumes
+
+  @doc "Builds a list_volumes command with the given `id`."
+  @spec new_list_volumes(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
+  def new_list_volumes(id, pool, %DateTime{} = now \\ DateTime.utc_now()),
+    do:
+      new_event(@server_source, @type_list_volumes, %ListVolumesCommand{pool: pool}, now, id: id)
+
+  @doc "Extracts a list_volumes payload, checking the event type."
+  @spec parse_list_volumes(CloudEvent.t()) :: {:ok, ListVolumesCommand.t()} | {:error, term()}
+  def parse_list_volumes(ev), do: parse(ev, @type_list_volumes, ListVolumesCommand)
+
+  @doc "Event type of a delete_volume command."
+  @spec type_delete_volume() :: String.t()
+  def type_delete_volume, do: @type_delete_volume
+
+  @doc "Builds a delete_volume command with the given `id`."
+  @spec new_delete_volume(String.t(), String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
+  def new_delete_volume(id, pool, name, %DateTime{} = now \\ DateTime.utc_now()),
+    do:
+      new_event(
+        @server_source,
+        @type_delete_volume,
+        %DeleteVolumeCommand{pool: pool, name: name},
+        now,
+        id: id
+      )
+
+  @doc "Extracts a delete_volume payload, checking the event type."
+  @spec parse_delete_volume(CloudEvent.t()) :: {:ok, DeleteVolumeCommand.t()} | {:error, term()}
+  def parse_delete_volume(ev), do: parse(ev, @type_delete_volume, DeleteVolumeCommand)
+
+  @doc "Event type of a change_media command."
+  @spec type_change_media() :: String.t()
+  def type_change_media, do: @type_change_media
+
+  @doc "Builds a change_media command with the given `id`; an empty `path` ejects."
+  @spec new_change_media(String.t(), String.t(), String.t(), String.t(), DateTime.t()) ::
+          CloudEvent.t()
+  def new_change_media(id, vm_uuid, target, path, %DateTime{} = now \\ DateTime.utc_now()),
+    do:
+      new_event(
+        @server_source,
+        @type_change_media,
+        %ChangeMediaCommand{vm_uuid: vm_uuid, target: target, path: path},
+        now,
+        id: id
+      )
+
+  @doc "Extracts a change_media payload, checking the event type."
+  @spec parse_change_media(CloudEvent.t()) :: {:ok, ChangeMediaCommand.t()} | {:error, term()}
+  def parse_change_media(ev), do: parse(ev, @type_change_media, ChangeMediaCommand)
+
+  @doc "Event type of the pool volumes report."
+  @spec type_pool_volumes() :: String.t()
+  def type_pool_volumes, do: @type_pool_volumes
+
+  @doc "Builds the report of the volumes of one storage pool."
+  @spec new_pool_volumes(String.t(), struct(), DateTime.t()) :: CloudEvent.t()
+  def new_pool_volumes(source, %PoolVolumes{} = res, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(source, @type_pool_volumes, res, now)
+
+  @doc "Extracts a pool volumes payload, checking the event type."
+  @spec parse_pool_volumes(CloudEvent.t()) :: {:ok, PoolVolumes.t()} | {:error, term()}
+  def parse_pool_volumes(ev), do: parse(ev, @type_pool_volumes, PoolVolumes)
 
   @doc "Builds the answer to the command `command_id`;
  the id goes in the `correlationid` attribute."

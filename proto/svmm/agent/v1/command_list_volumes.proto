@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// ListVolumesCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.list_volumes.v1" (server -> agent).
+//
+// Asks for the volumes of one storage pool. The agent answers with a command result and, when
+// that is OK, sends a PoolVolumes event ("io.svmm.agent.pool_volumes.v1"). The command id is
+// the CloudEvent `id`.
+message ListVolumesCommand {
+  string pool = 1;
+}

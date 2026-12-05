@@ -225,4 +225,22 @@ defmodule SvmmProto.EventsTest do
     assert Events.type_full_refresh() == "io.svmm.command.full_refresh.v1"
     assert Events.type_command_result() == "io.svmm.command.result.v1"
   end
+
+  test "volume and media commands and the pool volumes report" do
+    assert {:ok, %{pool: "images"}} =
+             "c1" |> Events.new_list_volumes("images") |> Events.parse_list_volumes()
+
+    assert {:ok, %{pool: "images", name: "a"}} =
+             "c1" |> Events.new_delete_volume("images", "a") |> Events.parse_delete_volume()
+
+    assert {:ok, %{vm_uuid: "u", target: "sda", path: ""}} =
+             "c1" |> Events.new_change_media("u", "sda", "") |> Events.parse_change_media()
+
+    report = %Svmm.Agent.V1.PoolVolumes{pool: "images", truncated: true}
+
+    assert {:ok, %{pool: "images", truncated: true}} =
+             "svmm-agent/a1" |> Events.new_pool_volumes(report) |> Events.parse_pool_volumes()
+
+    assert {:error, _} = "c1" |> Events.new_list_volumes("images") |> Events.parse_change_media()
+  end
 end

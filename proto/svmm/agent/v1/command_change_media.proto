@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// ChangeMediaCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.change_media.v1" (server -> agent).
+//
+// Inserts an image in a VM's CD-ROM drive, or ejects it when `path` is empty. `target` is the
+// drive's device name (for example "sda"). The change applies to the running VM and to the
+// saved definition. The drive must already exist; an unknown VM or drive is NOT_FOUND. The
+// command id is the CloudEvent `id`.
+message ChangeMediaCommand {
+  string vm_uuid = 1;
+  string target = 2;
+  // Absolute path of the image on the host; empty ejects.
+  string path = 3;
+}

@@ -32,6 +32,10 @@ server's TTL (60 s) is reported as timed out.
 | `io.svmm.command.stop_vm.v1` | server → agent | `svmm.agent.v1.StopVmCommand` (`vm_uuid`, `force`). Idempotent. |
 | `io.svmm.command.create_network.v1` | server → agent | `svmm.agent.v1.CreateNetworkCommand` (name, mode NAT/isolated/bridge, bridge, address, dhcp, autostart, start). System connection only. |
 | `io.svmm.command.delete_vm.v1` | server → agent | `svmm.agent.v1.DeleteVmCommand` (vm_uuid, remove_storage). Destroys the VM and removes its definition; with `remove_storage`, also the disk images no other VM uses. |
+| `io.svmm.command.list_volumes.v1` | server → agent | `ListVolumesCommand` (pool). The agent answers with `pool_volumes`. |
+| `io.svmm.command.delete_volume.v1` | server → agent | `DeleteVolumeCommand` (pool, name). Refused while a VM uses the volume. |
+| `io.svmm.command.change_media.v1` | server → agent | `ChangeMediaCommand` (vm_uuid, target, path). Inserts an image in a CD-ROM drive; an empty path ejects. |
+| `io.svmm.agent.pool_volumes.v1` | agent → server | `PoolVolumes` (pool, volumes, truncated). The volumes of one pool, sent on request. |
 | `io.svmm.command.network_action.v1` | server → agent | `svmm.agent.v1.NetworkActionCommand` (name, start/stop/delete/autostart on/off). Delete refuses an active network. |
 | `io.svmm.command.reboot_vm.v1` | server → agent | `svmm.agent.v1.RebootVmCommand` (`vm_uuid`). Graceful reboot; INVALID_STATE unless running. |
 | `io.svmm.command.pause_vm.v1` | server → agent | `svmm.agent.v1.PauseVmCommand` (`vm_uuid`). Idempotent; INVALID_STATE unless running or paused. |

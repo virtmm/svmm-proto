@@ -329,3 +329,30 @@ func TestCommandParsersRejectOtherTypes(t *testing.T) {
 		t.Error("result")
 	}
 }
+
+func TestVolumeAndMediaEventsRoundTrip(t *testing.T) {
+	now := time.Now()
+
+	lv, _ := events.NewListVolumes("images", now)
+	if c, err := events.ParseListVolumes(roundTrip(t, lv)); err != nil || c.GetPool() != "images" {
+		t.Fatalf("list_volumes = %v, %v", c, err)
+	}
+	dv, _ := events.NewDeleteVolume("images", "a.qcow2", now)
+	if c, err := events.ParseDeleteVolume(roundTrip(t, dv)); err != nil || c.GetName() != "a.qcow2" {
+		t.Fatalf("delete_volume = %v, %v", c, err)
+	}
+	cm, _ := events.NewChangeMedia("u1", "sda", "/isos/a.iso", now)
+	if c, err := events.ParseChangeMedia(roundTrip(t, cm)); err != nil || c.GetTarget() != "sda" || c.GetPath() != "/isos/a.iso" {
+		t.Fatalf("change_media = %v, %v", c, err)
+	}
+	if _, err := events.ParseChangeMedia(lv); err == nil {
+		t.Fatal("a list_volumes event parsed as change_media")
+	}
+	pv, _ := events.NewPoolVolumes("svmm-agent/a1", &agentv1.PoolVolumes{
+		Pool: "images", Truncated: true,
+		Volumes: []*agentv1.PoolVolumes_Volume{{Name: "a.qcow2", Path: "/i/a.qcow2", CapacityBytes: 10}},
+	}, now)
+	if c, err := events.ParsePoolVolumes(roundTrip(t, pv)); err != nil || !c.GetTruncated() || len(c.GetVolumes()) != 1 {
+		t.Fatalf("pool_volumes = %v, %v", c, err)
+	}
+}

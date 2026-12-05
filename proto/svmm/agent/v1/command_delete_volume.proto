@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// DeleteVolumeCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.delete_volume.v1" (server -> agent).
+//
+// Deletes one volume of a storage pool. A volume that a VM of the host still uses as a disk is
+// refused (INVALID_STATE); an unknown pool or volume is NOT_FOUND. When it succeeds the agent
+// sends a fresh PoolVolumes event for the pool. The command id is the CloudEvent `id`.
+message DeleteVolumeCommand {
+  string pool = 1;
+  string name = 2;
+}

@@ -26,6 +26,7 @@ const (
 	TypeVMSyncComplete = "io.svmm.agent.vm_sync_complete.v1"
 	TypeVMUsage        = "io.svmm.agent.vm_usage.v1"
 	TypeHostResources  = "io.svmm.agent.host_resources.v1"
+	TypePoolVolumes    = "io.svmm.agent.pool_volumes.v1"
 
 	// Commands (server -> agent) and their result (agent -> server).
 	TypePing          = "io.svmm.command.ping.v1"
@@ -41,6 +42,9 @@ const (
 	TypeCreateNetwork = "io.svmm.command.create_network.v1"
 	TypeNetworkAction = "io.svmm.command.network_action.v1"
 	TypeDeleteVM      = "io.svmm.command.delete_vm.v1"
+	TypeListVolumes   = "io.svmm.command.list_volumes.v1"
+	TypeDeleteVolume  = "io.svmm.command.delete_volume.v1"
+	TypeChangeMedia   = "io.svmm.command.change_media.v1"
 	TypeCommandResult = "io.svmm.command.result.v1"
 
 	// ServerSource is the CloudEvents source of everything the server sends.
@@ -388,6 +392,63 @@ func NewDeleteVM(vmUUID string, removeStorage bool, removePaths []string, now ti
 func ParseDeleteVM(ev *cloudeventsv1.CloudEvent) (*agentv1.DeleteVmCommand, error) {
 	out := &agentv1.DeleteVmCommand{}
 	if err := parse(ev, TypeDeleteVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewListVolumes builds a list_volumes command. The command id is the returned event's Id.
+func NewListVolumes(pool string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeListVolumes, &agentv1.ListVolumesCommand{Pool: pool}, now)
+}
+
+// ParseListVolumes extracts the list_volumes payload, checking the event type.
+func ParseListVolumes(ev *cloudeventsv1.CloudEvent) (*agentv1.ListVolumesCommand, error) {
+	out := &agentv1.ListVolumesCommand{}
+	if err := parse(ev, TypeListVolumes, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewDeleteVolume builds a delete_volume command. The command id is the returned event's Id.
+func NewDeleteVolume(pool, name string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeDeleteVolume, &agentv1.DeleteVolumeCommand{Pool: pool, Name: name}, now)
+}
+
+// ParseDeleteVolume extracts the delete_volume payload, checking the event type.
+func ParseDeleteVolume(ev *cloudeventsv1.CloudEvent) (*agentv1.DeleteVolumeCommand, error) {
+	out := &agentv1.DeleteVolumeCommand{}
+	if err := parse(ev, TypeDeleteVolume, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewChangeMedia builds a change_media command; an empty path ejects. The command id is the
+// returned event's Id.
+func NewChangeMedia(vmUUID, target, path string, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeChangeMedia, &agentv1.ChangeMediaCommand{VmUuid: vmUUID, Target: target, Path: path}, now)
+}
+
+// ParseChangeMedia extracts the change_media payload, checking the event type.
+func ParseChangeMedia(ev *cloudeventsv1.CloudEvent) (*agentv1.ChangeMediaCommand, error) {
+	out := &agentv1.ChangeMediaCommand{}
+	if err := parse(ev, TypeChangeMedia, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewPoolVolumes builds the report of the volumes of one storage pool.
+func NewPoolVolumes(source string, res *agentv1.PoolVolumes, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(source, TypePoolVolumes, res, now)
+}
+
+// ParsePoolVolumes extracts the pool volumes payload, checking the event type.
+func ParsePoolVolumes(ev *cloudeventsv1.CloudEvent) (*agentv1.PoolVolumes, error) {
+	out := &agentv1.PoolVolumes{}
+	if err := parse(ev, TypePoolVolumes, out); err != nil {
 		return nil, err
 	}
 	return out, nil
