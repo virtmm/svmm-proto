@@ -22,6 +22,9 @@ defmodule SvmmProto.Events do
     CreatePoolCommand,
     PoolActionCommand,
     ChangeInterfaceCommand,
+    ChangeDiskCommand,
+    ChangeFilesystemCommand,
+    ChangeVolumeCommand,
     DefineVmCommand,
     OpenConsoleCommand,
     PauseVmCommand,
@@ -65,6 +68,9 @@ defmodule SvmmProto.Events do
   @type_create_pool "io.svmm.command.create_pool.v1"
   @type_pool_action "io.svmm.command.pool_action.v1"
   @type_change_interface "io.svmm.command.change_interface.v1"
+  @type_change_disk "io.svmm.command.change_disk.v1"
+  @type_change_filesystem "io.svmm.command.change_filesystem.v1"
+  @type_change_volume "io.svmm.command.change_volume.v1"
   @type_pool_volumes "io.svmm.agent.pool_volumes.v1"
   @type_command_result "io.svmm.command.result.v1"
   @server_source "svmm-server"
@@ -458,6 +464,55 @@ defmodule SvmmProto.Events do
   @spec parse_change_interface(CloudEvent.t()) ::
           {:ok, ChangeInterfaceCommand.t()} | {:error, term()}
   def parse_change_interface(ev), do: parse(ev, @type_change_interface, ChangeInterfaceCommand)
+
+  @doc "Event type of a change_disk command."
+  @spec type_change_disk() :: String.t()
+  def type_change_disk, do: @type_change_disk
+
+  @doc "Builds a change_disk command with the given command `id`."
+  @spec new_change_disk(String.t(), ChangeDiskCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_change_disk(id, %ChangeDiskCommand{} = cmd, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_change_disk, cmd, now, id: id)
+
+  @doc "Extracts a change_disk payload, checking the event type."
+  @spec parse_change_disk(CloudEvent.t()) :: {:ok, ChangeDiskCommand.t()} | {:error, term()}
+  def parse_change_disk(ev), do: parse(ev, @type_change_disk, ChangeDiskCommand)
+
+  @doc "Event type of a change_filesystem command."
+  @spec type_change_filesystem() :: String.t()
+  def type_change_filesystem, do: @type_change_filesystem
+
+  @doc "Builds a change_filesystem command with the given command `id`."
+  @spec new_change_filesystem(String.t(), ChangeFilesystemCommand.t(), DateTime.t()) ::
+          CloudEvent.t()
+  def new_change_filesystem(
+        id,
+        %ChangeFilesystemCommand{} = cmd,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do: new_event(@server_source, @type_change_filesystem, cmd, now, id: id)
+
+  @doc "Extracts a change_filesystem payload, checking the event type."
+  @spec parse_change_filesystem(CloudEvent.t()) ::
+          {:ok, ChangeFilesystemCommand.t()} | {:error, term()}
+  def parse_change_filesystem(ev), do: parse(ev, @type_change_filesystem, ChangeFilesystemCommand)
+
+  @doc "Event type of a change_volume command."
+  @spec type_change_volume() :: String.t()
+  def type_change_volume, do: @type_change_volume
+
+  @doc "Builds a change_volume command with the given command `id`."
+  @spec new_change_volume(String.t(), ChangeVolumeCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_change_volume(
+        id,
+        %ChangeVolumeCommand{} = cmd,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do: new_event(@server_source, @type_change_volume, cmd, now, id: id)
+
+  @doc "Extracts a change_volume payload, checking the event type."
+  @spec parse_change_volume(CloudEvent.t()) :: {:ok, ChangeVolumeCommand.t()} | {:error, term()}
+  def parse_change_volume(ev), do: parse(ev, @type_change_volume, ChangeVolumeCommand)
 
   @doc "Event type of a delete_vm command."
   @spec type_delete_vm() :: String.t()

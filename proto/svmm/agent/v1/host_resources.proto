@@ -52,6 +52,9 @@ message HostResources {
     uint64 available_bytes = 10;
     // Number of volumes in the pool; only known while it is active.
     uint32 volume_count = 11;
+    // Where the pool's data comes from, for the pools that have a source: "host:/export" for NFS,
+    // "host/iqn" for iSCSI, "volume-group" for LVM. Empty for a plain directory.
+    string source = 12;
   }
 
   // A host device libvirt lists as a node device (today PCI devices), for passthrough.

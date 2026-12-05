@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// Server -> agent: create, grow or copy a volume of a storage pool.
+message ChangeVolumeCommand {
+  enum Op {
+    OP_UNSPECIFIED = 0;
+    // Make an empty volume `name` of `capacity_bytes` and `format` in `pool`. With `backing`
+    // (qcow2 only) it is a thin copy-on-write overlay of that volume of the same pool.
+    OP_CREATE = 1;
+    // Grow `name` to `capacity_bytes`. A volume used by a running VM is grown online (the guest
+    // still has to grow its partition); shrinking is refused with INVALID_SPEC.
+    OP_RESIZE = 2;
+    // Copy `name` to `new_name` in `new_pool` (default: the same pool), converting to `format`
+    // when it differs. Refused while a running VM writes the source, to avoid a torn copy.
+    OP_CLONE = 3;
+  }
+  Op op = 1;
+
+  string pool = 2;
+  string name = 3;
+
+  // CREATE: "qcow2" (default) or "raw" and the other formats the host lists in its capabilities.
+  // CLONE: the format of the copy; empty keeps the source's.
+  string format = 4;
+  // CREATE: the size. RESIZE: the new size.
+  uint64 capacity_bytes = 5;
+  // CREATE: the backing volume (same pool).
+  string backing = 6;
+  // CLONE: the name of the copy, and the pool it goes to.
+  string new_name = 7;
+  string new_pool = 8;
+}

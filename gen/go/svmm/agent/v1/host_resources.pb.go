@@ -234,7 +234,10 @@ type HostResources_StoragePool struct {
 	AllocationBytes uint64 `protobuf:"varint,9,opt,name=allocation_bytes,json=allocationBytes,proto3" json:"allocation_bytes,omitempty"`
 	AvailableBytes  uint64 `protobuf:"varint,10,opt,name=available_bytes,json=availableBytes,proto3" json:"available_bytes,omitempty"`
 	// Number of volumes in the pool; only known while it is active.
-	VolumeCount   uint32 `protobuf:"varint,11,opt,name=volume_count,json=volumeCount,proto3" json:"volume_count,omitempty"`
+	VolumeCount uint32 `protobuf:"varint,11,opt,name=volume_count,json=volumeCount,proto3" json:"volume_count,omitempty"`
+	// Where the pool's data comes from, for the pools that have a source: "host:/export" for NFS,
+	// "host/iqn" for iSCSI, "volume-group" for LVM. Empty for a plain directory.
+	Source        string `protobuf:"bytes,12,opt,name=source,proto3" json:"source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -344,6 +347,13 @@ func (x *HostResources_StoragePool) GetVolumeCount() uint32 {
 		return x.VolumeCount
 	}
 	return 0
+}
+
+func (x *HostResources_StoragePool) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
 }
 
 // A host device libvirt lists as a node device (today PCI devices), for passthrough.
@@ -598,8 +608,7 @@ var File_svmm_agent_v1_host_resources_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\n" +
-	"\"svmm/agent/v1/host_resources.proto\x12\rsvmm.agent.v1\"\xf6\n" +
-	"\n" +
+	"\"svmm/agent/v1/host_resources.proto\x12\rsvmm.agent.v1\"\x8e\v\n" +
 	"\rHostResources\x12@\n" +
 	"\bnetworks\x18\x01 \x03(\v2$.svmm.agent.v1.HostResources.NetworkR\bnetworks\x12>\n" +
 	"\x05pools\x18\x02 \x03(\v2(.svmm.agent.v1.HostResources.StoragePoolR\x05pools\x12A\n" +
@@ -618,7 +627,7 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\x06bridge\x18\x06 \x01(\tR\x06bridge\x12!\n" +
 	"\fforward_mode\x18\a \x01(\tR\vforwardMode\x12\x18\n" +
 	"\aaddress\x18\b \x01(\tR\aaddress\x12\x12\n" +
-	"\x04dhcp\x18\t \x01(\bR\x04dhcp\x1a\xd1\x02\n" +
+	"\x04dhcp\x18\t \x01(\bR\x04dhcp\x1a\xe9\x02\n" +
 	"\vStoragePool\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04uuid\x18\x02 \x01(\tR\x04uuid\x12\x16\n" +
@@ -633,7 +642,8 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\x10allocation_bytes\x18\t \x01(\x04R\x0fallocationBytes\x12'\n" +
 	"\x0favailable_bytes\x18\n" +
 	" \x01(\x04R\x0eavailableBytes\x12!\n" +
-	"\fvolume_count\x18\v \x01(\rR\vvolumeCount\x1a\xa8\x02\n" +
+	"\fvolume_count\x18\v \x01(\rR\vvolumeCount\x12\x16\n" +
+	"\x06source\x18\f \x01(\tR\x06source\x1a\xa8\x02\n" +
 	"\n" +
 	"NodeDevice\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +

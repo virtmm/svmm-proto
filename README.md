@@ -41,6 +41,9 @@ server's TTL (60 s) is reported as timed out.
 | `io.svmm.command.create_pool.v1` | server → agent | `CreatePoolCommand` (name, type dir/netfs, target_path, source_host, source_dir, autostart, start). |
 | `io.svmm.command.pool_action.v1` | server → agent | `PoolActionCommand` (name, start/stop/delete/autostart on/off/refresh, delete_volumes). Delete refuses a pool that a VM disk uses. |
 | `io.svmm.command.change_interface.v1` | server → agent | `ChangeInterfaceCommand` (vm_uuid, op add/edit/remove/set_link, mac, new_mac, type, source, model, link_up). Applied live and to the saved definition. |
+| `io.svmm.command.change_disk.v1` | server → agent | `ChangeDiskCommand` (vm_uuid, op add/edit/remove, target, a new or existing volume or a path, format, bus, cache, discard, io, readonly, shareable, delete_image). Add and remove apply live and to the saved definition; edit to the saved definition. |
+| `io.svmm.command.change_filesystem.v1` | server → agent | `ChangeFilesystemCommand` (vm_uuid, op add/remove, source_dir, target, readonly). A virtiofs share; saved definition only, takes effect at the next start. |
+| `io.svmm.command.change_volume.v1` | server → agent | `ChangeVolumeCommand` (op create/resize/clone, pool, name, format, capacity_bytes, backing, new_name, new_pool). |
 | `io.svmm.command.reboot_vm.v1` | server → agent | `svmm.agent.v1.RebootVmCommand` (`vm_uuid`). Graceful reboot; INVALID_STATE unless running. |
 | `io.svmm.command.pause_vm.v1` | server → agent | `svmm.agent.v1.PauseVmCommand` (`vm_uuid`). Idempotent; INVALID_STATE unless running or paused. |
 | `io.svmm.command.resume_vm.v1` | server → agent | `svmm.agent.v1.ResumeVmCommand` (`vm_uuid`). Idempotent; INVALID_STATE when shut off. |

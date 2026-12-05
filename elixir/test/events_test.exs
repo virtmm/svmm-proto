@@ -91,6 +91,50 @@ defmodule SvmmProto.EventsTest do
     assert {:error, {:unexpected_type, "x"}} = Events.parse_host_resources(%CloudEvent{type: "x"})
   end
 
+  test "disk, filesystem and volume commands round-trip" do
+    disk = %Svmm.Agent.V1.ChangeDiskCommand{
+      vm_uuid: "u",
+      op: :OP_ADD,
+      pool: "p",
+      size_bytes: 5,
+      readonly: true
+    }
+
+    fs = %Svmm.Agent.V1.ChangeFilesystemCommand{
+      vm_uuid: "u",
+      op: :OP_ADD,
+      source_dir: "/srv",
+      target: "t"
+    }
+
+    vol = %Svmm.Agent.V1.ChangeVolumeCommand{
+      op: :OP_RESIZE,
+      pool: "p",
+      name: "n",
+      capacity_bytes: 9
+    }
+
+    assert {:ok, %{size_bytes: 5, readonly: true}} =
+             "id1" |> Events.new_change_disk(disk) |> wire() |> Events.parse_change_disk()
+
+    assert {:ok, %{target: "t"}} =
+             "id2"
+             |> Events.new_change_filesystem(fs)
+             |> wire()
+             |> Events.parse_change_filesystem()
+
+    assert {:ok, %{capacity_bytes: 9}} =
+             "id3" |> Events.new_change_volume(vol) |> wire() |> Events.parse_change_volume()
+
+    for parse <- [
+          &Events.parse_change_disk/1,
+          &Events.parse_change_filesystem/1,
+          &Events.parse_change_volume/1
+        ] do
+      assert {:error, {:unexpected_type, "x"}} = parse.(%CloudEvent{type: "x"})
+    end
+  end
+
   test "host_resources carries devices and interfaces" do
     res = %Svmm.Agent.V1.HostResources{
       devices: [%Svmm.Agent.V1.HostResources.NodeDevice{address: "0000:01:00.0", iommu_group: 14}],

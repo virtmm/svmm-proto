@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// Server -> agent: add, edit or remove one disk (not a CD-ROM: see ChangeMediaCommand) of a VM.
+//
+// A disk is identified by its target device name in the VM definition ("vdb", "sda"). ADD and
+// REMOVE apply to the saved definition and, when the VM runs, to the running VM. EDIT changes
+// the saved definition only: a running VM keeps its live settings until it restarts.
+//
+// Strings that mean "keep" when empty are cleared with the value "default" in EDIT.
+message ChangeDiskCommand {
+  string vm_uuid = 1;
+
+  enum Op {
+    OP_UNSPECIFIED = 0;
+    OP_ADD = 1;
+    OP_EDIT = 2;
+    OP_REMOVE = 3;
+  }
+  Op op = 2;
+
+  // EDIT, REMOVE: the disk's target device name. Empty for ADD (the agent picks the next free one).
+  string target = 3;
+
+  // ADD: where the image is. Exactly one of
+  //   * a new volume: `pool`, `volume` (the name) and `size_bytes` > 0, made in the pool with `format`;
+  //   * an existing volume: `pool` and `volume`, `size_bytes` 0;
+  //   * a file or block device on the host: `path`.
+  string pool = 4;
+  string volume = 5;
+  string path = 6;
+  uint64 size_bytes = 7;
+
+  // ADD: image format of the new volume and of the disk driver ("qcow2", "raw", ...); empty
+  // means "qcow2" for a new volume and the volume's own format otherwise. EDIT: ignored.
+  string format = 8;
+
+  // ADD: disk bus ("virtio" by default, "sata", "scsi", "usb"). EDIT: ignored (a disk cannot
+  // change bus; remove it and add it again).
+  string bus = 9;
+
+  // ADD, EDIT: driver cache mode: "none", "writeback", "writethrough", "directsync", "unsafe".
+  string cache = 10;
+  // ADD, EDIT: "unmap" passes TRIM from the guest to the image, "ignore" does not.
+  string discard = 11;
+  // ADD, EDIT: asynchronous IO mode: "native", "threads", "io_uring".
+  string io = 12;
+
+  // ADD, EDIT: unset keeps the current value (false for ADD).
+  optional bool readonly = 13;
+  optional bool shareable = 14;
+
+  // REMOVE: also delete the image file when no other VM uses it.
+  bool delete_image = 15;
+}

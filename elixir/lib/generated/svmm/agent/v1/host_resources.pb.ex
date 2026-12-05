@@ -36,6 +36,7 @@ defmodule Svmm.Agent.V1.HostResources.StoragePool do
   field :allocation_bytes, 9, type: :uint64, json_name: "allocationBytes"
   field :available_bytes, 10, type: :uint64, json_name: "availableBytes"
   field :volume_count, 11, type: :uint32, json_name: "volumeCount"
+  field :source, 12, type: :string
 end
 
 defmodule Svmm.Agent.V1.HostResources.NodeDevice do

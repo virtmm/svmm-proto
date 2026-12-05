@@ -30,26 +30,29 @@ const (
 	TypePoolVolumes    = "io.svmm.agent.pool_volumes.v1"
 
 	// Commands (server -> agent) and their result (agent -> server).
-	TypePing            = "io.svmm.command.ping.v1"
-	TypeStartVM         = "io.svmm.command.start_vm.v1"
-	TypeStopVM          = "io.svmm.command.stop_vm.v1"
-	TypeFullRefresh     = "io.svmm.command.full_refresh.v1"
-	TypeRebootVM        = "io.svmm.command.reboot_vm.v1"
-	TypePauseVM         = "io.svmm.command.pause_vm.v1"
-	TypeResumeVM        = "io.svmm.command.resume_vm.v1"
-	TypeOpenConsole     = "io.svmm.command.open_console.v1"
-	TypeDefineVM        = "io.svmm.command.define_vm.v1"
-	TypeCreateVM        = "io.svmm.command.create_vm.v1"
-	TypeCreateNetwork   = "io.svmm.command.create_network.v1"
-	TypeNetworkAction   = "io.svmm.command.network_action.v1"
-	TypeDeleteVM        = "io.svmm.command.delete_vm.v1"
-	TypeListVolumes     = "io.svmm.command.list_volumes.v1"
-	TypeDeleteVolume    = "io.svmm.command.delete_volume.v1"
-	TypeChangeMedia     = "io.svmm.command.change_media.v1"
-	TypeCreatePool      = "io.svmm.command.create_pool.v1"
-	TypePoolAction      = "io.svmm.command.pool_action.v1"
-	TypeChangeInterface = "io.svmm.command.change_interface.v1"
-	TypeCommandResult   = "io.svmm.command.result.v1"
+	TypePing             = "io.svmm.command.ping.v1"
+	TypeStartVM          = "io.svmm.command.start_vm.v1"
+	TypeStopVM           = "io.svmm.command.stop_vm.v1"
+	TypeFullRefresh      = "io.svmm.command.full_refresh.v1"
+	TypeRebootVM         = "io.svmm.command.reboot_vm.v1"
+	TypePauseVM          = "io.svmm.command.pause_vm.v1"
+	TypeResumeVM         = "io.svmm.command.resume_vm.v1"
+	TypeOpenConsole      = "io.svmm.command.open_console.v1"
+	TypeDefineVM         = "io.svmm.command.define_vm.v1"
+	TypeCreateVM         = "io.svmm.command.create_vm.v1"
+	TypeCreateNetwork    = "io.svmm.command.create_network.v1"
+	TypeNetworkAction    = "io.svmm.command.network_action.v1"
+	TypeDeleteVM         = "io.svmm.command.delete_vm.v1"
+	TypeListVolumes      = "io.svmm.command.list_volumes.v1"
+	TypeDeleteVolume     = "io.svmm.command.delete_volume.v1"
+	TypeChangeMedia      = "io.svmm.command.change_media.v1"
+	TypeCreatePool       = "io.svmm.command.create_pool.v1"
+	TypePoolAction       = "io.svmm.command.pool_action.v1"
+	TypeChangeInterface  = "io.svmm.command.change_interface.v1"
+	TypeChangeDisk       = "io.svmm.command.change_disk.v1"
+	TypeChangeFilesystem = "io.svmm.command.change_filesystem.v1"
+	TypeChangeVolume     = "io.svmm.command.change_volume.v1"
+	TypeCommandResult    = "io.svmm.command.result.v1"
 
 	// ServerSource is the CloudEvents source of everything the server sends.
 	ServerSource = "svmm-server"
@@ -509,6 +512,48 @@ func NewChangeInterface(cmd *agentv1.ChangeInterfaceCommand, now time.Time) (*cl
 func ParseChangeInterface(ev *cloudeventsv1.CloudEvent) (*agentv1.ChangeInterfaceCommand, error) {
 	out := &agentv1.ChangeInterfaceCommand{}
 	if err := parse(ev, TypeChangeInterface, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewChangeDisk builds a change_disk command. The command id is the returned event's Id.
+func NewChangeDisk(cmd *agentv1.ChangeDiskCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeChangeDisk, cmd, now)
+}
+
+// ParseChangeDisk extracts the change_disk payload, checking the event type.
+func ParseChangeDisk(ev *cloudeventsv1.CloudEvent) (*agentv1.ChangeDiskCommand, error) {
+	out := &agentv1.ChangeDiskCommand{}
+	if err := parse(ev, TypeChangeDisk, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewChangeFilesystem builds a change_filesystem command (a virtiofs share).
+func NewChangeFilesystem(cmd *agentv1.ChangeFilesystemCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeChangeFilesystem, cmd, now)
+}
+
+// ParseChangeFilesystem extracts the change_filesystem payload, checking the event type.
+func ParseChangeFilesystem(ev *cloudeventsv1.CloudEvent) (*agentv1.ChangeFilesystemCommand, error) {
+	out := &agentv1.ChangeFilesystemCommand{}
+	if err := parse(ev, TypeChangeFilesystem, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewChangeVolume builds a change_volume command (create, resize or clone a volume).
+func NewChangeVolume(cmd *agentv1.ChangeVolumeCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeChangeVolume, cmd, now)
+}
+
+// ParseChangeVolume extracts the change_volume payload, checking the event type.
+func ParseChangeVolume(ev *cloudeventsv1.CloudEvent) (*agentv1.ChangeVolumeCommand, error) {
+	out := &agentv1.ChangeVolumeCommand{}
+	if err := parse(ev, TypeChangeVolume, out); err != nil {
 		return nil, err
 	}
 	return out, nil

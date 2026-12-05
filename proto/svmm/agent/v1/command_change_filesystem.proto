@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// Server -> agent: share a host directory with a VM through virtiofs, or stop sharing it.
+//
+// A share is identified by its mount tag, which the guest uses to mount it
+// (`mount -t virtiofs <tag> /mnt`). Both ops change the saved definition only and take effect
+// the next time the VM starts: virtiofs cannot be hot-plugged everywhere. Adding the first share
+// also gives the VM shared memory backing (memfd), which virtiofs needs; a VM that already has a
+// memory backing without shared access is refused with INVALID_STATE.
+message ChangeFilesystemCommand {
+  string vm_uuid = 1;
+
+  enum Op {
+    OP_UNSPECIFIED = 0;
+    OP_ADD = 1;
+    OP_REMOVE = 2;
+  }
+  Op op = 2;
+
+  // ADD: the absolute directory on the host. Must exist.
+  string source_dir = 3;
+  // ADD, REMOVE: the mount tag (letters, digits, "_", "-", at most 36 characters).
+  string target = 4;
+  // ADD: share read-only.
+  bool readonly = 5;
+}

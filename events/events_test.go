@@ -412,3 +412,29 @@ func TestVMAddressesAndHostDevicesRoundTrip(t *testing.T) {
 		t.Fatalf("got %v err=%v", back, err)
 	}
 }
+
+func TestDiskFilesystemAndVolumeCommandsRoundTrip(t *testing.T) {
+	now := time.Now()
+	ro := true
+	cd, _ := events.NewChangeDisk(&agentv1.ChangeDiskCommand{VmUuid: "u1", Op: agentv1.ChangeDiskCommand_OP_ADD, Pool: "default", Volume: "d.qcow2", SizeBytes: 1 << 30, Readonly: &ro}, now)
+	if c, err := events.ParseChangeDisk(roundTrip(t, cd)); err != nil || c.GetSizeBytes() != 1<<30 || c.Readonly == nil || !c.GetReadonly() {
+		t.Fatalf("disk: %v %v", c, err)
+	}
+	cf, _ := events.NewChangeFilesystem(&agentv1.ChangeFilesystemCommand{VmUuid: "u1", Op: agentv1.ChangeFilesystemCommand_OP_ADD, SourceDir: "/srv", Target: "data"}, now)
+	if c, err := events.ParseChangeFilesystem(roundTrip(t, cf)); err != nil || c.GetTarget() != "data" {
+		t.Fatalf("filesystem: %v %v", c, err)
+	}
+	cv, _ := events.NewChangeVolume(&agentv1.ChangeVolumeCommand{Op: agentv1.ChangeVolumeCommand_OP_CLONE, Pool: "p", Name: "a", NewName: "b"}, now)
+	if c, err := events.ParseChangeVolume(roundTrip(t, cv)); err != nil || c.GetNewName() != "b" {
+		t.Fatalf("volume: %v %v", c, err)
+	}
+	for _, parse := range []func(*cloudeventsv1.CloudEvent) error{
+		func(e *cloudeventsv1.CloudEvent) error { _, err := events.ParseChangeDisk(e); return err },
+		func(e *cloudeventsv1.CloudEvent) error { _, err := events.ParseChangeFilesystem(e); return err },
+		func(e *cloudeventsv1.CloudEvent) error { _, err := events.ParseChangeVolume(e); return err },
+	} {
+		if parse(&cloudeventsv1.CloudEvent{Type: events.TypeVM}) == nil {
+			t.Fatal("wrong type accepted")
+		}
+	}
+}
