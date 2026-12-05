@@ -124,6 +124,7 @@ defmodule Svmm.Agent.V1.HostCapabilities do
     json_name: "guestMachines"
 
   field :tuned_profile, 12, type: :string, json_name: "tunedProfile"
+  field :image_formats, 13, repeated: true, type: :string, json_name: "imageFormats"
 end
 
 defmodule Svmm.Agent.V1.GuestMachines do
@@ -161,4 +162,13 @@ defmodule Svmm.Agent.V1.DomainCapabilities do
   field :interface_backends, 12, repeated: true, type: :string, json_name: "interfaceBackends"
   field :disk_snapshot, 13, type: :bool, json_name: "diskSnapshot"
   field :external_snapshot, 14, type: :bool, json_name: "externalSnapshot"
+  field :disk_devices, 15, repeated: true, type: :string, json_name: "diskDevices"
+  field :disk_models, 16, repeated: true, type: :string, json_name: "diskModels"
+  field :filesystem, 17, proto3_optional: true, type: :bool
+  field :filesystem_drivers, 18, repeated: true, type: :string, json_name: "filesystemDrivers"
+
+  field :memory_backing_sources, 19,
+    repeated: true,
+    type: :string,
+    json_name: "memoryBackingSources"
 end

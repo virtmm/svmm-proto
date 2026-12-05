@@ -154,6 +154,10 @@ message HostCapabilities {
   // The TuneD profile active on the host, for example "virtual-host" or "sap-hana". Empty
   // when TuneD is not installed or no profile is active.
   string tuned_profile = 12;
+
+  // Disk image formats the host can create and convert (qemu-img), among "raw", "qcow2",
+  // "qed", "vdi", "vhdx", "vmdk" and "vpc". Empty when qemu-img is not installed.
+  repeated string image_formats = 13;
 }
 
 // GuestMachines lists the machine types of one guest architecture.
@@ -204,4 +208,24 @@ message DomainCapabilities {
   // Snapshot support of the hypervisor for this guest type.
   bool disk_snapshot = 13;
   bool external_snapshot = 14;
+
+  // Kinds of disk a guest can have: "disk", "cdrom", "floppy", "lun" (a raw block device
+  // passed through with SCSI commands).
+  repeated string disk_devices = 15;
+
+  // Disk controller models, for example "virtio", "virtio-transitional",
+  // "virtio-non-transitional".
+  repeated string disk_models = 16;
+
+  // Whether the hypervisor can share a host directory with the guest. Absent from an agent
+  // that does not say, so the server falls back to the libvirt version.
+  optional bool filesystem = 17;
+
+  // How a directory can be shared, as libvirt lists the driver types: "path", "handle" and
+  // "virtiofs" (the one to use: fast and POSIX complete).
+  repeated string filesystem_drivers = 18;
+
+  // Where guest memory may come from: "file", "anonymous", "memfd". virtiofs needs shared
+  // memory, so it needs "memfd" or "file".
+  repeated string memory_backing_sources = 19;
 }

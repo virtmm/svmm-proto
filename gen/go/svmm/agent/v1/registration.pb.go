@@ -533,7 +533,10 @@ type HostCapabilities struct {
 	GuestMachines []*GuestMachines `protobuf:"bytes,11,rep,name=guest_machines,json=guestMachines,proto3" json:"guest_machines,omitempty"`
 	// The TuneD profile active on the host, for example "virtual-host" or "sap-hana". Empty
 	// when TuneD is not installed or no profile is active.
-	TunedProfile  string `protobuf:"bytes,12,opt,name=tuned_profile,json=tunedProfile,proto3" json:"tuned_profile,omitempty"`
+	TunedProfile string `protobuf:"bytes,12,opt,name=tuned_profile,json=tunedProfile,proto3" json:"tuned_profile,omitempty"`
+	// Disk image formats the host can create and convert (qemu-img), among "raw", "qcow2",
+	// "qed", "vdi", "vhdx", "vmdk" and "vpc". Empty when qemu-img is not installed.
+	ImageFormats  []string `protobuf:"bytes,13,rep,name=image_formats,json=imageFormats,proto3" json:"image_formats,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -652,6 +655,13 @@ func (x *HostCapabilities) GetTunedProfile() string {
 	return ""
 }
 
+func (x *HostCapabilities) GetImageFormats() []string {
+	if x != nil {
+		return x.ImageFormats
+	}
+	return nil
+}
+
 // GuestMachines lists the machine types of one guest architecture.
 type GuestMachines struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -746,8 +756,23 @@ type DomainCapabilities struct {
 	// Snapshot support of the hypervisor for this guest type.
 	DiskSnapshot     bool `protobuf:"varint,13,opt,name=disk_snapshot,json=diskSnapshot,proto3" json:"disk_snapshot,omitempty"`
 	ExternalSnapshot bool `protobuf:"varint,14,opt,name=external_snapshot,json=externalSnapshot,proto3" json:"external_snapshot,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Kinds of disk a guest can have: "disk", "cdrom", "floppy", "lun" (a raw block device
+	// passed through with SCSI commands).
+	DiskDevices []string `protobuf:"bytes,15,rep,name=disk_devices,json=diskDevices,proto3" json:"disk_devices,omitempty"`
+	// Disk controller models, for example "virtio", "virtio-transitional",
+	// "virtio-non-transitional".
+	DiskModels []string `protobuf:"bytes,16,rep,name=disk_models,json=diskModels,proto3" json:"disk_models,omitempty"`
+	// Whether the hypervisor can share a host directory with the guest. Absent from an agent
+	// that does not say, so the server falls back to the libvirt version.
+	Filesystem *bool `protobuf:"varint,17,opt,name=filesystem,proto3,oneof" json:"filesystem,omitempty"`
+	// How a directory can be shared, as libvirt lists the driver types: "path", "handle" and
+	// "virtiofs" (the one to use: fast and POSIX complete).
+	FilesystemDrivers []string `protobuf:"bytes,18,rep,name=filesystem_drivers,json=filesystemDrivers,proto3" json:"filesystem_drivers,omitempty"`
+	// Where guest memory may come from: "file", "anonymous", "memfd". virtiofs needs shared
+	// memory, so it needs "memfd" or "file".
+	MemoryBackingSources []string `protobuf:"bytes,19,rep,name=memory_backing_sources,json=memoryBackingSources,proto3" json:"memory_backing_sources,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *DomainCapabilities) Reset() {
@@ -878,6 +903,41 @@ func (x *DomainCapabilities) GetExternalSnapshot() bool {
 	return false
 }
 
+func (x *DomainCapabilities) GetDiskDevices() []string {
+	if x != nil {
+		return x.DiskDevices
+	}
+	return nil
+}
+
+func (x *DomainCapabilities) GetDiskModels() []string {
+	if x != nil {
+		return x.DiskModels
+	}
+	return nil
+}
+
+func (x *DomainCapabilities) GetFilesystem() bool {
+	if x != nil && x.Filesystem != nil {
+		return *x.Filesystem
+	}
+	return false
+}
+
+func (x *DomainCapabilities) GetFilesystemDrivers() []string {
+	if x != nil {
+		return x.FilesystemDrivers
+	}
+	return nil
+}
+
+func (x *DomainCapabilities) GetMemoryBackingSources() []string {
+	if x != nil {
+		return x.MemoryBackingSources
+	}
+	return nil
+}
+
 var File_svmm_agent_v1_registration_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_registration_proto_rawDesc = "" +
@@ -919,7 +979,7 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03mac\x18\x02 \x01(\tR\x03mac\x12\x17\n" +
 	"\alink_up\x18\x03 \x01(\bR\x06linkUp\x12\x1c\n" +
-	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xc6\x04\n" +
+	"\taddresses\x18\x04 \x03(\tR\taddresses\"\xeb\x04\n" +
 	"\x10HostCapabilities\x12'\n" +
 	"\x0flibvirt_version\x18\x01 \x01(\tR\x0elibvirtVersion\x12'\n" +
 	"\x0fhypervisor_type\x18\x02 \x01(\tR\x0ehypervisorType\x12-\n" +
@@ -933,11 +993,12 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x06guests\x18\n" +
 	" \x03(\v2!.svmm.agent.v1.DomainCapabilitiesR\x06guests\x12C\n" +
 	"\x0eguest_machines\x18\v \x03(\v2\x1c.svmm.agent.v1.GuestMachinesR\rguestMachines\x12#\n" +
-	"\rtuned_profile\x18\f \x01(\tR\ftunedProfile\"h\n" +
+	"\rtuned_profile\x18\f \x01(\tR\ftunedProfile\x12#\n" +
+	"\rimage_formats\x18\r \x03(\tR\fimageFormats\"h\n" +
 	"\rGuestMachines\x12\x12\n" +
 	"\x04arch\x18\x01 \x01(\tR\x04arch\x12'\n" +
 	"\x0fdefault_machine\x18\x02 \x01(\tR\x0edefaultMachine\x12\x1a\n" +
-	"\bmachines\x18\x03 \x03(\tR\bmachines\"\xc2\x03\n" +
+	"\bmachines\x18\x03 \x03(\tR\bmachines\"\x9f\x05\n" +
 	"\x12DomainCapabilities\x12\x12\n" +
 	"\x04arch\x18\x01 \x01(\tR\x04arch\x12\x18\n" +
 	"\amachine\x18\x02 \x01(\tR\amachine\x12\x1b\n" +
@@ -954,7 +1015,16 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x03tpm\x18\v \x01(\bR\x03tpm\x12-\n" +
 	"\x12interface_backends\x18\f \x03(\tR\x11interfaceBackends\x12#\n" +
 	"\rdisk_snapshot\x18\r \x01(\bR\fdiskSnapshot\x12+\n" +
-	"\x11external_snapshot\x18\x0e \x01(\bR\x10externalSnapshotB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x11external_snapshot\x18\x0e \x01(\bR\x10externalSnapshot\x12!\n" +
+	"\fdisk_devices\x18\x0f \x03(\tR\vdiskDevices\x12\x1f\n" +
+	"\vdisk_models\x18\x10 \x03(\tR\n" +
+	"diskModels\x12#\n" +
+	"\n" +
+	"filesystem\x18\x11 \x01(\bH\x00R\n" +
+	"filesystem\x88\x01\x01\x12-\n" +
+	"\x12filesystem_drivers\x18\x12 \x03(\tR\x11filesystemDrivers\x124\n" +
+	"\x16memory_backing_sources\x18\x13 \x03(\tR\x14memoryBackingSourcesB\r\n" +
+	"\v_filesystemB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_registration_proto_rawDescOnce sync.Once
@@ -1003,6 +1073,7 @@ func file_svmm_agent_v1_registration_proto_init() {
 	if File_svmm_agent_v1_registration_proto != nil {
 		return
 	}
+	file_svmm_agent_v1_registration_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
