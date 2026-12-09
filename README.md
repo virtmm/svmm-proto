@@ -18,6 +18,8 @@ service. See **[docs/adding-a-message.md](docs/adding-a-message.md)**.
 | `io.svmm.agent.vm_usage.v1` | agent → server | `svmm.agent.v1.VmUsage` (one sample per running VM: cumulative vCPU time, memory total and used). Sent every 10 s; counters, not percentages. |
 | `io.svmm.agent.host_resources.v1` | agent → server | `svmm.agent.v1.HostResources` (virtual networks and storage pools of the connection with state, the host's PCI devices with IOMMU group and driver, and its own network interfaces). Sent after registering and every minute; each message replaces the last. |
 | `io.svmm.agent.vm_addresses.v1` | agent → server | `svmm.agent.v1.VmAddresses` (IP addresses of the running VMs, from the guest agent, DHCP leases and the ARP table, each tagged with its source). Sent every 30 seconds; each message replaces the last. |
+| `io.svmm.agent.goodbye.v1` | agent → server | `svmm.agent.v1.Goodbye` (the agent closes the stream on purpose: reboot, poweroff, maintenance or agent restart, with an optional expected absence). At-most-once; a missing goodbye says nothing. |
+| `io.svmm.agent.vm_snapshots.v1` | agent → server | `svmm.agent.v1.VmSnapshots` (every snapshot of one VM, the whole list each time; the subject is the VM UUID). Sent after a full refresh for VMs that have snapshots and when a VM's snapshot count changes. |
 
 ### Commands
 

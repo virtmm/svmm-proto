@@ -48,4 +48,12 @@ defmodule Svmm.Agent.V1.Vm do
   field :memory_bytes, 6, type: :uint64, json_name: "memoryBytes"
   field :xml, 7, type: :string
   field :observed_at, 8, type: Google.Protobuf.Timestamp, json_name: "observedAt"
+  field :autostart, 9, proto3_optional: true, type: :bool
+  field :persistent, 10, proto3_optional: true, type: :bool
+  field :inactive_xml, 11, type: :string, json_name: "inactiveXml"
+  field :max_memory_bytes, 12, type: :uint64, json_name: "maxMemoryBytes"
+  field :current_memory_bytes, 13, type: :uint64, json_name: "currentMemoryBytes"
+  field :online_vcpus, 14, type: :uint32, json_name: "onlineVcpus"
+  field :max_vcpus, 15, type: :uint32, json_name: "maxVcpus"
+  field :snapshot_count, 16, type: :uint32, json_name: "snapshotCount"
 end

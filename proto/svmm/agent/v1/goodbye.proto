@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// Goodbye is the data payload of a CloudEvent with type "io.svmm.agent.goodbye.v1"
+// (agent -> server). The agent sends it just before it closes the stream on purpose, so the
+// server can tell an announced absence (a reboot, a restart of the agent) from a crash or a
+// network failure, which have no goodbye. At-most-once: a missing goodbye says nothing.
+message Goodbye {
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    // The host is rebooting.
+    REASON_REBOOT = 1;
+    // The host is powering off or halting.
+    REASON_POWEROFF = 2;
+    // An operator put the host in maintenance.
+    REASON_MAINTENANCE = 3;
+    // Only the agent restarts (an upgrade, a configuration change); the host and its VMs stay.
+    REASON_AGENT_RESTART = 4;
+  }
+
+  Reason reason = 1;
+
+  // Free text for the logs, for example "SIGTERM".
+  string message = 2;
+
+  // How long the agent expects to be away, in seconds. 0: unknown.
+  uint32 expected_seconds = 3;
+}

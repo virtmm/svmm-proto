@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// VmSnapshots is the data payload of a CloudEvent with type "io.svmm.agent.vm_snapshots.v1"
+// (agent -> server): every snapshot of one VM, the whole list each time, so a snapshot that
+// was deleted disappears. The agent sends it after a full refresh for the VMs that have
+// snapshots, and when the snapshot count of a VM changes. The CloudEvent subject is the VM UUID.
+message VmSnapshots {
+  message Snapshot {
+    string name = 1;
+    // Name of the parent snapshot; empty for the first one.
+    string parent = 2;
+    string description = 3;
+    // Power state of the VM when the snapshot was taken, as in `Vm.State` ("running",
+    // "shutoff", ...).
+    string state = 4;
+    google.protobuf.Timestamp created_at = 5;
+    // True for the snapshot the VM is based on now.
+    bool current = 6;
+    // "internal" (inside the qcow2 image) or "external" (overlay files); empty when unknown.
+    string kind = 7;
+    // True when the snapshot includes the guest's memory (a live snapshot).
+    bool memory = 8;
+  }
+
+  string vm_uuid = 1;
+  repeated Snapshot snapshots = 2;
+}

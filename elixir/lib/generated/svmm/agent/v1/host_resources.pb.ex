@@ -15,6 +15,44 @@ defmodule Svmm.Agent.V1.HostResources.Network do
   field :forward_mode, 7, type: :string, json_name: "forwardMode"
   field :address, 8, type: :string
   field :dhcp, 9, type: :bool
+  field :dhcp_start, 10, type: :string, json_name: "dhcpStart"
+  field :dhcp_end, 11, type: :string, json_name: "dhcpEnd"
+  field :domain, 12, type: :string
+  field :ipv6_address, 13, type: :string, json_name: "ipv6Address"
+
+  field :static_hosts, 14,
+    repeated: true,
+    type: Svmm.Agent.V1.HostResources.HostEntry,
+    json_name: "staticHosts"
+
+  field :leases, 15, repeated: true, type: Svmm.Agent.V1.HostResources.Lease
+end
+
+defmodule Svmm.Agent.V1.HostResources.HostEntry do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.HostResources.HostEntry",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :mac, 1, type: :string
+  field :name, 2, type: :string
+  field :ip, 3, type: :string
+end
+
+defmodule Svmm.Agent.V1.HostResources.Lease do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.HostResources.Lease",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :mac, 1, type: :string
+  field :ip, 2, type: :string
+  field :hostname, 3, type: :string
+  field :expires_at, 4, type: :int64, json_name: "expiresAt"
 end
 
 defmodule Svmm.Agent.V1.HostResources.StoragePool do
@@ -58,6 +96,8 @@ defmodule Svmm.Agent.V1.HostResources.NodeDevice do
   field :iommu_group, 9, type: :int32, json_name: "iommuGroup"
   field :driver, 10, type: :string
   field :numa_node, 11, type: :int32, json_name: "numaNode"
+  field :assignable, 12, proto3_optional: true, type: :bool
+  field :assignable_reason, 13, type: :string, json_name: "assignableReason"
 end
 
 defmodule Svmm.Agent.V1.HostResources.HostInterface do
@@ -79,6 +119,57 @@ defmodule Svmm.Agent.V1.HostResources.HostInterface do
   field :driver, 9, type: :string
 end
 
+defmodule Svmm.Agent.V1.HostResources.HostTopology do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.HostResources.HostTopology",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :sockets, 1, type: :uint32
+  field :cores_per_socket, 2, type: :uint32, json_name: "coresPerSocket"
+  field :threads_per_core, 3, type: :uint32, json_name: "threadsPerCore"
+  field :cpu_mhz, 4, type: :uint32, json_name: "cpuMhz"
+  field :memory_bytes, 5, type: :uint64, json_name: "memoryBytes"
+
+  field :numa_cells, 6,
+    repeated: true,
+    type: Svmm.Agent.V1.HostResources.NumaCell,
+    json_name: "numaCells"
+
+  field :hugepages, 7, repeated: true, type: Svmm.Agent.V1.HostResources.HugePages
+end
+
+defmodule Svmm.Agent.V1.HostResources.NumaCell do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.HostResources.NumaCell",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :id, 1, type: :uint32
+  field :memory_bytes, 2, type: :uint64, json_name: "memoryBytes"
+  field :free_bytes, 3, type: :uint64, json_name: "freeBytes"
+  field :cpus, 4, repeated: true, type: :uint32
+  field :hugepages, 5, repeated: true, type: Svmm.Agent.V1.HostResources.HugePages
+  field :distances, 6, repeated: true, type: :uint32
+end
+
+defmodule Svmm.Agent.V1.HostResources.HugePages do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.HostResources.HugePages",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :size_kib, 1, type: :uint64, json_name: "sizeKib"
+  field :total, 2, type: :uint64
+  field :free, 3, type: :uint64
+end
+
 defmodule Svmm.Agent.V1.HostResources do
   @moduledoc false
 
@@ -91,4 +182,5 @@ defmodule Svmm.Agent.V1.HostResources do
   field :pools, 2, repeated: true, type: Svmm.Agent.V1.HostResources.StoragePool
   field :devices, 3, repeated: true, type: Svmm.Agent.V1.HostResources.NodeDevice
   field :interfaces, 4, repeated: true, type: Svmm.Agent.V1.HostResources.HostInterface
+  field :topology, 5, type: Svmm.Agent.V1.HostResources.HostTopology
 end

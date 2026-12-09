@@ -150,6 +150,34 @@ defmodule SvmmProto.EventsTest do
              |> Events.parse_host_resources()
   end
 
+  test "goodbye and vm_snapshots round-trip" do
+    ev =
+      Events.new_goodbye("svmm-agent/a", %Svmm.Agent.V1.Goodbye{
+        reason: :REASON_REBOOT,
+        expected_seconds: 120
+      })
+
+    assert {:ok, %{reason: :REASON_REBOOT, expected_seconds: 120}} =
+             ev |> wire() |> Events.parse_goodbye()
+
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_goodbye(%CloudEvent{type: "x"})
+
+    snaps = %Svmm.Agent.V1.VmSnapshots{
+      vm_uuid: "u",
+      snapshots: [
+        %Svmm.Agent.V1.VmSnapshots.Snapshot{name: "s1", current: true, kind: "internal"}
+      ]
+    }
+
+    ev = Events.new_vm_snapshots("svmm-agent/a", snaps)
+    assert %{"subject" => %{attr: {:ce_string, "u"}}} = ev.attributes
+
+    assert {:ok, %{snapshots: [%{name: "s1", current: true}]}} =
+             ev |> wire() |> Events.parse_vm_snapshots()
+
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_vm_snapshots(%CloudEvent{type: "x"})
+  end
+
   test "vm_addresses round-trips" do
     res = %Svmm.Agent.V1.VmAddresses{
       vms: [

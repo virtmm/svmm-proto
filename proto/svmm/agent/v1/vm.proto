@@ -55,4 +55,30 @@ message Vm {
 
   // Time at which the agent read the domain.
   google.protobuf.Timestamp observed_at = 8;
+
+  // Whether the domain starts with the host (libvirt autostart). Unset from an agent that does
+  // not say.
+  optional bool autostart = 9;
+
+  // False for a transient domain: it has no saved definition and vanishes when it stops.
+  // Unset from an agent that does not say.
+  optional bool persistent = 10;
+
+  // The saved (inactive) definition, as virDomainGetXMLDesc with VIR_DOMAIN_XML_INACTIVE
+  // returns it. Sent only for a running or paused domain whose saved definition differs from
+  // `xml`, that is, when a change waits for the next start. Empty otherwise: when the domain is
+  // off `xml` already is the saved definition.
+  string inactive_xml = 11;
+
+  // Settings libvirt knows and the XML does not say reliably; 0 means unknown.
+  // Largest memory the guest may be given (balloon ceiling, memory hot-plug included).
+  uint64 max_memory_bytes = 12;
+  // Memory the guest has now (balloon actual); `memory_bytes` is the configured size.
+  uint64 current_memory_bytes = 13;
+  // Virtual CPUs online now and the most the domain may have (hot-plug ceiling).
+  uint32 online_vcpus = 14;
+  uint32 max_vcpus = 15;
+
+  // Number of snapshots the domain has (`VmSnapshots` lists them).
+  uint32 snapshot_count = 16;
 }

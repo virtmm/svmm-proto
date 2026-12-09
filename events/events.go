@@ -27,6 +27,8 @@ const (
 	TypeVMUsage        = "io.svmm.agent.vm_usage.v1"
 	TypeHostResources  = "io.svmm.agent.host_resources.v1"
 	TypeVMAddresses    = "io.svmm.agent.vm_addresses.v1"
+	TypeGoodbye        = "io.svmm.agent.goodbye.v1"
+	TypeVMSnapshots    = "io.svmm.agent.vm_snapshots.v1"
 	TypePoolVolumes    = "io.svmm.agent.pool_volumes.v1"
 
 	// Commands (server -> agent) and their result (agent -> server).
@@ -204,6 +206,39 @@ func NewVMAddresses(source string, res *agentv1.VmAddresses, now time.Time) (*cl
 func ParseVMAddresses(ev *cloudeventsv1.CloudEvent) (*agentv1.VmAddresses, error) {
 	out := &agentv1.VmAddresses{}
 	if err := parse(ev, TypeVMAddresses, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewGoodbye builds the announcement that the agent is closing the stream on purpose.
+func NewGoodbye(source string, g *agentv1.Goodbye, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(source, TypeGoodbye, g, now)
+}
+
+// ParseGoodbye extracts the goodbye payload, checking the event type.
+func ParseGoodbye(ev *cloudeventsv1.CloudEvent) (*agentv1.Goodbye, error) {
+	out := &agentv1.Goodbye{}
+	if err := parse(ev, TypeGoodbye, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewVMSnapshots builds the list of the snapshots of one VM. The VM UUID is the subject.
+func NewVMSnapshots(source string, s *agentv1.VmSnapshots, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	ev, err := newEvent(source, TypeVMSnapshots, s, now)
+	if err != nil {
+		return nil, err
+	}
+	ev.Attributes["subject"] = &cloudeventsv1.CloudEvent_CloudEventAttributeValue{Attr: &cloudeventsv1.CloudEvent_CloudEventAttributeValue_CeString{CeString: s.GetVmUuid()}}
+	return ev, nil
+}
+
+// ParseVMSnapshots extracts the snapshot list payload, checking the event type.
+func ParseVMSnapshots(ev *cloudeventsv1.CloudEvent) (*agentv1.VmSnapshots, error) {
+	out := &agentv1.VmSnapshots{}
+	if err := parse(ev, TypeVMSnapshots, out); err != nil {
 		return nil, err
 	}
 	return out, nil

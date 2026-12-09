@@ -39,6 +39,8 @@ defmodule SvmmProto.Events do
     VmSyncComplete,
     VmUsage,
     VmAddresses,
+    Goodbye,
+    VmSnapshots,
     HostResources
   }
 
@@ -50,6 +52,8 @@ defmodule SvmmProto.Events do
   @type_vm_usage "io.svmm.agent.vm_usage.v1"
   @type_host_resources "io.svmm.agent.host_resources.v1"
   @type_vm_addresses "io.svmm.agent.vm_addresses.v1"
+  @type_goodbye "io.svmm.agent.goodbye.v1"
+  @type_vm_snapshots "io.svmm.agent.vm_snapshots.v1"
   @type_ping "io.svmm.command.ping.v1"
   @type_start_vm "io.svmm.command.start_vm.v1"
   @type_stop_vm "io.svmm.command.stop_vm.v1"
@@ -105,6 +109,12 @@ defmodule SvmmProto.Events do
 
   @spec type_vm_addresses() :: String.t()
   def type_vm_addresses, do: @type_vm_addresses
+
+  @spec type_goodbye() :: String.t()
+  def type_goodbye, do: @type_goodbye
+
+  @spec type_vm_snapshots() :: String.t()
+  def type_vm_snapshots, do: @type_vm_snapshots
 
   @doc "Builds a heartbeat CloudEvent. `source` is `svmm-agent/<agent-id>` for agents."
   @spec new_heartbeat(String.t(), String.t(), DateTime.t()) :: CloudEvent.t()
@@ -183,6 +193,33 @@ defmodule SvmmProto.Events do
   @doc "Extracts the VM addresses payload, checking the event type."
   @spec parse_vm_addresses(CloudEvent.t()) :: {:ok, VmAddresses.t()} | {:error, term()}
   def parse_vm_addresses(ev), do: parse(ev, @type_vm_addresses, VmAddresses)
+
+  @doc "Builds the announcement that the agent closes the stream on purpose."
+  @spec new_goodbye(String.t(), struct(), DateTime.t()) :: CloudEvent.t()
+  def new_goodbye(source, %Goodbye{} = g, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(source, @type_goodbye, g, now)
+
+  @doc "Extracts the goodbye payload."
+  @spec parse_goodbye(CloudEvent.t()) :: {:ok, Goodbye.t()} | {:error, term()}
+  def parse_goodbye(ev), do: parse(ev, @type_goodbye, Goodbye)
+
+  @doc "Builds the snapshot list of one VM (the VM UUID is the subject)."
+  @spec new_vm_snapshots(String.t(), struct(), DateTime.t()) :: CloudEvent.t()
+  def new_vm_snapshots(source, %VmSnapshots{} = s, %DateTime{} = now \\ DateTime.utc_now()) do
+    ev = new_event(source, @type_vm_snapshots, s, now)
+
+    %{
+      ev
+      | attributes:
+          Map.put(ev.attributes, "subject", %CloudEvent.CloudEventAttributeValue{
+            attr: {:ce_string, s.vm_uuid}
+          })
+    }
+  end
+
+  @doc "Extracts the snapshot list payload."
+  @spec parse_vm_snapshots(CloudEvent.t()) :: {:ok, VmSnapshots.t()} | {:error, term()}
+  def parse_vm_snapshots(ev), do: parse(ev, @type_vm_snapshots, VmSnapshots)
 
   # --- Commands (server -> agent) and their result (agent -> server) ---
 

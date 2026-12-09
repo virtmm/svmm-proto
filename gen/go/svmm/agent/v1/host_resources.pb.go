@@ -37,7 +37,9 @@ type HostResources struct {
 	// The host's PCI devices. Empty from an agent that does not report them.
 	Devices []*HostResources_NodeDevice `protobuf:"bytes,3,rep,name=devices,proto3" json:"devices,omitempty"`
 	// The host's own network interfaces. Empty from an agent that does not report them.
-	Interfaces    []*HostResources_HostInterface `protobuf:"bytes,4,rep,name=interfaces,proto3" json:"interfaces,omitempty"`
+	Interfaces []*HostResources_HostInterface `protobuf:"bytes,4,rep,name=interfaces,proto3" json:"interfaces,omitempty"`
+	// CPU and memory layout of the host. Unset from an agent that does not say.
+	Topology      *HostResources_HostTopology `protobuf:"bytes,5,opt,name=topology,proto3" json:"topology,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -100,6 +102,13 @@ func (x *HostResources) GetInterfaces() []*HostResources_HostInterface {
 	return nil
 }
 
+func (x *HostResources) GetTopology() *HostResources_HostTopology {
+	if x != nil {
+		return x.Topology
+	}
+	return nil
+}
+
 // A libvirt virtual network.
 type HostResources_Network struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -119,7 +128,18 @@ type HostResources_Network struct {
 	// The host's address on the network in CIDR form, for example "192.168.122.1/24".
 	Address string `protobuf:"bytes,8,opt,name=address,proto3" json:"address,omitempty"`
 	// True when libvirt runs a DHCP server on the network.
-	Dhcp          bool `protobuf:"varint,9,opt,name=dhcp,proto3" json:"dhcp,omitempty"`
+	Dhcp bool `protobuf:"varint,9,opt,name=dhcp,proto3" json:"dhcp,omitempty"`
+	// DHCP range of the network, for example "192.168.122.2" and "192.168.122.254".
+	DhcpStart string `protobuf:"bytes,10,opt,name=dhcp_start,json=dhcpStart,proto3" json:"dhcp_start,omitempty"`
+	DhcpEnd   string `protobuf:"bytes,11,opt,name=dhcp_end,json=dhcpEnd,proto3" json:"dhcp_end,omitempty"`
+	// DNS domain the network hands out (`<domain name=...>`).
+	Domain string `protobuf:"bytes,12,opt,name=domain,proto3" json:"domain,omitempty"`
+	// IPv6 address of the bridge in CIDR notation, when the network has one.
+	Ipv6Address string `protobuf:"bytes,13,opt,name=ipv6_address,json=ipv6Address,proto3" json:"ipv6_address,omitempty"`
+	// Static DHCP reservations.
+	StaticHosts []*HostResources_HostEntry `protobuf:"bytes,14,rep,name=static_hosts,json=staticHosts,proto3" json:"static_hosts,omitempty"`
+	// Active DHCP leases. Empty for a network that is not active or has no DHCP.
+	Leases        []*HostResources_Lease `protobuf:"bytes,15,rep,name=leases,proto3" json:"leases,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -217,7 +237,180 @@ func (x *HostResources_Network) GetDhcp() bool {
 	return false
 }
 
+func (x *HostResources_Network) GetDhcpStart() string {
+	if x != nil {
+		return x.DhcpStart
+	}
+	return ""
+}
+
+func (x *HostResources_Network) GetDhcpEnd() string {
+	if x != nil {
+		return x.DhcpEnd
+	}
+	return ""
+}
+
+func (x *HostResources_Network) GetDomain() string {
+	if x != nil {
+		return x.Domain
+	}
+	return ""
+}
+
+func (x *HostResources_Network) GetIpv6Address() string {
+	if x != nil {
+		return x.Ipv6Address
+	}
+	return ""
+}
+
+func (x *HostResources_Network) GetStaticHosts() []*HostResources_HostEntry {
+	if x != nil {
+		return x.StaticHosts
+	}
+	return nil
+}
+
+func (x *HostResources_Network) GetLeases() []*HostResources_Lease {
+	if x != nil {
+		return x.Leases
+	}
+	return nil
+}
+
 // A libvirt storage pool.
+// A static DHCP reservation (`<host mac= name= ip=>`).
+type HostResources_HostEntry struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Mac           string                 `protobuf:"bytes,1,opt,name=mac,proto3" json:"mac,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Ip            string                 `protobuf:"bytes,3,opt,name=ip,proto3" json:"ip,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HostResources_HostEntry) Reset() {
+	*x = HostResources_HostEntry{}
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HostResources_HostEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HostResources_HostEntry) ProtoMessage() {}
+
+func (x *HostResources_HostEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HostResources_HostEntry.ProtoReflect.Descriptor instead.
+func (*HostResources_HostEntry) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 1}
+}
+
+func (x *HostResources_HostEntry) GetMac() string {
+	if x != nil {
+		return x.Mac
+	}
+	return ""
+}
+
+func (x *HostResources_HostEntry) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *HostResources_HostEntry) GetIp() string {
+	if x != nil {
+		return x.Ip
+	}
+	return ""
+}
+
+// A DHCP lease the network gave out.
+type HostResources_Lease struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Mac      string                 `protobuf:"bytes,1,opt,name=mac,proto3" json:"mac,omitempty"`
+	Ip       string                 `protobuf:"bytes,2,opt,name=ip,proto3" json:"ip,omitempty"`
+	Hostname string                 `protobuf:"bytes,3,opt,name=hostname,proto3" json:"hostname,omitempty"`
+	// Unix seconds at which it expires; 0 when it does not.
+	ExpiresAt     int64 `protobuf:"varint,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HostResources_Lease) Reset() {
+	*x = HostResources_Lease{}
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HostResources_Lease) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HostResources_Lease) ProtoMessage() {}
+
+func (x *HostResources_Lease) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HostResources_Lease.ProtoReflect.Descriptor instead.
+func (*HostResources_Lease) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 2}
+}
+
+func (x *HostResources_Lease) GetMac() string {
+	if x != nil {
+		return x.Mac
+	}
+	return ""
+}
+
+func (x *HostResources_Lease) GetIp() string {
+	if x != nil {
+		return x.Ip
+	}
+	return ""
+}
+
+func (x *HostResources_Lease) GetHostname() string {
+	if x != nil {
+		return x.Hostname
+	}
+	return ""
+}
+
+func (x *HostResources_Lease) GetExpiresAt() int64 {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return 0
+}
+
 type HostResources_StoragePool struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	Name       string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -244,7 +437,7 @@ type HostResources_StoragePool struct {
 
 func (x *HostResources_StoragePool) Reset() {
 	*x = HostResources_StoragePool{}
-	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[2]
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -256,7 +449,7 @@ func (x *HostResources_StoragePool) String() string {
 func (*HostResources_StoragePool) ProtoMessage() {}
 
 func (x *HostResources_StoragePool) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[2]
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -269,7 +462,7 @@ func (x *HostResources_StoragePool) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostResources_StoragePool.ProtoReflect.Descriptor instead.
 func (*HostResources_StoragePool) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 1}
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 3}
 }
 
 func (x *HostResources_StoragePool) GetName() string {
@@ -378,14 +571,21 @@ type HostResources_NodeDevice struct {
 	// The kernel driver bound to it, for example "nvidia", "vfio-pci" or "" when none.
 	Driver string `protobuf:"bytes,10,opt,name=driver,proto3" json:"driver,omitempty"`
 	// NUMA node of the device; -1 when unknown.
-	NumaNode      int32 `protobuf:"varint,11,opt,name=numa_node,json=numaNode,proto3" json:"numa_node,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	NumaNode int32 `protobuf:"varint,11,opt,name=numa_node,json=numaNode,proto3" json:"numa_node,omitempty"`
+	// Whether the device can be given to a VM now: false when the host uses it (the display
+	// GPU, a disk controller), when its IOMMU group holds a device the host uses, or when
+	// the IOMMU is off. Unset from an agent that does not say.
+	Assignable *bool `protobuf:"varint,12,opt,name=assignable,proto3,oneof" json:"assignable,omitempty"`
+	// Why `assignable` is false, for the operator: "used by the host", "iommu disabled",
+	// "iommu group shared with eth0".
+	AssignableReason string `protobuf:"bytes,13,opt,name=assignable_reason,json=assignableReason,proto3" json:"assignable_reason,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *HostResources_NodeDevice) Reset() {
 	*x = HostResources_NodeDevice{}
-	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[3]
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -397,7 +597,7 @@ func (x *HostResources_NodeDevice) String() string {
 func (*HostResources_NodeDevice) ProtoMessage() {}
 
 func (x *HostResources_NodeDevice) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[3]
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -410,7 +610,7 @@ func (x *HostResources_NodeDevice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostResources_NodeDevice.ProtoReflect.Descriptor instead.
 func (*HostResources_NodeDevice) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 2}
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 4}
 }
 
 func (x *HostResources_NodeDevice) GetName() string {
@@ -490,6 +690,20 @@ func (x *HostResources_NodeDevice) GetNumaNode() int32 {
 	return 0
 }
 
+func (x *HostResources_NodeDevice) GetAssignable() bool {
+	if x != nil && x.Assignable != nil {
+		return *x.Assignable
+	}
+	return false
+}
+
+func (x *HostResources_NodeDevice) GetAssignableReason() string {
+	if x != nil {
+		return x.AssignableReason
+	}
+	return ""
+}
+
 // A network interface of the host itself (not a VM's): physical, bridge, bond, VLAN or virtual.
 type HostResources_HostInterface struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -513,7 +727,7 @@ type HostResources_HostInterface struct {
 
 func (x *HostResources_HostInterface) Reset() {
 	*x = HostResources_HostInterface{}
-	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[4]
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -525,7 +739,7 @@ func (x *HostResources_HostInterface) String() string {
 func (*HostResources_HostInterface) ProtoMessage() {}
 
 func (x *HostResources_HostInterface) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[4]
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -538,7 +752,7 @@ func (x *HostResources_HostInterface) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostResources_HostInterface.ProtoReflect.Descriptor instead.
 func (*HostResources_HostInterface) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 3}
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 5}
 }
 
 func (x *HostResources_HostInterface) GetName() string {
@@ -604,18 +818,264 @@ func (x *HostResources_HostInterface) GetDriver() string {
 	return ""
 }
 
+// NUMA, sockets and huge pages of the host (virNodeGetInfo, virNodeGetCellsFreeMemory and
+// the capabilities XML), the data pinning and huge-page decisions need.
+type HostResources_HostTopology struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Sockets        uint32                 `protobuf:"varint,1,opt,name=sockets,proto3" json:"sockets,omitempty"`
+	CoresPerSocket uint32                 `protobuf:"varint,2,opt,name=cores_per_socket,json=coresPerSocket,proto3" json:"cores_per_socket,omitempty"`
+	ThreadsPerCore uint32                 `protobuf:"varint,3,opt,name=threads_per_core,json=threadsPerCore,proto3" json:"threads_per_core,omitempty"`
+	CpuMhz         uint32                 `protobuf:"varint,4,opt,name=cpu_mhz,json=cpuMhz,proto3" json:"cpu_mhz,omitempty"`
+	// Total memory in bytes.
+	MemoryBytes uint64                    `protobuf:"varint,5,opt,name=memory_bytes,json=memoryBytes,proto3" json:"memory_bytes,omitempty"`
+	NumaCells   []*HostResources_NumaCell `protobuf:"bytes,6,rep,name=numa_cells,json=numaCells,proto3" json:"numa_cells,omitempty"`
+	// Huge page sizes of the host as a whole (a host without NUMA cells reports them here).
+	Hugepages     []*HostResources_HugePages `protobuf:"bytes,7,rep,name=hugepages,proto3" json:"hugepages,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HostResources_HostTopology) Reset() {
+	*x = HostResources_HostTopology{}
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HostResources_HostTopology) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HostResources_HostTopology) ProtoMessage() {}
+
+func (x *HostResources_HostTopology) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HostResources_HostTopology.ProtoReflect.Descriptor instead.
+func (*HostResources_HostTopology) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 6}
+}
+
+func (x *HostResources_HostTopology) GetSockets() uint32 {
+	if x != nil {
+		return x.Sockets
+	}
+	return 0
+}
+
+func (x *HostResources_HostTopology) GetCoresPerSocket() uint32 {
+	if x != nil {
+		return x.CoresPerSocket
+	}
+	return 0
+}
+
+func (x *HostResources_HostTopology) GetThreadsPerCore() uint32 {
+	if x != nil {
+		return x.ThreadsPerCore
+	}
+	return 0
+}
+
+func (x *HostResources_HostTopology) GetCpuMhz() uint32 {
+	if x != nil {
+		return x.CpuMhz
+	}
+	return 0
+}
+
+func (x *HostResources_HostTopology) GetMemoryBytes() uint64 {
+	if x != nil {
+		return x.MemoryBytes
+	}
+	return 0
+}
+
+func (x *HostResources_HostTopology) GetNumaCells() []*HostResources_NumaCell {
+	if x != nil {
+		return x.NumaCells
+	}
+	return nil
+}
+
+func (x *HostResources_HostTopology) GetHugepages() []*HostResources_HugePages {
+	if x != nil {
+		return x.Hugepages
+	}
+	return nil
+}
+
+type HostResources_NumaCell struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Memory of the cell and what is free now, in bytes.
+	MemoryBytes uint64 `protobuf:"varint,2,opt,name=memory_bytes,json=memoryBytes,proto3" json:"memory_bytes,omitempty"`
+	FreeBytes   uint64 `protobuf:"varint,3,opt,name=free_bytes,json=freeBytes,proto3" json:"free_bytes,omitempty"`
+	// Logical CPU ids of the cell.
+	Cpus      []uint32                   `protobuf:"varint,4,rep,packed,name=cpus,proto3" json:"cpus,omitempty"`
+	Hugepages []*HostResources_HugePages `protobuf:"bytes,5,rep,name=hugepages,proto3" json:"hugepages,omitempty"`
+	// Distance to every cell, in the order of the cells (10 is the cell itself).
+	Distances     []uint32 `protobuf:"varint,6,rep,packed,name=distances,proto3" json:"distances,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HostResources_NumaCell) Reset() {
+	*x = HostResources_NumaCell{}
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HostResources_NumaCell) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HostResources_NumaCell) ProtoMessage() {}
+
+func (x *HostResources_NumaCell) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HostResources_NumaCell.ProtoReflect.Descriptor instead.
+func (*HostResources_NumaCell) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 7}
+}
+
+func (x *HostResources_NumaCell) GetId() uint32 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *HostResources_NumaCell) GetMemoryBytes() uint64 {
+	if x != nil {
+		return x.MemoryBytes
+	}
+	return 0
+}
+
+func (x *HostResources_NumaCell) GetFreeBytes() uint64 {
+	if x != nil {
+		return x.FreeBytes
+	}
+	return 0
+}
+
+func (x *HostResources_NumaCell) GetCpus() []uint32 {
+	if x != nil {
+		return x.Cpus
+	}
+	return nil
+}
+
+func (x *HostResources_NumaCell) GetHugepages() []*HostResources_HugePages {
+	if x != nil {
+		return x.Hugepages
+	}
+	return nil
+}
+
+func (x *HostResources_NumaCell) GetDistances() []uint32 {
+	if x != nil {
+		return x.Distances
+	}
+	return nil
+}
+
+type HostResources_HugePages struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Page size in KiB, for example 2048 and 1048576.
+	SizeKib uint64 `protobuf:"varint,1,opt,name=size_kib,json=sizeKib,proto3" json:"size_kib,omitempty"`
+	// Pages reserved and pages still free.
+	Total         uint64 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	Free          uint64 `protobuf:"varint,3,opt,name=free,proto3" json:"free,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HostResources_HugePages) Reset() {
+	*x = HostResources_HugePages{}
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HostResources_HugePages) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HostResources_HugePages) ProtoMessage() {}
+
+func (x *HostResources_HugePages) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HostResources_HugePages.ProtoReflect.Descriptor instead.
+func (*HostResources_HugePages) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 8}
+}
+
+func (x *HostResources_HugePages) GetSizeKib() uint64 {
+	if x != nil {
+		return x.SizeKib
+	}
+	return 0
+}
+
+func (x *HostResources_HugePages) GetTotal() uint64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *HostResources_HugePages) GetFree() uint64 {
+	if x != nil {
+		return x.Free
+	}
+	return 0
+}
+
 var File_svmm_agent_v1_host_resources_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\n" +
-	"\"svmm/agent/v1/host_resources.proto\x12\rsvmm.agent.v1\"\x8e\v\n" +
+	"\"svmm/agent/v1/host_resources.proto\x12\rsvmm.agent.v1\"\xcb\x14\n" +
 	"\rHostResources\x12@\n" +
 	"\bnetworks\x18\x01 \x03(\v2$.svmm.agent.v1.HostResources.NetworkR\bnetworks\x12>\n" +
 	"\x05pools\x18\x02 \x03(\v2(.svmm.agent.v1.HostResources.StoragePoolR\x05pools\x12A\n" +
 	"\adevices\x18\x03 \x03(\v2'.svmm.agent.v1.HostResources.NodeDeviceR\adevices\x12J\n" +
 	"\n" +
 	"interfaces\x18\x04 \x03(\v2*.svmm.agent.v1.HostResources.HostInterfaceR\n" +
-	"interfaces\x1a\xf0\x01\n" +
+	"interfaces\x12E\n" +
+	"\btopology\x18\x05 \x01(\v2).svmm.agent.v1.HostResources.HostTopologyR\btopology\x1a\xec\x03\n" +
 	"\aNetwork\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04uuid\x18\x02 \x01(\tR\x04uuid\x12\x16\n" +
@@ -627,7 +1087,25 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\x06bridge\x18\x06 \x01(\tR\x06bridge\x12!\n" +
 	"\fforward_mode\x18\a \x01(\tR\vforwardMode\x12\x18\n" +
 	"\aaddress\x18\b \x01(\tR\aaddress\x12\x12\n" +
-	"\x04dhcp\x18\t \x01(\bR\x04dhcp\x1a\xe9\x02\n" +
+	"\x04dhcp\x18\t \x01(\bR\x04dhcp\x12\x1d\n" +
+	"\n" +
+	"dhcp_start\x18\n" +
+	" \x01(\tR\tdhcpStart\x12\x19\n" +
+	"\bdhcp_end\x18\v \x01(\tR\adhcpEnd\x12\x16\n" +
+	"\x06domain\x18\f \x01(\tR\x06domain\x12!\n" +
+	"\fipv6_address\x18\r \x01(\tR\vipv6Address\x12I\n" +
+	"\fstatic_hosts\x18\x0e \x03(\v2&.svmm.agent.v1.HostResources.HostEntryR\vstaticHosts\x12:\n" +
+	"\x06leases\x18\x0f \x03(\v2\".svmm.agent.v1.HostResources.LeaseR\x06leases\x1aA\n" +
+	"\tHostEntry\x12\x10\n" +
+	"\x03mac\x18\x01 \x01(\tR\x03mac\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x0e\n" +
+	"\x02ip\x18\x03 \x01(\tR\x02ip\x1ad\n" +
+	"\x05Lease\x12\x10\n" +
+	"\x03mac\x18\x01 \x01(\tR\x03mac\x12\x0e\n" +
+	"\x02ip\x18\x02 \x01(\tR\x02ip\x12\x1a\n" +
+	"\bhostname\x18\x03 \x01(\tR\bhostname\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\x03R\texpiresAt\x1a\xe9\x02\n" +
 	"\vStoragePool\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04uuid\x18\x02 \x01(\tR\x04uuid\x12\x16\n" +
@@ -643,7 +1121,7 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\x0favailable_bytes\x18\n" +
 	" \x01(\x04R\x0eavailableBytes\x12!\n" +
 	"\fvolume_count\x18\v \x01(\rR\vvolumeCount\x12\x16\n" +
-	"\x06source\x18\f \x01(\tR\x06source\x1a\xa8\x02\n" +
+	"\x06source\x18\f \x01(\tR\x06source\x1a\x89\x03\n" +
 	"\n" +
 	"NodeDevice\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
@@ -659,7 +1137,12 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"iommuGroup\x12\x16\n" +
 	"\x06driver\x18\n" +
 	" \x01(\tR\x06driver\x12\x1b\n" +
-	"\tnuma_node\x18\v \x01(\x05R\bnumaNode\x1a\xe1\x01\n" +
+	"\tnuma_node\x18\v \x01(\x05R\bnumaNode\x12#\n" +
+	"\n" +
+	"assignable\x18\f \x01(\bH\x00R\n" +
+	"assignable\x88\x01\x01\x12+\n" +
+	"\x11assignable_reason\x18\r \x01(\tR\x10assignableReasonB\r\n" +
+	"\v_assignable\x1a\xe1\x01\n" +
 	"\rHostInterface\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x10\n" +
@@ -670,7 +1153,28 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"speed_mbps\x18\x06 \x01(\rR\tspeedMbps\x12\x1c\n" +
 	"\taddresses\x18\a \x03(\tR\taddresses\x12\x16\n" +
 	"\x06master\x18\b \x01(\tR\x06master\x12\x16\n" +
-	"\x06driver\x18\t \x01(\tR\x06driverB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x06driver\x18\t \x01(\tR\x06driver\x1a\xc4\x02\n" +
+	"\fHostTopology\x12\x18\n" +
+	"\asockets\x18\x01 \x01(\rR\asockets\x12(\n" +
+	"\x10cores_per_socket\x18\x02 \x01(\rR\x0ecoresPerSocket\x12(\n" +
+	"\x10threads_per_core\x18\x03 \x01(\rR\x0ethreadsPerCore\x12\x17\n" +
+	"\acpu_mhz\x18\x04 \x01(\rR\x06cpuMhz\x12!\n" +
+	"\fmemory_bytes\x18\x05 \x01(\x04R\vmemoryBytes\x12D\n" +
+	"\n" +
+	"numa_cells\x18\x06 \x03(\v2%.svmm.agent.v1.HostResources.NumaCellR\tnumaCells\x12D\n" +
+	"\thugepages\x18\a \x03(\v2&.svmm.agent.v1.HostResources.HugePagesR\thugepages\x1a\xd4\x01\n" +
+	"\bNumaCell\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\rR\x02id\x12!\n" +
+	"\fmemory_bytes\x18\x02 \x01(\x04R\vmemoryBytes\x12\x1d\n" +
+	"\n" +
+	"free_bytes\x18\x03 \x01(\x04R\tfreeBytes\x12\x12\n" +
+	"\x04cpus\x18\x04 \x03(\rR\x04cpus\x12D\n" +
+	"\thugepages\x18\x05 \x03(\v2&.svmm.agent.v1.HostResources.HugePagesR\thugepages\x12\x1c\n" +
+	"\tdistances\x18\x06 \x03(\rR\tdistances\x1aP\n" +
+	"\tHugePages\x12\x19\n" +
+	"\bsize_kib\x18\x01 \x01(\x04R\asizeKib\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total\x12\x12\n" +
+	"\x04free\x18\x03 \x01(\x04R\x04freeB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_host_resources_proto_rawDescOnce sync.Once
@@ -684,24 +1188,35 @@ func file_svmm_agent_v1_host_resources_proto_rawDescGZIP() []byte {
 	return file_svmm_agent_v1_host_resources_proto_rawDescData
 }
 
-var file_svmm_agent_v1_host_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_svmm_agent_v1_host_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_svmm_agent_v1_host_resources_proto_goTypes = []any{
 	(*HostResources)(nil),               // 0: svmm.agent.v1.HostResources
 	(*HostResources_Network)(nil),       // 1: svmm.agent.v1.HostResources.Network
-	(*HostResources_StoragePool)(nil),   // 2: svmm.agent.v1.HostResources.StoragePool
-	(*HostResources_NodeDevice)(nil),    // 3: svmm.agent.v1.HostResources.NodeDevice
-	(*HostResources_HostInterface)(nil), // 4: svmm.agent.v1.HostResources.HostInterface
+	(*HostResources_HostEntry)(nil),     // 2: svmm.agent.v1.HostResources.HostEntry
+	(*HostResources_Lease)(nil),         // 3: svmm.agent.v1.HostResources.Lease
+	(*HostResources_StoragePool)(nil),   // 4: svmm.agent.v1.HostResources.StoragePool
+	(*HostResources_NodeDevice)(nil),    // 5: svmm.agent.v1.HostResources.NodeDevice
+	(*HostResources_HostInterface)(nil), // 6: svmm.agent.v1.HostResources.HostInterface
+	(*HostResources_HostTopology)(nil),  // 7: svmm.agent.v1.HostResources.HostTopology
+	(*HostResources_NumaCell)(nil),      // 8: svmm.agent.v1.HostResources.NumaCell
+	(*HostResources_HugePages)(nil),     // 9: svmm.agent.v1.HostResources.HugePages
 }
 var file_svmm_agent_v1_host_resources_proto_depIdxs = []int32{
-	1, // 0: svmm.agent.v1.HostResources.networks:type_name -> svmm.agent.v1.HostResources.Network
-	2, // 1: svmm.agent.v1.HostResources.pools:type_name -> svmm.agent.v1.HostResources.StoragePool
-	3, // 2: svmm.agent.v1.HostResources.devices:type_name -> svmm.agent.v1.HostResources.NodeDevice
-	4, // 3: svmm.agent.v1.HostResources.interfaces:type_name -> svmm.agent.v1.HostResources.HostInterface
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	1,  // 0: svmm.agent.v1.HostResources.networks:type_name -> svmm.agent.v1.HostResources.Network
+	4,  // 1: svmm.agent.v1.HostResources.pools:type_name -> svmm.agent.v1.HostResources.StoragePool
+	5,  // 2: svmm.agent.v1.HostResources.devices:type_name -> svmm.agent.v1.HostResources.NodeDevice
+	6,  // 3: svmm.agent.v1.HostResources.interfaces:type_name -> svmm.agent.v1.HostResources.HostInterface
+	7,  // 4: svmm.agent.v1.HostResources.topology:type_name -> svmm.agent.v1.HostResources.HostTopology
+	2,  // 5: svmm.agent.v1.HostResources.Network.static_hosts:type_name -> svmm.agent.v1.HostResources.HostEntry
+	3,  // 6: svmm.agent.v1.HostResources.Network.leases:type_name -> svmm.agent.v1.HostResources.Lease
+	8,  // 7: svmm.agent.v1.HostResources.HostTopology.numa_cells:type_name -> svmm.agent.v1.HostResources.NumaCell
+	9,  // 8: svmm.agent.v1.HostResources.HostTopology.hugepages:type_name -> svmm.agent.v1.HostResources.HugePages
+	9,  // 9: svmm.agent.v1.HostResources.NumaCell.hugepages:type_name -> svmm.agent.v1.HostResources.HugePages
+	10, // [10:10] is the sub-list for method output_type
+	10, // [10:10] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_svmm_agent_v1_host_resources_proto_init() }
@@ -709,13 +1224,14 @@ func file_svmm_agent_v1_host_resources_proto_init() {
 	if File_svmm_agent_v1_host_resources_proto != nil {
 		return
 	}
+	file_svmm_agent_v1_host_resources_proto_msgTypes[5].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_svmm_agent_v1_host_resources_proto_rawDesc), len(file_svmm_agent_v1_host_resources_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

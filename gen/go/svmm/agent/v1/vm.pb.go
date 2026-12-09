@@ -162,7 +162,28 @@ type Vm struct {
 	// Domain definition exactly as libvirt reports it (virDomainGetXMLDesc).
 	Xml string `protobuf:"bytes,7,opt,name=xml,proto3" json:"xml,omitempty"`
 	// Time at which the agent read the domain.
-	ObservedAt    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=observed_at,json=observedAt,proto3" json:"observed_at,omitempty"`
+	ObservedAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=observed_at,json=observedAt,proto3" json:"observed_at,omitempty"`
+	// Whether the domain starts with the host (libvirt autostart). Unset from an agent that does
+	// not say.
+	Autostart *bool `protobuf:"varint,9,opt,name=autostart,proto3,oneof" json:"autostart,omitempty"`
+	// False for a transient domain: it has no saved definition and vanishes when it stops.
+	// Unset from an agent that does not say.
+	Persistent *bool `protobuf:"varint,10,opt,name=persistent,proto3,oneof" json:"persistent,omitempty"`
+	// The saved (inactive) definition, as virDomainGetXMLDesc with VIR_DOMAIN_XML_INACTIVE
+	// returns it. Sent only for a running or paused domain whose saved definition differs from
+	// `xml`, that is, when a change waits for the next start. Empty otherwise: when the domain is
+	// off `xml` already is the saved definition.
+	InactiveXml string `protobuf:"bytes,11,opt,name=inactive_xml,json=inactiveXml,proto3" json:"inactive_xml,omitempty"`
+	// Settings libvirt knows and the XML does not say reliably; 0 means unknown.
+	// Largest memory the guest may be given (balloon ceiling, memory hot-plug included).
+	MaxMemoryBytes uint64 `protobuf:"varint,12,opt,name=max_memory_bytes,json=maxMemoryBytes,proto3" json:"max_memory_bytes,omitempty"`
+	// Memory the guest has now (balloon actual); `memory_bytes` is the configured size.
+	CurrentMemoryBytes uint64 `protobuf:"varint,13,opt,name=current_memory_bytes,json=currentMemoryBytes,proto3" json:"current_memory_bytes,omitempty"`
+	// Virtual CPUs online now and the most the domain may have (hot-plug ceiling).
+	OnlineVcpus uint32 `protobuf:"varint,14,opt,name=online_vcpus,json=onlineVcpus,proto3" json:"online_vcpus,omitempty"`
+	MaxVcpus    uint32 `protobuf:"varint,15,opt,name=max_vcpus,json=maxVcpus,proto3" json:"max_vcpus,omitempty"`
+	// Number of snapshots the domain has (`VmSnapshots` lists them).
+	SnapshotCount uint32 `protobuf:"varint,16,opt,name=snapshot_count,json=snapshotCount,proto3" json:"snapshot_count,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -253,11 +274,67 @@ func (x *Vm) GetObservedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Vm) GetAutostart() bool {
+	if x != nil && x.Autostart != nil {
+		return *x.Autostart
+	}
+	return false
+}
+
+func (x *Vm) GetPersistent() bool {
+	if x != nil && x.Persistent != nil {
+		return *x.Persistent
+	}
+	return false
+}
+
+func (x *Vm) GetInactiveXml() string {
+	if x != nil {
+		return x.InactiveXml
+	}
+	return ""
+}
+
+func (x *Vm) GetMaxMemoryBytes() uint64 {
+	if x != nil {
+		return x.MaxMemoryBytes
+	}
+	return 0
+}
+
+func (x *Vm) GetCurrentMemoryBytes() uint64 {
+	if x != nil {
+		return x.CurrentMemoryBytes
+	}
+	return 0
+}
+
+func (x *Vm) GetOnlineVcpus() uint32 {
+	if x != nil {
+		return x.OnlineVcpus
+	}
+	return 0
+}
+
+func (x *Vm) GetMaxVcpus() uint32 {
+	if x != nil {
+		return x.MaxVcpus
+	}
+	return 0
+}
+
+func (x *Vm) GetSnapshotCount() uint32 {
+	if x != nil {
+		return x.SnapshotCount
+	}
+	return 0
+}
+
 var File_svmm_agent_v1_vm_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_vm_proto_rawDesc = "" +
 	"\n" +
-	"\x16svmm/agent/v1/vm.proto\x12\rsvmm.agent.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9c\x04\n" +
+	"\x16svmm/agent/v1/vm.proto\x12\rsvmm.agent.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe7\x06\n" +
 	"\x02Vm\x120\n" +
 	"\x06change\x18\x01 \x01(\x0e2\x18.svmm.agent.v1.Vm.ChangeR\x06change\x12\x12\n" +
 	"\x04uuid\x18\x02 \x01(\tR\x04uuid\x12\x12\n" +
@@ -267,7 +344,18 @@ const file_svmm_agent_v1_vm_proto_rawDesc = "" +
 	"\fmemory_bytes\x18\x06 \x01(\x04R\vmemoryBytes\x12\x10\n" +
 	"\x03xml\x18\a \x01(\tR\x03xml\x12;\n" +
 	"\vobserved_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"observedAt\"[\n" +
+	"observedAt\x12!\n" +
+	"\tautostart\x18\t \x01(\bH\x00R\tautostart\x88\x01\x01\x12#\n" +
+	"\n" +
+	"persistent\x18\n" +
+	" \x01(\bH\x01R\n" +
+	"persistent\x88\x01\x01\x12!\n" +
+	"\finactive_xml\x18\v \x01(\tR\vinactiveXml\x12(\n" +
+	"\x10max_memory_bytes\x18\f \x01(\x04R\x0emaxMemoryBytes\x120\n" +
+	"\x14current_memory_bytes\x18\r \x01(\x04R\x12currentMemoryBytes\x12!\n" +
+	"\fonline_vcpus\x18\x0e \x01(\rR\vonlineVcpus\x12\x1b\n" +
+	"\tmax_vcpus\x18\x0f \x01(\rR\bmaxVcpus\x12%\n" +
+	"\x0esnapshot_count\x18\x10 \x01(\rR\rsnapshotCount\"[\n" +
 	"\x06Change\x12\x16\n" +
 	"\x12CHANGE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fCHANGE_ADDED\x10\x01\x12\x13\n" +
@@ -281,7 +369,10 @@ const file_svmm_agent_v1_vm_proto_rawDesc = "" +
 	"\x0eSTATE_SHUTDOWN\x10\x04\x12\x11\n" +
 	"\rSTATE_SHUTOFF\x10\x05\x12\x11\n" +
 	"\rSTATE_CRASHED\x10\x06\x12\x15\n" +
-	"\x11STATE_PMSUSPENDED\x10\aB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x11STATE_PMSUSPENDED\x10\aB\f\n" +
+	"\n" +
+	"_autostartB\r\n" +
+	"\v_persistentB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_vm_proto_rawDescOnce sync.Once
@@ -319,6 +410,7 @@ func file_svmm_agent_v1_vm_proto_init() {
 	if File_svmm_agent_v1_vm_proto != nil {
 		return
 	}
+	file_svmm_agent_v1_vm_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

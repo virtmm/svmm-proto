@@ -379,6 +379,36 @@ func TestVolumeAndMediaEventsRoundTrip(t *testing.T) {
 	}
 }
 
+func TestGoodbyeAndSnapshotsRoundTrip(t *testing.T) {
+	ev, err := events.NewGoodbye("svmm-agent/a", &agentv1.Goodbye{Reason: agentv1.Goodbye_REASON_REBOOT, ExpectedSeconds: 120}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	g, err := events.ParseGoodbye(roundTrip(t, ev))
+	if err != nil || g.GetReason() != agentv1.Goodbye_REASON_REBOOT || g.GetExpectedSeconds() != 120 {
+		t.Fatalf("got %v, %v", g, err)
+	}
+	if _, err := events.ParseGoodbye(&cloudeventsv1.CloudEvent{Type: events.TypeVM}); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+
+	snaps := &agentv1.VmSnapshots{VmUuid: "u", Snapshots: []*agentv1.VmSnapshots_Snapshot{{Name: "s1", Current: true, Kind: "internal"}}}
+	ev, err = events.NewVMSnapshots("svmm-agent/a", snaps, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := ev.GetAttributes()["subject"].GetCeString(); got != "u" {
+		t.Fatalf("subject %q", got)
+	}
+	s, err := events.ParseVMSnapshots(roundTrip(t, ev))
+	if err != nil || s.GetSnapshots()[0].GetName() != "s1" || !s.GetSnapshots()[0].GetCurrent() {
+		t.Fatalf("got %v, %v", s, err)
+	}
+	if _, err := events.ParseVMSnapshots(&cloudeventsv1.CloudEvent{Type: events.TypeVM}); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+}
+
 func TestVMAddressesAndHostDevicesRoundTrip(t *testing.T) {
 	in := &agentv1.VmAddresses{Vms: []*agentv1.VmAddresses_Vm{{VmUuid: "u", Interfaces: []*agentv1.VmAddresses_Interface{{
 		Mac:       "52:54:00:00:00:01",

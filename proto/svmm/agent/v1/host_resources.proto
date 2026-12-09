@@ -33,9 +33,37 @@ message HostResources {
     string address = 8;
     // True when libvirt runs a DHCP server on the network.
     bool dhcp = 9;
+
+    // DHCP range of the network, for example "192.168.122.2" and "192.168.122.254".
+    string dhcp_start = 10;
+    string dhcp_end = 11;
+    // DNS domain the network hands out (`<domain name=...>`).
+    string domain = 12;
+    // IPv6 address of the bridge in CIDR notation, when the network has one.
+    string ipv6_address = 13;
+    // Static DHCP reservations.
+    repeated HostEntry static_hosts = 14;
+    // Active DHCP leases. Empty for a network that is not active or has no DHCP.
+    repeated Lease leases = 15;
   }
 
   // A libvirt storage pool.
+  // A static DHCP reservation (`<host mac= name= ip=>`).
+  message HostEntry {
+    string mac = 1;
+    string name = 2;
+    string ip = 3;
+  }
+
+  // A DHCP lease the network gave out.
+  message Lease {
+    string mac = 1;
+    string ip = 2;
+    string hostname = 3;
+    // Unix seconds at which it expires; 0 when it does not.
+    int64 expires_at = 4;
+  }
+
   message StoragePool {
     string name = 1;
     string uuid = 2;
@@ -79,6 +107,14 @@ message HostResources {
     string driver = 10;
     // NUMA node of the device; -1 when unknown.
     int32 numa_node = 11;
+
+    // Whether the device can be given to a VM now: false when the host uses it (the display
+    // GPU, a disk controller), when its IOMMU group holds a device the host uses, or when
+    // the IOMMU is off. Unset from an agent that does not say.
+    optional bool assignable = 12;
+    // Why `assignable` is false, for the operator: "used by the host", "iommu disabled",
+    // "iommu group shared with eth0".
+    string assignable_reason = 13;
   }
 
   // A network interface of the host itself (not a VM's): physical, bridge, bond, VLAN or virtual.
@@ -107,4 +143,41 @@ message HostResources {
 
   // The host's own network interfaces. Empty from an agent that does not report them.
   repeated HostInterface interfaces = 4;
+
+  // CPU and memory layout of the host. Unset from an agent that does not say.
+  HostTopology topology = 5;
+
+  // NUMA, sockets and huge pages of the host (virNodeGetInfo, virNodeGetCellsFreeMemory and
+  // the capabilities XML), the data pinning and huge-page decisions need.
+  message HostTopology {
+    uint32 sockets = 1;
+    uint32 cores_per_socket = 2;
+    uint32 threads_per_core = 3;
+    uint32 cpu_mhz = 4;
+    // Total memory in bytes.
+    uint64 memory_bytes = 5;
+    repeated NumaCell numa_cells = 6;
+    // Huge page sizes of the host as a whole (a host without NUMA cells reports them here).
+    repeated HugePages hugepages = 7;
+  }
+
+  message NumaCell {
+    uint32 id = 1;
+    // Memory of the cell and what is free now, in bytes.
+    uint64 memory_bytes = 2;
+    uint64 free_bytes = 3;
+    // Logical CPU ids of the cell.
+    repeated uint32 cpus = 4;
+    repeated HugePages hugepages = 5;
+    // Distance to every cell, in the order of the cells (10 is the cell itself).
+    repeated uint32 distances = 6;
+  }
+
+  message HugePages {
+    // Page size in KiB, for example 2048 and 1048576.
+    uint64 size_kib = 1;
+    // Pages reserved and pages still free.
+    uint64 total = 2;
+    uint64 free = 3;
+  }
 }
