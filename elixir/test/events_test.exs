@@ -188,6 +188,7 @@ defmodule SvmmProto.EventsTest do
     assert {:error, :no_proto_data} = Events.parse_vm(%CloudEvent{type: Events.type_vm()})
   end
 
+  alias Svmm.Agent.V1.CommandProgress
   alias Svmm.Agent.V1.CommandResult
 
   test "commands round-trip and use the caller's id" do
@@ -312,6 +313,34 @@ defmodule SvmmProto.EventsTest do
     assert {:ok, ^result} = ev |> wire() |> Events.parse_command_result()
     assert ev |> wire() |> Events.correlation_id() == "cmd-123"
     assert Events.correlation_id(%CloudEvent{}) == nil
+  end
+
+  test "command progress carries the correlation id and a percent that can be unset" do
+    progress = %CommandProgress{
+      step: "copying",
+      message: "disk 1 of 2",
+      percent: 40,
+      bytes_done: 4_294_967_296,
+      bytes_total: 10_737_418_240,
+      step_index: 1,
+      step_count: 2
+    }
+
+    ev = Events.new_command_progress("svmm-agent/a", "cmd-9", progress)
+    assert Events.correlation_id(ev) == "cmd-9"
+    assert ev.type == Events.type_command_progress()
+    assert {:ok, ^progress} = ev |> wire() |> Events.parse_command_progress()
+
+    unknown = %CommandProgress{step: "waiting"}
+
+    assert {:ok, %CommandProgress{percent: nil}} =
+             "svmm-agent/a"
+             |> Events.new_command_progress("cmd-9", unknown)
+             |> wire()
+             |> Events.parse_command_progress()
+
+    assert {:error, {:unexpected_type, "x"}} =
+             Events.parse_command_progress(%CloudEvent{type: "x"})
   end
 
   test "command parsers reject other types" do

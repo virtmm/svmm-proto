@@ -53,6 +53,7 @@ const (
 	TypeChangeFilesystem = "io.svmm.command.change_filesystem.v1"
 	TypeChangeVolume     = "io.svmm.command.change_volume.v1"
 	TypeCommandResult    = "io.svmm.command.result.v1"
+	TypeCommandProgress  = "io.svmm.command.progress.v1"
 
 	// ServerSource is the CloudEvents source of everything the server sends.
 	ServerSource = "svmm-server"
@@ -554,6 +555,28 @@ func NewChangeVolume(cmd *agentv1.ChangeVolumeCommand, now time.Time) (*cloudeve
 func ParseChangeVolume(ev *cloudeventsv1.CloudEvent) (*agentv1.ChangeVolumeCommand, error) {
 	out := &agentv1.ChangeVolumeCommand{}
 	if err := parse(ev, TypeChangeVolume, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewCommandProgress builds a progress report for the command whose id is commandID. It is
+// optional information: the command still ends with one CommandResult.
+func NewCommandProgress(source, commandID string, progress *agentv1.CommandProgress, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	ev, err := newEvent(source, TypeCommandProgress, progress, now)
+	if err != nil {
+		return nil, err
+	}
+	ev.Attributes[attrCorrelationID] = &cloudeventsv1.CloudEvent_CloudEventAttributeValue{
+		Attr: &cloudeventsv1.CloudEvent_CloudEventAttributeValue_CeString{CeString: commandID},
+	}
+	return ev, nil
+}
+
+// ParseCommandProgress extracts the progress payload, checking the event type.
+func ParseCommandProgress(ev *cloudeventsv1.CloudEvent) (*agentv1.CommandProgress, error) {
+	out := &agentv1.CommandProgress{}
+	if err := parse(ev, TypeCommandProgress, out); err != nil {
 		return nil, err
 	}
 	return out, nil

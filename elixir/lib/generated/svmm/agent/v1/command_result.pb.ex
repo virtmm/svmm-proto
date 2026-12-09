@@ -29,6 +29,12 @@ defmodule Svmm.Agent.V1.CommandResult.ErrorCode do
   field :ERROR_CODE_TIMEOUT, 5
   field :ERROR_CODE_INTERNAL, 6
   field :ERROR_CODE_INVALID_STATE, 7
+  field :ERROR_CODE_ALREADY_EXISTS, 8
+  field :ERROR_CODE_IN_USE, 9
+  field :ERROR_CODE_BUSY, 10
+  field :ERROR_CODE_NO_SPACE, 11
+  field :ERROR_CODE_PERMISSION_DENIED, 12
+  field :ERROR_CODE_CANCELLED, 13
 end
 
 defmodule Svmm.Agent.V1.CommandResult.DataEntry do

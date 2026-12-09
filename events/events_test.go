@@ -438,3 +438,50 @@ func TestDiskFilesystemAndVolumeCommandsRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+func TestCommandProgressCarriesCorrelationIDAndOptionalPercent(t *testing.T) {
+	pct := uint32(40)
+	prog := &agentv1.CommandProgress{
+		Step: "copying", Message: "disk 1 of 2", Percent: &pct,
+		BytesDone: 4 << 30, BytesTotal: 10 << 30, StepIndex: 1, StepCount: 2,
+	}
+	ev, err := events.NewCommandProgress("svmm-agent/a", "cmd-9", prog, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := roundTrip(t, ev)
+	if events.CorrelationID(got) != "cmd-9" || got.GetType() != events.TypeCommandProgress {
+		t.Fatalf("event = %v", got)
+	}
+	parsed, err := events.ParseCommandProgress(got)
+	if err != nil || !proto.Equal(parsed, prog) || parsed.Percent == nil || *parsed.Percent != 40 {
+		t.Fatalf("progress = %v, %v", parsed, err)
+	}
+
+	// No percent is "unknown", which is different from 0.
+	ev, _ = events.NewCommandProgress("svmm-agent/a", "cmd-9", &agentv1.CommandProgress{Step: "waiting"}, time.Now())
+	parsed, err = events.ParseCommandProgress(roundTrip(t, ev))
+	if err != nil || parsed.Percent != nil {
+		t.Fatalf("unknown percent = %v, %v", parsed, err)
+	}
+
+	if _, err := events.ParseCommandProgress(&cloudeventsv1.CloudEvent{Type: "io.svmm.other.v1"}); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+}
+
+func TestNewErrorCodesHaveStableNumbers(t *testing.T) {
+	// The numbers are part of the wire contract: never change them.
+	for code, n := range map[agentv1.CommandResult_ErrorCode]int32{
+		agentv1.CommandResult_ERROR_CODE_ALREADY_EXISTS:    8,
+		agentv1.CommandResult_ERROR_CODE_IN_USE:            9,
+		agentv1.CommandResult_ERROR_CODE_BUSY:              10,
+		agentv1.CommandResult_ERROR_CODE_NO_SPACE:          11,
+		agentv1.CommandResult_ERROR_CODE_PERMISSION_DENIED: 12,
+		agentv1.CommandResult_ERROR_CODE_CANCELLED:         13,
+	} {
+		if int32(code) != n {
+			t.Errorf("%s = %d, want %d", code, int32(code), n)
+		}
+	}
+}

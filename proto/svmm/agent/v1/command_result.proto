@@ -33,6 +33,20 @@ message CommandResult {
     // The VM is in a state that does not allow the operation (for example
     // rebooting a VM that is shut off).
     ERROR_CODE_INVALID_STATE = 7;
+    // Something with this name (a VM, a volume, a network, a pool) exists already.
+    ERROR_CODE_ALREADY_EXISTS = 8;
+    // The target is used by something that must go first (a volume that is a
+    // VM's disk, a pool a VM has a disk in, a network with running guests).
+    ERROR_CODE_IN_USE = 9;
+    // Another operation holds the target right now; try again later.
+    ERROR_CODE_BUSY = 10;
+    // The host ran out of room (disk space, memory).
+    ERROR_CODE_NO_SPACE = 11;
+    // The host refused the agent's user (libvirt authentication or access).
+    ERROR_CODE_PERMISSION_DENIED = 12;
+    // The command was stopped before it finished (the agent shut down or lost
+    // its stream).
+    ERROR_CODE_CANCELLED = 13;
   }
 
   Status status = 1;

@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// CommandProgress is the data payload of a CloudEvent with type
+// "io.svmm.command.progress.v1" (agent -> server). It tells how far a long
+// command has got. It is only information: the command still ends with exactly
+// one CommandResult, and a command may end without ever sending progress.
+//
+// The id of the command it belongs to is the CloudEvent extension attribute
+// `correlationid`, as for CommandResult.
+//
+// Delivery is at-most-once like everything else: a missing or late progress
+// event means nothing. A newer event replaces the older one; the server shows
+// the latest. The agent sends a few per second at most.
+message CommandProgress {
+  // Short machine-readable name of the current step, for example "copying",
+  // "defining" or "starting". Free text from the agent, stable per command.
+  string step = 1;
+
+  // Human-readable detail, for example "disk 2 of 3".
+  string message = 2;
+
+  // 0 to 100. Unset when the agent cannot tell how far it is (then the UI shows
+  // the step without a bar).
+  optional uint32 percent = 3;
+
+  // Work done and expected, in bytes, when the step moves data (a copy). Zero
+  // when not used. `bytes_total` can be an estimate.
+  uint64 bytes_done = 4;
+  uint64 bytes_total = 5;
+
+  // Position in a sequence of steps ("step 2 of 5"); both zero when unknown.
+  uint32 step_index = 6;
+  uint32 step_count = 7;
+}

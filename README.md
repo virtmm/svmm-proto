@@ -52,6 +52,7 @@ server's TTL (60 s) is reported as timed out.
 | `io.svmm.command.create_vm.v1` | server → agent | `svmm.agent.v1.CreateVmCommand` (`spec` = `VmSpec`, `start`). The agent builds the XML. Same result data. |
 | `io.svmm.command.full_refresh.v1` | server → agent | `svmm.agent.v1.FullRefreshCommand`. After the result the agent resends registration, VMs and sync. |
 | `io.svmm.command.result.v1` | agent → server | `svmm.agent.v1.CommandResult` (`status`, `error_code`, `message`, `data`). |
+| `io.svmm.command.progress.v1` | agent → server | `svmm.agent.v1.CommandProgress` (`step`, `message`, `percent`, `bytes_done`, `bytes_total`, `step_index`, `step_count`). Optional, any number before the one `command.result`; `correlationid` is the command id. |
 
 ## Layout
 

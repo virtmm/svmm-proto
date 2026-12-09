@@ -88,29 +88,55 @@ const (
 	// The VM is in a state that does not allow the operation (for example
 	// rebooting a VM that is shut off).
 	CommandResult_ERROR_CODE_INVALID_STATE CommandResult_ErrorCode = 7
+	// Something with this name (a VM, a volume, a network, a pool) exists already.
+	CommandResult_ERROR_CODE_ALREADY_EXISTS CommandResult_ErrorCode = 8
+	// The target is used by something that must go first (a volume that is a
+	// VM's disk, a pool a VM has a disk in, a network with running guests).
+	CommandResult_ERROR_CODE_IN_USE CommandResult_ErrorCode = 9
+	// Another operation holds the target right now; try again later.
+	CommandResult_ERROR_CODE_BUSY CommandResult_ErrorCode = 10
+	// The host ran out of room (disk space, memory).
+	CommandResult_ERROR_CODE_NO_SPACE CommandResult_ErrorCode = 11
+	// The host refused the agent's user (libvirt authentication or access).
+	CommandResult_ERROR_CODE_PERMISSION_DENIED CommandResult_ErrorCode = 12
+	// The command was stopped before it finished (the agent shut down or lost
+	// its stream).
+	CommandResult_ERROR_CODE_CANCELLED CommandResult_ErrorCode = 13
 )
 
 // Enum value maps for CommandResult_ErrorCode.
 var (
 	CommandResult_ErrorCode_name = map[int32]string{
-		0: "ERROR_CODE_UNSPECIFIED",
-		1: "ERROR_CODE_NOT_FOUND",
-		2: "ERROR_CODE_INVALID_PARAMS",
-		3: "ERROR_CODE_HYPERVISOR_ERROR",
-		4: "ERROR_CODE_UNSUPPORTED",
-		5: "ERROR_CODE_TIMEOUT",
-		6: "ERROR_CODE_INTERNAL",
-		7: "ERROR_CODE_INVALID_STATE",
+		0:  "ERROR_CODE_UNSPECIFIED",
+		1:  "ERROR_CODE_NOT_FOUND",
+		2:  "ERROR_CODE_INVALID_PARAMS",
+		3:  "ERROR_CODE_HYPERVISOR_ERROR",
+		4:  "ERROR_CODE_UNSUPPORTED",
+		5:  "ERROR_CODE_TIMEOUT",
+		6:  "ERROR_CODE_INTERNAL",
+		7:  "ERROR_CODE_INVALID_STATE",
+		8:  "ERROR_CODE_ALREADY_EXISTS",
+		9:  "ERROR_CODE_IN_USE",
+		10: "ERROR_CODE_BUSY",
+		11: "ERROR_CODE_NO_SPACE",
+		12: "ERROR_CODE_PERMISSION_DENIED",
+		13: "ERROR_CODE_CANCELLED",
 	}
 	CommandResult_ErrorCode_value = map[string]int32{
-		"ERROR_CODE_UNSPECIFIED":      0,
-		"ERROR_CODE_NOT_FOUND":        1,
-		"ERROR_CODE_INVALID_PARAMS":   2,
-		"ERROR_CODE_HYPERVISOR_ERROR": 3,
-		"ERROR_CODE_UNSUPPORTED":      4,
-		"ERROR_CODE_TIMEOUT":          5,
-		"ERROR_CODE_INTERNAL":         6,
-		"ERROR_CODE_INVALID_STATE":    7,
+		"ERROR_CODE_UNSPECIFIED":       0,
+		"ERROR_CODE_NOT_FOUND":         1,
+		"ERROR_CODE_INVALID_PARAMS":    2,
+		"ERROR_CODE_HYPERVISOR_ERROR":  3,
+		"ERROR_CODE_UNSUPPORTED":       4,
+		"ERROR_CODE_TIMEOUT":           5,
+		"ERROR_CODE_INTERNAL":          6,
+		"ERROR_CODE_INVALID_STATE":     7,
+		"ERROR_CODE_ALREADY_EXISTS":    8,
+		"ERROR_CODE_IN_USE":            9,
+		"ERROR_CODE_BUSY":              10,
+		"ERROR_CODE_NO_SPACE":          11,
+		"ERROR_CODE_PERMISSION_DENIED": 12,
+		"ERROR_CODE_CANCELLED":         13,
 	}
 )
 
@@ -222,7 +248,7 @@ var File_svmm_agent_v1_command_result_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_command_result_proto_rawDesc = "" +
 	"\n" +
-	"\"svmm/agent/v1/command_result.proto\x12\rsvmm.agent.v1\"\xd4\x04\n" +
+	"\"svmm/agent/v1/command_result.proto\x12\rsvmm.agent.v1\"\xf4\x05\n" +
 	"\rCommandResult\x12;\n" +
 	"\x06status\x18\x01 \x01(\x0e2#.svmm.agent.v1.CommandResult.StatusR\x06status\x12E\n" +
 	"\n" +
@@ -235,7 +261,7 @@ const file_svmm_agent_v1_command_result_proto_rawDesc = "" +
 	"\x06Status\x12\x16\n" +
 	"\x12STATUS_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tSTATUS_OK\x10\x01\x12\x10\n" +
-	"\fSTATUS_ERROR\x10\x02\"\xec\x01\n" +
+	"\fSTATUS_ERROR\x10\x02\"\x8c\x03\n" +
 	"\tErrorCode\x12\x1a\n" +
 	"\x16ERROR_CODE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14ERROR_CODE_NOT_FOUND\x10\x01\x12\x1d\n" +
@@ -244,7 +270,14 @@ const file_svmm_agent_v1_command_result_proto_rawDesc = "" +
 	"\x16ERROR_CODE_UNSUPPORTED\x10\x04\x12\x16\n" +
 	"\x12ERROR_CODE_TIMEOUT\x10\x05\x12\x17\n" +
 	"\x13ERROR_CODE_INTERNAL\x10\x06\x12\x1c\n" +
-	"\x18ERROR_CODE_INVALID_STATE\x10\aB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\x18ERROR_CODE_INVALID_STATE\x10\a\x12\x1d\n" +
+	"\x19ERROR_CODE_ALREADY_EXISTS\x10\b\x12\x15\n" +
+	"\x11ERROR_CODE_IN_USE\x10\t\x12\x13\n" +
+	"\x0fERROR_CODE_BUSY\x10\n" +
+	"\x12\x17\n" +
+	"\x13ERROR_CODE_NO_SPACE\x10\v\x12 \n" +
+	"\x1cERROR_CODE_PERMISSION_DENIED\x10\f\x12\x18\n" +
+	"\x14ERROR_CODE_CANCELLED\x10\rB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_command_result_proto_rawDescOnce sync.Once

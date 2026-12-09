@@ -8,6 +8,7 @@ defmodule SvmmProto.Events do
   alias Io.Cloudevents.V1.CloudEvent
 
   alias Svmm.Agent.V1.{
+    CommandProgress,
     CommandResult,
     FullRefreshCommand,
     Heartbeat,
@@ -73,6 +74,7 @@ defmodule SvmmProto.Events do
   @type_change_volume "io.svmm.command.change_volume.v1"
   @type_pool_volumes "io.svmm.agent.pool_volumes.v1"
   @type_command_result "io.svmm.command.result.v1"
+  @type_command_progress "io.svmm.command.progress.v1"
   @server_source "svmm-server"
 
   @doc "CloudEvents spec version used on the wire."
@@ -203,6 +205,9 @@ defmodule SvmmProto.Events do
   @doc "Event type of a command result."
   @spec type_command_result() :: String.t()
   def type_command_result, do: @type_command_result
+
+  @spec type_command_progress() :: String.t()
+  def type_command_progress, do: @type_command_progress
 
   @doc """
   Builds a ping command. The command `id` is chosen by the caller (the server
@@ -628,6 +633,21 @@ defmodule SvmmProto.Events do
   @doc "Extracts a command result payload, checking the event type."
   @spec parse_command_result(CloudEvent.t()) :: {:ok, CommandResult.t()} | {:error, term()}
   def parse_command_result(ev), do: parse(ev, @type_command_result, CommandResult)
+
+  @doc "Builds a progress report for the command `command_id` (`correlationid`)."
+  @spec new_command_progress(String.t(), String.t(), CommandProgress.t(), DateTime.t()) ::
+          CloudEvent.t()
+  def new_command_progress(
+        source,
+        command_id,
+        %CommandProgress{} = progress,
+        now \\ DateTime.utc_now()
+      ),
+      do: new_event(source, @type_command_progress, progress, now, correlation_id: command_id)
+
+  @doc "Extracts a command progress payload, checking the event type."
+  @spec parse_command_progress(CloudEvent.t()) :: {:ok, CommandProgress.t()} | {:error, term()}
+  def parse_command_progress(ev), do: parse(ev, @type_command_progress, CommandProgress)
 
   @doc "The id of the command a result answers (`correlationid`), or nil."
   @spec correlation_id(CloudEvent.t()) :: String.t() | nil
