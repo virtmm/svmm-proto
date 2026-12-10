@@ -8,15 +8,20 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - uses: erlef/setup-beam@v1
         with:
-          elixir-version: "1.18"
-          otp-version: "27"
+          elixir-version: "1.20"
+          otp-version: "29"
       - uses: arduino/setup-protoc@v3
+        with:
+          # Pinned: the generated headers record the protoc version, so make check
+          # would fail whenever a newer protoc is released.
+          version: "36.2"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install generators
         run: |
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
