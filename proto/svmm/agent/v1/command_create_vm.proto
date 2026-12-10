@@ -55,6 +55,69 @@ message VmSpec {
   // A pty serial console (the web serial console opens it).
   bool serial = 10;
 
+  // Performance and placement settings for workloads that need them (SAP HANA, latency
+  // sensitive services). Unset means the defaults: nothing pinned, nothing reserved. The agent
+  // checks the settings against the host before it defines the VM and refuses what it cannot
+  // honour (a CPU or NUMA node the host does not have, huge pages it does not offer).
+  Tuning tuning = 11;
+
+  // Tuning pins a VM to host resources. CPU numbers and NUMA nodes are the host's own, as the
+  // host topology report lists them.
+  message Tuning {
+    // The vCPU topology the guest sees. sockets * cores * threads must equal `vcpus`; all three
+    // zero leaves libvirt's default (every vCPU a socket).
+    uint32 sockets = 1;
+    uint32 cores = 2;
+    uint32 threads = 3;
+
+    // Host CPUs for each vCPU (`<vcpupin>`). A vCPU without an entry floats.
+    repeated VcpuPin vcpu_pins = 4;
+    // Host CPUs for the QEMU emulator threads (`<emulatorpin>`), a libvirt cpuset such as "0-1,8".
+    string emulator_cpus = 5;
+    // Number of I/O threads, and the host CPUs of each (`iothread_pins`).
+    uint32 iothreads = 6;
+    repeated IothreadPin iothread_pins = 7;
+
+    // The guest's NUMA cells (`<cpu><numa>`). Empty means the guest sees one node. When set, the
+    // cells' CPUs must cover every vCPU once and their memory must add up to `memory_bytes`.
+    repeated NumaCell numa_cells = 8;
+
+    // Back guest memory with huge pages of this size in KiB (2048 or 1048576). 0 means not.
+    uint32 hugepage_kib = 9;
+    // Lock the guest's memory in RAM, so that it is never swapped.
+    bool locked_memory = 10;
+    // Take the memory balloon out: the guest's memory is fixed.
+    bool no_balloon = 11;
+    // Show the guest the host's cache topology (`<cache mode="passthrough">`).
+    bool cpu_cache_passthrough = 12;
+
+    // Give the guest a channel to the host's vhostmd, which hands it the host metrics SAP
+    // requires (a virtio-serial UNIX channel named org.github.vhostmd.1).
+    bool vhostmd = 13;
+  }
+
+  message VcpuPin {
+    uint32 vcpu = 1;
+    // A libvirt cpuset: "4", "4-7", "4,6,8-9".
+    string host_cpus = 2;
+  }
+
+  message IothreadPin {
+    // I/O thread ids start at 1.
+    uint32 iothread = 1;
+    string host_cpus = 2;
+  }
+
+  message NumaCell {
+    uint32 id = 1;
+    // The guest's vCPUs in this cell, as a cpuset: "0-7".
+    string vcpus = 2;
+    uint64 memory_bytes = 3;
+    // The host NUMA node the cell's memory comes from. Unset means no binding; a bound cell uses
+    // strict placement (the allocation fails rather than spilling to another node).
+    optional uint32 host_node = 4;
+  }
+
   message Disk {
     enum Kind {
       KIND_UNSPECIFIED = 0;

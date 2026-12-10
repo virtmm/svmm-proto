@@ -55,6 +55,76 @@ defmodule Svmm.Agent.V1.CreateVmCommand do
   field :start, 2, type: :bool
 end
 
+defmodule Svmm.Agent.V1.VmSpec.Tuning do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.VmSpec.Tuning",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :sockets, 1, type: :uint32
+  field :cores, 2, type: :uint32
+  field :threads, 3, type: :uint32
+  field :vcpu_pins, 4, repeated: true, type: Svmm.Agent.V1.VmSpec.VcpuPin, json_name: "vcpuPins"
+  field :emulator_cpus, 5, type: :string, json_name: "emulatorCpus"
+  field :iothreads, 6, type: :uint32
+
+  field :iothread_pins, 7,
+    repeated: true,
+    type: Svmm.Agent.V1.VmSpec.IothreadPin,
+    json_name: "iothreadPins"
+
+  field :numa_cells, 8,
+    repeated: true,
+    type: Svmm.Agent.V1.VmSpec.NumaCell,
+    json_name: "numaCells"
+
+  field :hugepage_kib, 9, type: :uint32, json_name: "hugepageKib"
+  field :locked_memory, 10, type: :bool, json_name: "lockedMemory"
+  field :no_balloon, 11, type: :bool, json_name: "noBalloon"
+  field :cpu_cache_passthrough, 12, type: :bool, json_name: "cpuCachePassthrough"
+  field :vhostmd, 13, type: :bool
+end
+
+defmodule Svmm.Agent.V1.VmSpec.VcpuPin do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.VmSpec.VcpuPin",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :vcpu, 1, type: :uint32
+  field :host_cpus, 2, type: :string, json_name: "hostCpus"
+end
+
+defmodule Svmm.Agent.V1.VmSpec.IothreadPin do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.VmSpec.IothreadPin",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :iothread, 1, type: :uint32
+  field :host_cpus, 2, type: :string, json_name: "hostCpus"
+end
+
+defmodule Svmm.Agent.V1.VmSpec.NumaCell do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.VmSpec.NumaCell",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :id, 1, type: :uint32
+  field :vcpus, 2, type: :string
+  field :memory_bytes, 3, type: :uint64, json_name: "memoryBytes"
+  field :host_node, 4, proto3_optional: true, type: :uint32, json_name: "hostNode"
+end
+
 defmodule Svmm.Agent.V1.VmSpec.Disk do
   @moduledoc false
 
@@ -99,4 +169,5 @@ defmodule Svmm.Agent.V1.VmSpec do
   field :network, 8, type: :string
   field :vnc, 9, type: :bool
   field :serial, 10, type: :bool
+  field :tuning, 11, type: Svmm.Agent.V1.VmSpec.Tuning
 end
