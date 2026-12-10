@@ -414,4 +414,69 @@ defmodule SvmmProto.EventsTest do
 
     assert {:error, _} = "c1" |> Events.new_list_volumes("images") |> Events.parse_change_media()
   end
+
+  test "autostart and snapshot commands round-trip" do
+    alias Svmm.Agent.V1
+
+    assert {:ok, %{vm_uuid: "u", autostart: true}} =
+             "c1"
+             |> Events.new_set_autostart(%V1.SetAutostartCommand{vm_uuid: "u", autostart: true})
+             |> wire()
+             |> Events.parse_set_autostart()
+
+    assert {:ok, %{require_shutoff: true, remove_nvram: true, remove_snapshot_metadata: true}} =
+             "c2"
+             |> Events.new_undefine_vm(%V1.UndefineVmCommand{
+               vm_uuid: "u",
+               require_shutoff: true,
+               remove_nvram: true,
+               remove_snapshot_metadata: true
+             })
+             |> wire()
+             |> Events.parse_undefine_vm()
+
+    assert {:ok, %{kind: :KIND_EXTERNAL, memory: true, quiesce: true}} =
+             "c3"
+             |> Events.new_create_snapshot(%V1.CreateSnapshotCommand{
+               vm_uuid: "u",
+               name: "s",
+               kind: :KIND_EXTERNAL,
+               memory: true,
+               quiesce: true
+             })
+             |> wire()
+             |> Events.parse_create_snapshot()
+
+    assert {:ok, %{start: true, force: true}} =
+             "c4"
+             |> Events.new_revert_snapshot(%V1.RevertSnapshotCommand{
+               vm_uuid: "u",
+               name: "s",
+               start: true,
+               force: true
+             })
+             |> wire()
+             |> Events.parse_revert_snapshot()
+
+    assert {:ok, %{with_children: true, metadata_only: true}} =
+             "c5"
+             |> Events.new_delete_snapshot(%V1.DeleteSnapshotCommand{
+               vm_uuid: "u",
+               name: "s",
+               with_children: true,
+               metadata_only: true
+             })
+             |> wire()
+             |> Events.parse_delete_snapshot()
+
+    for parse <- [
+          &Events.parse_set_autostart/1,
+          &Events.parse_undefine_vm/1,
+          &Events.parse_create_snapshot/1,
+          &Events.parse_revert_snapshot/1,
+          &Events.parse_delete_snapshot/1
+        ] do
+      assert {:error, {:unexpected_type, "x"}} = parse.(%CloudEvent{type: "x"})
+    end
+  end
 end

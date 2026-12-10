@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// RevertSnapshotCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.revert_snapshot.v1" (server -> agent).
+//
+// Returns a domain to a snapshot. Everything done since the snapshot is lost. Fails with
+// NOT_FOUND for an unknown domain or snapshot and UNSUPPORTED for an external snapshot (not yet
+// supported by the agent) and for an external snapshot with `memory` on create (not supported yet). The command id is the CloudEvent `id`.
+message RevertSnapshotCommand {
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+  string name = 2;
+  // After reverting, run the domain; false leaves it as the snapshot says: running if the snapshot
+  // has the guest's memory, otherwise shut off. With `start` the domain
+  // runs whatever the snapshot says.
+  bool start = 3;
+  // Revert even when libvirt reports a risk (the domain's definition differs from the one the
+  // snapshot holds).
+  bool force = 4;
+}

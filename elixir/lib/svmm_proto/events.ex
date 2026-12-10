@@ -24,6 +24,11 @@ defmodule SvmmProto.Events do
     PoolActionCommand,
     ChangeInterfaceCommand,
     ChangeDiskCommand,
+    DeleteSnapshotCommand,
+    RevertSnapshotCommand,
+    CreateSnapshotCommand,
+    UndefineVmCommand,
+    SetAutostartCommand,
     ChangeFilesystemCommand,
     ChangeVolumeCommand,
     DefineVmCommand,
@@ -74,6 +79,11 @@ defmodule SvmmProto.Events do
   @type_pool_action "io.svmm.command.pool_action.v1"
   @type_change_interface "io.svmm.command.change_interface.v1"
   @type_change_disk "io.svmm.command.change_disk.v1"
+  @type_delete_snapshot "io.svmm.command.delete_snapshot.v1"
+  @type_revert_snapshot "io.svmm.command.revert_snapshot.v1"
+  @type_create_snapshot "io.svmm.command.create_snapshot.v1"
+  @type_undefine_vm "io.svmm.command.undefine_vm.v1"
+  @type_set_autostart "io.svmm.command.set_autostart.v1"
   @type_change_filesystem "io.svmm.command.change_filesystem.v1"
   @type_change_volume "io.svmm.command.change_volume.v1"
   @type_pool_volumes "io.svmm.agent.pool_volumes.v1"
@@ -519,6 +529,90 @@ defmodule SvmmProto.Events do
   @doc "Extracts a change_disk payload, checking the event type."
   @spec parse_change_disk(CloudEvent.t()) :: {:ok, ChangeDiskCommand.t()} | {:error, term()}
   def parse_change_disk(ev), do: parse(ev, @type_change_disk, ChangeDiskCommand)
+
+  @doc "Event type of a set_autostart command."
+  @spec type_set_autostart() :: String.t()
+  def type_set_autostart, do: @type_set_autostart
+
+  @doc "Builds a set_autostart command with the given command `id`."
+  @spec new_set_autostart(String.t(), SetAutostartCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_set_autostart(
+        id,
+        %SetAutostartCommand{} = cmd,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do: new_event(@server_source, @type_set_autostart, cmd, now, id: id)
+
+  @doc "Extracts a set_autostart payload, checking the event type."
+  @spec parse_set_autostart(CloudEvent.t()) :: {:ok, SetAutostartCommand.t()} | {:error, term()}
+  def parse_set_autostart(ev), do: parse(ev, @type_set_autostart, SetAutostartCommand)
+
+  @doc "Event type of a undefine_vm command."
+  @spec type_undefine_vm() :: String.t()
+  def type_undefine_vm, do: @type_undefine_vm
+
+  @doc "Builds a undefine_vm command with the given command `id`."
+  @spec new_undefine_vm(String.t(), UndefineVmCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_undefine_vm(id, %UndefineVmCommand{} = cmd, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_undefine_vm, cmd, now, id: id)
+
+  @doc "Extracts a undefine_vm payload, checking the event type."
+  @spec parse_undefine_vm(CloudEvent.t()) :: {:ok, UndefineVmCommand.t()} | {:error, term()}
+  def parse_undefine_vm(ev), do: parse(ev, @type_undefine_vm, UndefineVmCommand)
+
+  @doc "Event type of a create_snapshot command."
+  @spec type_create_snapshot() :: String.t()
+  def type_create_snapshot, do: @type_create_snapshot
+
+  @doc "Builds a create_snapshot command with the given command `id`."
+  @spec new_create_snapshot(String.t(), CreateSnapshotCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_create_snapshot(
+        id,
+        %CreateSnapshotCommand{} = cmd,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do: new_event(@server_source, @type_create_snapshot, cmd, now, id: id)
+
+  @doc "Extracts a create_snapshot payload, checking the event type."
+  @spec parse_create_snapshot(CloudEvent.t()) ::
+          {:ok, CreateSnapshotCommand.t()} | {:error, term()}
+  def parse_create_snapshot(ev), do: parse(ev, @type_create_snapshot, CreateSnapshotCommand)
+
+  @doc "Event type of a revert_snapshot command."
+  @spec type_revert_snapshot() :: String.t()
+  def type_revert_snapshot, do: @type_revert_snapshot
+
+  @doc "Builds a revert_snapshot command with the given command `id`."
+  @spec new_revert_snapshot(String.t(), RevertSnapshotCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_revert_snapshot(
+        id,
+        %RevertSnapshotCommand{} = cmd,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do: new_event(@server_source, @type_revert_snapshot, cmd, now, id: id)
+
+  @doc "Extracts a revert_snapshot payload, checking the event type."
+  @spec parse_revert_snapshot(CloudEvent.t()) ::
+          {:ok, RevertSnapshotCommand.t()} | {:error, term()}
+  def parse_revert_snapshot(ev), do: parse(ev, @type_revert_snapshot, RevertSnapshotCommand)
+
+  @doc "Event type of a delete_snapshot command."
+  @spec type_delete_snapshot() :: String.t()
+  def type_delete_snapshot, do: @type_delete_snapshot
+
+  @doc "Builds a delete_snapshot command with the given command `id`."
+  @spec new_delete_snapshot(String.t(), DeleteSnapshotCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_delete_snapshot(
+        id,
+        %DeleteSnapshotCommand{} = cmd,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do: new_event(@server_source, @type_delete_snapshot, cmd, now, id: id)
+
+  @doc "Extracts a delete_snapshot payload, checking the event type."
+  @spec parse_delete_snapshot(CloudEvent.t()) ::
+          {:ok, DeleteSnapshotCommand.t()} | {:error, term()}
+  def parse_delete_snapshot(ev), do: parse(ev, @type_delete_snapshot, DeleteSnapshotCommand)
 
   @doc "Event type of a change_filesystem command."
   @spec type_change_filesystem() :: String.t()

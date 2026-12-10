@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// CreateSnapshotCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.create_snapshot.v1" (server -> agent).
+//
+// Takes a snapshot of a domain. Fails with ALREADY_EXISTS when the name is taken, INVALID_STATE
+// when the kind needs something the domain does not have (an internal snapshot needs qcow2
+// disks; `memory` needs a running domain; an internal snapshot of a running domain needs `memory`,
+// because libvirt cannot take one live without it), UNSUPPORTED when the host cannot (see the
+// `disk_snapshot` and `external_snapshot` capabilities) and NO_SPACE when a pool is full.
+// Reports progress for a snapshot that takes long (one with memory). On success the result data
+// has "name". The command id is the CloudEvent `id`.
+message CreateSnapshotCommand {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    // Stored in the qcow2 images themselves (libvirt's default).
+    KIND_INTERNAL = 1;
+    // New overlay files; the old images become read-only backing files.
+    KIND_EXTERNAL = 2;
+  }
+
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+  // Name of the snapshot, unique for the domain. Empty: libvirt names it by time.
+  string name = 2;
+  string description = 3;
+  // Unspecified means internal.
+  Kind kind = 4;
+  // Include the guest's memory (a live snapshot) so reverting resumes the running guest.
+  // Without it the snapshot is of the disks only.
+  bool memory = 5;
+  // Freeze the guest's file systems through the guest agent for a consistent disk state. Fails
+  // with INVALID_STATE when the guest agent does not answer.
+  bool quiesce = 6;
+}

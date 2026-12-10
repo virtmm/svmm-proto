@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// UndefineVmCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.undefine_vm.v1" (server -> agent).
+//
+// Removes the saved definition of a domain and nothing else: its disks stay. A running domain
+// keeps running as a transient domain and vanishes when it stops (libvirt's own behaviour);
+// `require_shutoff` refuses that. Fails with NOT_FOUND for an unknown domain and INVALID_STATE
+// when `require_shutoff` is set and the domain is not shut off. The command id is the CloudEvent
+// `id`.
+message UndefineVmCommand {
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+  // Refuse unless the domain is shut off.
+  bool require_shutoff = 2;
+  // Also remove the UEFI variable store (NVRAM) of the domain.
+  bool remove_nvram = 3;
+  // Also forget the snapshot metadata (the snapshot disk files stay). Without it libvirt refuses
+  // to undefine a domain that has snapshots.
+  bool remove_snapshot_metadata = 4;
+  // Also forget the saved managed-save state, if any.
+  bool remove_managed_save = 5;
+}

@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// DeleteSnapshotCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.delete_snapshot.v1" (server -> agent).
+//
+// Deletes a snapshot. For an internal snapshot the data goes away with it; for an external one
+// the agent refuses unless `metadata_only` (merging the overlay back is not yet supported). Fails
+// with NOT_FOUND for an unknown domain or snapshot, and INVALID_STATE for a snapshot that has
+// children when neither `with_children` nor `children_only` is set. The command id is the
+// CloudEvent `id`.
+message DeleteSnapshotCommand {
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+  string name = 2;
+  // Delete the snapshot and every snapshot below it.
+  bool with_children = 3;
+  // Delete only the snapshots below it, keep this one.
+  bool children_only = 4;
+  // Forget the snapshot but leave its data (the overlay files) alone.
+  bool metadata_only = 5;
+}

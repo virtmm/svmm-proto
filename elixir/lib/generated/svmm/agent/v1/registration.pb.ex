@@ -68,6 +68,7 @@ defmodule Svmm.Agent.V1.HostHardware do
   field :memory_bytes, 6, type: :uint64, json_name: "memoryBytes"
   field :nics, 7, repeated: true, type: Svmm.Agent.V1.NetworkInterface
   field :cpu_generation, 8, type: :string, json_name: "cpuGeneration"
+  field :cpu_vendor, 9, type: :string, json_name: "cpuVendor"
 end
 
 defmodule Svmm.Agent.V1.OperatingSystem do

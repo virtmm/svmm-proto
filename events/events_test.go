@@ -515,3 +515,48 @@ func TestNewErrorCodesHaveStableNumbers(t *testing.T) {
 		}
 	}
 }
+
+func TestSnapshotAndAutostartCommandsRoundTrip(t *testing.T) {
+	now := time.Now()
+	other := &cloudeventsv1.CloudEvent{Type: events.TypeVM}
+
+	ev, _ := events.NewSetAutostart(&agentv1.SetAutostartCommand{VmUuid: "u", Autostart: true}, now)
+	if c, err := events.ParseSetAutostart(roundTrip(t, ev)); err != nil || !c.GetAutostart() || c.GetVmUuid() != "u" {
+		t.Fatalf("set_autostart: %v %v", c, err)
+	}
+	if _, err := events.ParseSetAutostart(other); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+
+	ev, _ = events.NewUndefineVM(&agentv1.UndefineVmCommand{VmUuid: "u", RequireShutoff: true, RemoveNvram: true, RemoveSnapshotMetadata: true}, now)
+	if c, err := events.ParseUndefineVM(roundTrip(t, ev)); err != nil || !c.GetRequireShutoff() || !c.GetRemoveNvram() || !c.GetRemoveSnapshotMetadata() {
+		t.Fatalf("undefine_vm: %v %v", c, err)
+	}
+	if _, err := events.ParseUndefineVM(other); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+
+	ev, _ = events.NewCreateSnapshot(&agentv1.CreateSnapshotCommand{VmUuid: "u", Name: "s", Kind: agentv1.CreateSnapshotCommand_KIND_EXTERNAL, Memory: true, Quiesce: true}, now)
+	if c, err := events.ParseCreateSnapshot(roundTrip(t, ev)); err != nil || c.GetKind() != agentv1.CreateSnapshotCommand_KIND_EXTERNAL || !c.GetMemory() || !c.GetQuiesce() {
+		t.Fatalf("create_snapshot: %v %v", c, err)
+	}
+	if _, err := events.ParseCreateSnapshot(other); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+
+	ev, _ = events.NewRevertSnapshot(&agentv1.RevertSnapshotCommand{VmUuid: "u", Name: "s", Start: true, Force: true}, now)
+	if c, err := events.ParseRevertSnapshot(roundTrip(t, ev)); err != nil || !c.GetStart() || !c.GetForce() {
+		t.Fatalf("revert_snapshot: %v %v", c, err)
+	}
+	if _, err := events.ParseRevertSnapshot(other); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+
+	ev, _ = events.NewDeleteSnapshot(&agentv1.DeleteSnapshotCommand{VmUuid: "u", Name: "s", WithChildren: true, MetadataOnly: true}, now)
+	if c, err := events.ParseDeleteSnapshot(roundTrip(t, ev)); err != nil || !c.GetWithChildren() || !c.GetMetadataOnly() {
+		t.Fatalf("delete_snapshot: %v %v", c, err)
+	}
+	if _, err := events.ParseDeleteSnapshot(other); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+}

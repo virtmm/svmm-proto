@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// SetAutostartCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.set_autostart.v1" (server -> agent).
+//
+// Sets whether libvirt starts the domain when the host starts. Idempotent. The domain must be
+// persistent: a transient one fails with INVALID_STATE. Fails with NOT_FOUND for an unknown domain.
+// The command id is the CloudEvent `id`.
+message SetAutostartCommand {
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+  bool autostart = 2;
+}

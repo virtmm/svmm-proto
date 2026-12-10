@@ -255,6 +255,10 @@ type HostHardware struct {
 	// "EPYC-Rome". Two hosts with the same value can live migrate between them; a VM using a
 	// newer generation cannot go to an older host. Empty when libvirt cannot say.
 	CpuGeneration string `protobuf:"bytes,8,opt,name=cpu_generation,json=cpuGeneration,proto3" json:"cpu_generation,omitempty"`
+	// CPU vendor as libvirt names it in the host capabilities: "Intel", "AMD", "ARM" and so on.
+	// `cpu_model` is only the architecture on most hosts (libvirt says "x86_64"), so this is what
+	// tells hosts of different makers apart. Empty when libvirt cannot say.
+	CpuVendor     string `protobuf:"bytes,9,opt,name=cpu_vendor,json=cpuVendor,proto3" json:"cpu_vendor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -341,6 +345,13 @@ func (x *HostHardware) GetNics() []*NetworkInterface {
 func (x *HostHardware) GetCpuGeneration() string {
 	if x != nil {
 		return x.CpuGeneration
+	}
+	return ""
+}
+
+func (x *HostHardware) GetCpuVendor() string {
+	if x != nil {
+		return x.CpuVendor
 	}
 	return ""
 }
@@ -958,7 +969,7 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\rLibvirtStatus\x12\x1e\n" +
 	"\x1aLIBVIRT_STATUS_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11LIBVIRT_STATUS_OK\x10\x01\x12\x1e\n" +
-	"\x1aLIBVIRT_STATUS_UNAVAILABLE\x10\x02\"\xa7\x02\n" +
+	"\x1aLIBVIRT_STATUS_UNAVAILABLE\x10\x02\"\xc6\x02\n" +
 	"\fHostHardware\x12\x12\n" +
 	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x1a\n" +
 	"\bhostname\x18\x02 \x01(\tR\bhostname\x12.\n" +
@@ -967,7 +978,9 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\tcpu_count\x18\x05 \x01(\rR\bcpuCount\x12!\n" +
 	"\fmemory_bytes\x18\x06 \x01(\x04R\vmemoryBytes\x123\n" +
 	"\x04nics\x18\a \x03(\v2\x1f.svmm.agent.v1.NetworkInterfaceR\x04nics\x12%\n" +
-	"\x0ecpu_generation\x18\b \x01(\tR\rcpuGeneration\"\x86\x01\n" +
+	"\x0ecpu_generation\x18\b \x01(\tR\rcpuGeneration\x12\x1d\n" +
+	"\n" +
+	"cpu_vendor\x18\t \x01(\tR\tcpuVendor\"\x86\x01\n" +
 	"\x0fOperatingSystem\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12\x16\n" +

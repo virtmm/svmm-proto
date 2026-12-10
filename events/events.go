@@ -54,6 +54,11 @@ const (
 	TypeChangeDisk       = "io.svmm.command.change_disk.v1"
 	TypeChangeFilesystem = "io.svmm.command.change_filesystem.v1"
 	TypeChangeVolume     = "io.svmm.command.change_volume.v1"
+	TypeSetAutostart     = "io.svmm.command.set_autostart.v1"
+	TypeUndefineVM       = "io.svmm.command.undefine_vm.v1"
+	TypeCreateSnapshot   = "io.svmm.command.create_snapshot.v1"
+	TypeRevertSnapshot   = "io.svmm.command.revert_snapshot.v1"
+	TypeDeleteSnapshot   = "io.svmm.command.delete_snapshot.v1"
 	TypeCommandResult    = "io.svmm.command.result.v1"
 	TypeCommandProgress  = "io.svmm.command.progress.v1"
 
@@ -612,6 +617,76 @@ func NewCommandProgress(source, commandID string, progress *agentv1.CommandProgr
 func ParseCommandProgress(ev *cloudeventsv1.CloudEvent) (*agentv1.CommandProgress, error) {
 	out := &agentv1.CommandProgress{}
 	if err := parse(ev, TypeCommandProgress, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewSetAutostart builds a set_autostart command. The command id is the returned event's Id.
+func NewSetAutostart(cmd *agentv1.SetAutostartCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeSetAutostart, cmd, now)
+}
+
+// ParseSetAutostart extracts the set_autostart payload, checking the event type.
+func ParseSetAutostart(ev *cloudeventsv1.CloudEvent) (*agentv1.SetAutostartCommand, error) {
+	out := &agentv1.SetAutostartCommand{}
+	if err := parse(ev, TypeSetAutostart, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewUndefineVM builds a undefine_vm command. The command id is the returned event's Id.
+func NewUndefineVM(cmd *agentv1.UndefineVmCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeUndefineVM, cmd, now)
+}
+
+// ParseUndefineVM extracts the undefine_vm payload, checking the event type.
+func ParseUndefineVM(ev *cloudeventsv1.CloudEvent) (*agentv1.UndefineVmCommand, error) {
+	out := &agentv1.UndefineVmCommand{}
+	if err := parse(ev, TypeUndefineVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewCreateSnapshot builds a create_snapshot command. The command id is the returned event's Id.
+func NewCreateSnapshot(cmd *agentv1.CreateSnapshotCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeCreateSnapshot, cmd, now)
+}
+
+// ParseCreateSnapshot extracts the create_snapshot payload, checking the event type.
+func ParseCreateSnapshot(ev *cloudeventsv1.CloudEvent) (*agentv1.CreateSnapshotCommand, error) {
+	out := &agentv1.CreateSnapshotCommand{}
+	if err := parse(ev, TypeCreateSnapshot, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewRevertSnapshot builds a revert_snapshot command. The command id is the returned event's Id.
+func NewRevertSnapshot(cmd *agentv1.RevertSnapshotCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeRevertSnapshot, cmd, now)
+}
+
+// ParseRevertSnapshot extracts the revert_snapshot payload, checking the event type.
+func ParseRevertSnapshot(ev *cloudeventsv1.CloudEvent) (*agentv1.RevertSnapshotCommand, error) {
+	out := &agentv1.RevertSnapshotCommand{}
+	if err := parse(ev, TypeRevertSnapshot, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewDeleteSnapshot builds a delete_snapshot command. The command id is the returned event's Id.
+func NewDeleteSnapshot(cmd *agentv1.DeleteSnapshotCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeDeleteSnapshot, cmd, now)
+}
+
+// ParseDeleteSnapshot extracts the delete_snapshot payload, checking the event type.
+func ParseDeleteSnapshot(ev *cloudeventsv1.CloudEvent) (*agentv1.DeleteSnapshotCommand, error) {
+	out := &agentv1.DeleteSnapshotCommand{}
+	if err := parse(ev, TypeDeleteSnapshot, out); err != nil {
 		return nil, err
 	}
 	return out, nil
