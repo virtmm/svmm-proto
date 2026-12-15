@@ -24,3 +24,20 @@ A host that did not report its topology is only checked for well-formed lists. A
 `INVALID_PARAMS` in the command result.
 
 `host_node` is `optional`: unset means "not bound", which is different from node 0.
+
+## The host side: `HostCapabilities.vhostmd` (v0.4.0)
+
+An agent on a system connection reports the state of the host's vhostmd so that the server can
+keep a VM with `tuning.vhostmd` off a host that cannot serve it: `installed` (the `vhostmd`
+program exists, also in `/usr/sbin`), `active` (`systemctl is-active vhostmd`), `virtio_transport`
+(the configuration has `<transport>virtio</transport>` uncommented), `channel_path` (the
+`<channel_path>` of the configuration, or vhostmd's own default) and `libvirt_channel_dir` (where
+libvirt makes the channel sockets on this host; empty when no such directory exists yet). It is
+unset on a session connection and on an older agent, which the server reads as "unknown".
+
+## The VM's identity: `VmSpec.uuid` (v0.4.0)
+
+Optional. When set (8-4-4-4-12, any case; the nil UUID is refused) the agent writes it as the
+domain's `<uuid>`, which the guest sees as its SMBIOS system UUID, and refuses to define the VM
+when a domain with that UUID already exists on the host (`ALREADY_EXISTS`), so it never redefines
+one. A malformed UUID is `INVALID_PARAMS`. Empty: libvirt assigns one, as before.

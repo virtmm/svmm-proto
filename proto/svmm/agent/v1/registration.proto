@@ -163,6 +163,31 @@ message HostCapabilities {
   // Disk image formats the host can create and convert (qemu-img), among "raw", "qcow2",
   // "qed", "vdi", "vhdx", "vmdk" and "vpc". Empty when qemu-img is not installed.
   repeated string image_formats = 13;
+
+  // The state of vhostmd, which SAP requires on the host so that a guest can read the host
+  // metrics (see the wiki page SAP workloads). Unset when the agent does not report it (older agents).
+  Vhostmd vhostmd = 14;
+}
+
+// Vhostmd is what the agent found of the virtual host metrics daemon on the host. A VM that
+// asks for the vhostmd channel (`VmSpec.Tuning.vhostmd`) is only useful where `installed`,
+// `active` and `virtio_transport` hold and `channel_path` is `libvirt_channel_dir`.
+message Vhostmd {
+  // The daemon is installed: the `vhostmd` program was found (also in /usr/sbin, which is not on
+  // every PATH).
+  bool installed = 1;
+  // The `vhostmd` service is running (systemd `is-active`). False too when the agent could not
+  // ask systemd.
+  bool active = 2;
+  // The configuration (`/etc/vhostmd/vhostmd.conf`) turns the virtio transport on. Out of the
+  // box it only has the disk transport.
+  bool virtio_transport = 3;
+  // Where the configuration says vhostmd looks for the VMs' channel sockets (`<channel_path>`);
+  // vhostmd's own default when it does not say.
+  string channel_path = 4;
+  // The directory libvirt makes the channel sockets in on this host, found by looking for the
+  // known places; empty when none exists (no VM with a channel has run).
+  string libvirt_channel_dir = 5;
 }
 
 // GuestMachines lists the machine types of one guest architecture.

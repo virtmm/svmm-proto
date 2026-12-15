@@ -170,4 +170,5 @@ defmodule Svmm.Agent.V1.VmSpec do
   field :vnc, 9, type: :bool
   field :serial, 10, type: :bool
   field :tuning, 11, type: Svmm.Agent.V1.VmSpec.Tuning
+  field :uuid, 12, type: :string
 end

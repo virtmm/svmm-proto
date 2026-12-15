@@ -134,7 +134,8 @@ Apache-2.0. `third_party/cloudevents` is © the CloudEvents authors, Apache-2.0.
 | `v0.1.0` | The first release: every message in the repository at that time (registration, VM events, usage, host resources, goodbye, command results and progress, the commands for VMs, disks, NICs, volumes, pools, networks and consoles). |
 | `v0.2.0` | `HostHardware.cpu_vendor` (registration field 9), the commands `set_autostart`, `undefine_vm`, `create_snapshot`, `revert_snapshot` and `delete_snapshot`. |
 | `v0.3.0` | `VmSpec.Tuning` on `create_vm` (vCPU topology, `vcpupin`, `emulatorpin`, I/O threads, guest NUMA cells with an optional host node, huge pages, locked memory, no balloon, cache passthrough, the vhostmd channel). Additive: older agents ignore it. See [`docs/tuning.md`](docs/tuning.md). |
+| `v0.4.0` | `HostCapabilities.vhostmd` (field 14, message `Vhostmd`: installed, active, virtio transport, channel path, libvirt channel directory) and `VmSpec.uuid` (field 12: the VM's identity, written on the domain; the agent refuses to define a VM when a domain with it exists). Additive: older agents ignore the UUID and send no vhostmd report. |
 
 Adding a field or a message is a minor release; nothing already released changes meaning. The
-CI pins `protoc` (36.2) because the generated headers record its version; regenerating with
+CI pins `protoc` (37.0) because the generated headers record its version; regenerating with
 another `protoc` changes every file, so do that on purpose and in its own change.

@@ -61,6 +61,13 @@ message VmSpec {
   // honour (a CPU or NUMA node the host does not have, huge pages it does not offer).
   Tuning tuning = 11;
 
+  // The VM's UUID, in the usual 8-4-4-4-12 form, any case. When set, the agent writes it on the
+  // domain, so the guest sees it as its SMBIOS system UUID, and refuses to define the VM when a
+  // domain with that UUID already exists on the host (it never redefines one). Empty means
+  // libvirt assigns one, as before. The nil UUID (all zeros) is refused. Error code
+  // INVALID_PARAMS for a malformed UUID, ALREADY_EXISTS for a domain that has it.
+  string uuid = 12;
+
   // Tuning pins a VM to host resources. CPU numbers and NUMA nodes are the host's own, as the
   // host topology report lists them.
   message Tuning {

@@ -126,6 +126,22 @@ defmodule Svmm.Agent.V1.HostCapabilities do
 
   field :tuned_profile, 12, type: :string, json_name: "tunedProfile"
   field :image_formats, 13, repeated: true, type: :string, json_name: "imageFormats"
+  field :vhostmd, 14, type: Svmm.Agent.V1.Vhostmd
+end
+
+defmodule Svmm.Agent.V1.Vhostmd do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.Vhostmd",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :installed, 1, type: :bool
+  field :active, 2, type: :bool
+  field :virtio_transport, 3, type: :bool, json_name: "virtioTransport"
+  field :channel_path, 4, type: :string, json_name: "channelPath"
+  field :libvirt_channel_dir, 5, type: :string, json_name: "libvirtChannelDir"
 end
 
 defmodule Svmm.Agent.V1.GuestMachines do

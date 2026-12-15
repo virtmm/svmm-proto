@@ -20,7 +20,7 @@ jobs:
         with:
           # Pinned: the generated headers record the protoc version, so make check
           # would fail whenever a newer protoc is released.
-          version: "36.2"
+          version: "37.0"
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install generators
         run: |
