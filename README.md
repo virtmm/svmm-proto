@@ -50,7 +50,7 @@ server's TTL (60 s) is reported as timed out.
 | `io.svmm.command.revert_snapshot.v1` | server → agent | `RevertSnapshotCommand` (vm_uuid, name, start, force). |
 | `io.svmm.command.delete_snapshot.v1` | server → agent | `DeleteSnapshotCommand` (vm_uuid, name, with_children, children_only, metadata_only). |
 | `io.svmm.command.change_filesystem.v1` | server → agent | `ChangeFilesystemCommand` (vm_uuid, op add/remove, source_dir, target, readonly). A virtiofs share; saved definition only, takes effect at the next start. |
-| `io.svmm.command.change_volume.v1` | server → agent | `ChangeVolumeCommand` (op create/resize/clone, pool, name, format, capacity_bytes, backing, new_name, new_pool). |
+| `io.svmm.command.change_volume.v1` | server → agent | `ChangeVolumeCommand` (op create/resize/clone/download, pool, name, format, capacity_bytes, backing, new_name, new_pool, url, sha256, max_bytes). |
 | `io.svmm.command.reboot_vm.v1` | server → agent | `svmm.agent.v1.RebootVmCommand` (`vm_uuid`). Graceful reboot; INVALID_STATE unless running. |
 | `io.svmm.command.pause_vm.v1` | server → agent | `svmm.agent.v1.PauseVmCommand` (`vm_uuid`). Idempotent; INVALID_STATE unless running or paused. |
 | `io.svmm.command.resume_vm.v1` | server → agent | `svmm.agent.v1.ResumeVmCommand` (`vm_uuid`). Idempotent; INVALID_STATE when shut off. |
@@ -135,6 +135,7 @@ Apache-2.0. `third_party/cloudevents` is © the CloudEvents authors, Apache-2.0.
 | `v0.2.0` | `HostHardware.cpu_vendor` (registration field 9), the commands `set_autostart`, `undefine_vm`, `create_snapshot`, `revert_snapshot` and `delete_snapshot`. |
 | `v0.3.0` | `VmSpec.Tuning` on `create_vm` (vCPU topology, `vcpupin`, `emulatorpin`, I/O threads, guest NUMA cells with an optional host node, huge pages, locked memory, no balloon, cache passthrough, the vhostmd channel). Additive: older agents ignore it. See [`docs/tuning.md`](docs/tuning.md). |
 | `v0.4.0` | `HostCapabilities.vhostmd` (field 14, message `Vhostmd`: installed, active, virtio transport, channel path, libvirt channel directory) and `VmSpec.uuid` (field 12: the VM's identity, written on the domain; the agent refuses to define a VM when a domain with it exists). Additive: older agents ignore the UUID and send no vhostmd report. |
+| `v0.5.0` | `ChangeVolumeCommand.OP_DOWNLOAD` with `url` (9), `sha256` (10) and `max_bytes` (11): the agent fetches an image into a file pool, checks its checksum and format, and refuses a qcow2 with a backing or data file. Additive: an older agent answers an unknown op with UNSUPPORTED. |
 
 Adding a field or a message is a minor release; nothing already released changes meaning. The
 CI pins `protoc` (37.0) because the generated headers record its version; regenerating with

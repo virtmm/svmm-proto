@@ -34,6 +34,12 @@ const (
 	// Copy `name` to `new_name` in `new_pool` (default: the same pool), converting to `format`
 	// when it differs. Refused while a running VM writes the source, to avoid a torn copy.
 	ChangeVolumeCommand_OP_CLONE ChangeVolumeCommand_Op = 3
+	// Fetch the image at `url` into `name` of `pool` (a file pool: dir, fs or netfs). The agent
+	// downloads it itself: https only, never from a private or loopback address, at most
+	// `max_bytes`, and the content must match `sha256`. Before the volume appears the agent runs
+	// `qemu-img info` on it: the format must be the declared `format` ("qcow2", "raw" or "iso"),
+	// and a qcow2 with a backing file or an external data file is refused with INVALID_SPEC.
+	ChangeVolumeCommand_OP_DOWNLOAD ChangeVolumeCommand_Op = 4
 )
 
 // Enum value maps for ChangeVolumeCommand_Op.
@@ -43,12 +49,14 @@ var (
 		1: "OP_CREATE",
 		2: "OP_RESIZE",
 		3: "OP_CLONE",
+		4: "OP_DOWNLOAD",
 	}
 	ChangeVolumeCommand_Op_value = map[string]int32{
 		"OP_UNSPECIFIED": 0,
 		"OP_CREATE":      1,
 		"OP_RESIZE":      2,
 		"OP_CLONE":       3,
+		"OP_DOWNLOAD":    4,
 	}
 )
 
@@ -93,8 +101,13 @@ type ChangeVolumeCommand struct {
 	// CREATE: the backing volume (same pool).
 	Backing string `protobuf:"bytes,6,opt,name=backing,proto3" json:"backing,omitempty"`
 	// CLONE: the name of the copy, and the pool it goes to.
-	NewName       string `protobuf:"bytes,7,opt,name=new_name,json=newName,proto3" json:"new_name,omitempty"`
-	NewPool       string `protobuf:"bytes,8,opt,name=new_pool,json=newPool,proto3" json:"new_pool,omitempty"`
+	NewName string `protobuf:"bytes,7,opt,name=new_name,json=newName,proto3" json:"new_name,omitempty"`
+	NewPool string `protobuf:"bytes,8,opt,name=new_pool,json=newPool,proto3" json:"new_pool,omitempty"`
+	// DOWNLOAD: where to fetch from, the SHA-256 of the file (64 hex digits, required) and the
+	// largest size accepted (0: the agent's own limit). `format` says what the file is.
+	Url           string `protobuf:"bytes,9,opt,name=url,proto3" json:"url,omitempty"`
+	Sha256        string `protobuf:"bytes,10,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	MaxBytes      uint64 `protobuf:"varint,11,opt,name=max_bytes,json=maxBytes,proto3" json:"max_bytes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -185,11 +198,32 @@ func (x *ChangeVolumeCommand) GetNewPool() string {
 	return ""
 }
 
+func (x *ChangeVolumeCommand) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *ChangeVolumeCommand) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
+func (x *ChangeVolumeCommand) GetMaxBytes() uint64 {
+	if x != nil {
+		return x.MaxBytes
+	}
+	return 0
+}
+
 var File_svmm_agent_v1_command_change_volume_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_command_change_volume_proto_rawDesc = "" +
 	"\n" +
-	")svmm/agent/v1/command_change_volume.proto\x12\rsvmm.agent.v1\"\xc9\x02\n" +
+	")svmm/agent/v1/command_change_volume.proto\x12\rsvmm.agent.v1\"\xa1\x03\n" +
 	"\x13ChangeVolumeCommand\x125\n" +
 	"\x02op\x18\x01 \x01(\x0e2%.svmm.agent.v1.ChangeVolumeCommand.OpR\x02op\x12\x12\n" +
 	"\x04pool\x18\x02 \x01(\tR\x04pool\x12\x12\n" +
@@ -198,12 +232,17 @@ const file_svmm_agent_v1_command_change_volume_proto_rawDesc = "" +
 	"\x0ecapacity_bytes\x18\x05 \x01(\x04R\rcapacityBytes\x12\x18\n" +
 	"\abacking\x18\x06 \x01(\tR\abacking\x12\x19\n" +
 	"\bnew_name\x18\a \x01(\tR\anewName\x12\x19\n" +
-	"\bnew_pool\x18\b \x01(\tR\anewPool\"D\n" +
+	"\bnew_pool\x18\b \x01(\tR\anewPool\x12\x10\n" +
+	"\x03url\x18\t \x01(\tR\x03url\x12\x16\n" +
+	"\x06sha256\x18\n" +
+	" \x01(\tR\x06sha256\x12\x1b\n" +
+	"\tmax_bytes\x18\v \x01(\x04R\bmaxBytes\"U\n" +
 	"\x02Op\x12\x12\n" +
 	"\x0eOP_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tOP_CREATE\x10\x01\x12\r\n" +
 	"\tOP_RESIZE\x10\x02\x12\f\n" +
-	"\bOP_CLONE\x10\x03B;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\bOP_CLONE\x10\x03\x12\x0f\n" +
+	"\vOP_DOWNLOAD\x10\x04B;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_command_change_volume_proto_rawDescOnce sync.Once

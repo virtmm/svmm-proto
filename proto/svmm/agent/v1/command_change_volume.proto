@@ -17,6 +17,12 @@ message ChangeVolumeCommand {
     // Copy `name` to `new_name` in `new_pool` (default: the same pool), converting to `format`
     // when it differs. Refused while a running VM writes the source, to avoid a torn copy.
     OP_CLONE = 3;
+    // Fetch the image at `url` into `name` of `pool` (a file pool: dir, fs or netfs). The agent
+    // downloads it itself: https only, never from a private or loopback address, at most
+    // `max_bytes`, and the content must match `sha256`. Before the volume appears the agent runs
+    // `qemu-img info` on it: the format must be the declared `format` ("qcow2", "raw" or "iso"),
+    // and a qcow2 with a backing file or an external data file is refused with INVALID_SPEC.
+    OP_DOWNLOAD = 4;
   }
   Op op = 1;
 
@@ -33,4 +39,10 @@ message ChangeVolumeCommand {
   // CLONE: the name of the copy, and the pool it goes to.
   string new_name = 7;
   string new_pool = 8;
+
+  // DOWNLOAD: where to fetch from, the SHA-256 of the file (64 hex digits, required) and the
+  // largest size accepted (0: the agent's own limit). `format` says what the file is.
+  string url = 9;
+  string sha256 = 10;
+  uint64 max_bytes = 11;
 }

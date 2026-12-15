@@ -11,6 +11,7 @@ defmodule Svmm.Agent.V1.ChangeVolumeCommand.Op do
   field :OP_CREATE, 1
   field :OP_RESIZE, 2
   field :OP_CLONE, 3
+  field :OP_DOWNLOAD, 4
 end
 
 defmodule Svmm.Agent.V1.ChangeVolumeCommand do
@@ -29,4 +30,7 @@ defmodule Svmm.Agent.V1.ChangeVolumeCommand do
   field :backing, 6, type: :string
   field :new_name, 7, type: :string, json_name: "newName"
   field :new_pool, 8, type: :string, json_name: "newPool"
+  field :url, 9, type: :string
+  field :sha256, 10, type: :string
+  field :max_bytes, 11, type: :uint64, json_name: "maxBytes"
 end
