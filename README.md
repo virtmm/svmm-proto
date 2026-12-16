@@ -136,6 +136,7 @@ Apache-2.0. `third_party/cloudevents` is © the CloudEvents authors, Apache-2.0.
 | `v0.3.0` | `VmSpec.Tuning` on `create_vm` (vCPU topology, `vcpupin`, `emulatorpin`, I/O threads, guest NUMA cells with an optional host node, huge pages, locked memory, no balloon, cache passthrough, the vhostmd channel). Additive: older agents ignore it. See [`docs/tuning.md`](docs/tuning.md). |
 | `v0.4.0` | `HostCapabilities.vhostmd` (field 14, message `Vhostmd`: installed, active, virtio transport, channel path, libvirt channel directory) and `VmSpec.uuid` (field 12: the VM's identity, written on the domain; the agent refuses to define a VM when a domain with it exists). Additive: older agents ignore the UUID and send no vhostmd report. |
 | `v0.5.0` | `ChangeVolumeCommand.OP_DOWNLOAD` with `url` (9), `sha256` (10) and `max_bytes` (11): the agent fetches an image into a file pool, checks its checksum and format, and refuses a qcow2 with a backing or data file. Additive: an older agent answers an unknown op with UNSUPPORTED. |
+| `v0.6.0` | `CreatePoolCommand.nfs_version` (8), `owner` (9), `group` (10) and `mode` (11): the NFS protocol version of a `netfs` pool and the ownership and mode of the pool's target directory. Additive: an older agent ignores them (and so uses the mount's own version). |
 
 Adding a field or a message is a minor release; nothing already released changes meaning. The
 CI pins `protoc` (37.0) because the generated headers record its version; regenerating with

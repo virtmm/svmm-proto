@@ -88,7 +88,17 @@ type CreatePoolCommand struct {
 	// Start the pool when the host starts.
 	Autostart bool `protobuf:"varint,6,opt,name=autostart,proto3" json:"autostart,omitempty"`
 	// Start the pool after defining it.
-	Start         bool `protobuf:"varint,7,opt,name=start,proto3" json:"start,omitempty"`
+	Start bool `protobuf:"varint,7,opt,name=start,proto3" json:"start,omitempty"`
+	// netfs: the NFS protocol version, libvirt's `<protocol ver=...>` (3 or 4). 0 lets the mount
+	// negotiate, which on some servers ends in NFSv4 with a user-name mapping that cannot represent
+	// the QEMU user (chown fails with "Invalid argument"): then ask for 3.
+	NfsVersion uint32 `protobuf:"varint,8,opt,name=nfs_version,json=nfsVersion,proto3" json:"nfs_version,omitempty"`
+	// Owner, group and mode of the pool's target directory, as libvirt's `<target><permissions>`:
+	// numeric ids and an octal mode ("0755"). Empty keeps what libvirt does. A share whose server
+	// is not trusted to map the QEMU user needs these (and the server must let them through).
+	Owner         string `protobuf:"bytes,9,opt,name=owner,proto3" json:"owner,omitempty"`
+	Group         string `protobuf:"bytes,10,opt,name=group,proto3" json:"group,omitempty"`
+	Mode          string `protobuf:"bytes,11,opt,name=mode,proto3" json:"mode,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -172,11 +182,39 @@ func (x *CreatePoolCommand) GetStart() bool {
 	return false
 }
 
+func (x *CreatePoolCommand) GetNfsVersion() uint32 {
+	if x != nil {
+		return x.NfsVersion
+	}
+	return 0
+}
+
+func (x *CreatePoolCommand) GetOwner() string {
+	if x != nil {
+		return x.Owner
+	}
+	return ""
+}
+
+func (x *CreatePoolCommand) GetGroup() string {
+	if x != nil {
+		return x.Group
+	}
+	return ""
+}
+
+func (x *CreatePoolCommand) GetMode() string {
+	if x != nil {
+		return x.Mode
+	}
+	return ""
+}
+
 var File_svmm_agent_v1_command_create_pool_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_command_create_pool_proto_rawDesc = "" +
 	"\n" +
-	"'svmm/agent/v1/command_create_pool.proto\x12\rsvmm.agent.v1\"\xb3\x02\n" +
+	"'svmm/agent/v1/command_create_pool.proto\x12\rsvmm.agent.v1\"\x94\x03\n" +
 	"\x11CreatePoolCommand\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x129\n" +
 	"\x04type\x18\x02 \x01(\x0e2%.svmm.agent.v1.CreatePoolCommand.TypeR\x04type\x12\x1f\n" +
@@ -187,7 +225,13 @@ const file_svmm_agent_v1_command_create_pool_proto_rawDesc = "" +
 	"\n" +
 	"source_dir\x18\x05 \x01(\tR\tsourceDir\x12\x1c\n" +
 	"\tautostart\x18\x06 \x01(\bR\tautostart\x12\x14\n" +
-	"\x05start\x18\a \x01(\bR\x05start\":\n" +
+	"\x05start\x18\a \x01(\bR\x05start\x12\x1f\n" +
+	"\vnfs_version\x18\b \x01(\rR\n" +
+	"nfsVersion\x12\x14\n" +
+	"\x05owner\x18\t \x01(\tR\x05owner\x12\x14\n" +
+	"\x05group\x18\n" +
+	" \x01(\tR\x05group\x12\x12\n" +
+	"\x04mode\x18\v \x01(\tR\x04mode\":\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bTYPE_DIR\x10\x01\x12\x0e\n" +

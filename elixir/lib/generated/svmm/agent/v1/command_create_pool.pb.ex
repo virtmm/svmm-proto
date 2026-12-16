@@ -27,4 +27,8 @@ defmodule Svmm.Agent.V1.CreatePoolCommand do
   field :source_dir, 5, type: :string, json_name: "sourceDir"
   field :autostart, 6, type: :bool
   field :start, 7, type: :bool
+  field :nfs_version, 8, type: :uint32, json_name: "nfsVersion"
+  field :owner, 9, type: :string
+  field :group, 10, type: :string
+  field :mode, 11, type: :string
 end

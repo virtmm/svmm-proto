@@ -29,4 +29,16 @@ message CreatePoolCommand {
   bool autostart = 6;
   // Start the pool after defining it.
   bool start = 7;
+
+  // netfs: the NFS protocol version, libvirt's `<protocol ver=...>` (3 or 4). 0 lets the mount
+  // negotiate, which on some servers ends in NFSv4 with a user-name mapping that cannot represent
+  // the QEMU user (chown fails with "Invalid argument"): then ask for 3.
+  uint32 nfs_version = 8;
+
+  // Owner, group and mode of the pool's target directory, as libvirt's `<target><permissions>`:
+  // numeric ids and an octal mode ("0755"). Empty keeps what libvirt does. A share whose server
+  // is not trusted to map the QEMU user needs these (and the server must let them through).
+  string owner = 9;
+  string group = 10;
+  string mode = 11;
 }
