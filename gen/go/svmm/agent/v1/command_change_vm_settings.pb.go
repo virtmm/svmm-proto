@@ -58,7 +58,16 @@ type ChangeVmSettingsCommand struct {
 	// Secure boot (UEFI only).
 	SecureBoot *bool `protobuf:"varint,6,opt,name=secure_boot,json=secureBoot,proto3,oneof" json:"secure_boot,omitempty"`
 	// The boot devices, first to last. Set, it replaces the order; unset leaves it.
-	BootOrder     *ChangeVmSettingsCommand_BootOrder `protobuf:"bytes,7,opt,name=boot_order,json=bootOrder,proto3" json:"boot_order,omitempty"`
+	BootOrder *ChangeVmSettingsCommand_BootOrder `protobuf:"bytes,7,opt,name=boot_order,json=bootOrder,proto3" json:"boot_order,omitempty"`
+	// The VM's tuning (pinning, topology, NUMA cells, huge pages, locked memory, balloon, cache
+	// passthrough, vhostmd channel), as VmSpec.Tuning describes it. Set, it replaces all of the
+	// VM's tuning with this one: what it leaves out is removed, and an empty message removes the
+	// tuning. Unset leaves the tuning as it is. It is checked against the VM's memory and vCPUs
+	// after `memory_bytes` and `vcpus` of this command, and replaces the CPU topology, pins and
+	// NUMA cells that `memory_bytes` and `vcpus` would otherwise refuse to move past. Refused as
+	// VmSpec.Tuning is (INVALID_PARAMS), also on a session connection for what needs a system one.
+	// A running VM keeps what it runs until its next start.
+	Tuning        *VmSpec_Tuning `protobuf:"bytes,8,opt,name=tuning,proto3" json:"tuning,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -142,6 +151,13 @@ func (x *ChangeVmSettingsCommand) GetBootOrder() *ChangeVmSettingsCommand_BootOr
 	return nil
 }
 
+func (x *ChangeVmSettingsCommand) GetTuning() *VmSpec_Tuning {
+	if x != nil {
+		return x.Tuning
+	}
+	return nil
+}
+
 // BootOrder lists boot devices: "hd", "cdrom", "network" or "fd".
 type ChangeVmSettingsCommand_BootOrder struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -191,7 +207,7 @@ var File_svmm_agent_v1_command_change_vm_settings_proto protoreflect.FileDescrip
 
 const file_svmm_agent_v1_command_change_vm_settings_proto_rawDesc = "" +
 	"\n" +
-	".svmm/agent/v1/command_change_vm_settings.proto\x12\rsvmm.agent.v1\x1a%svmm/agent/v1/command_create_vm.proto\"\xae\x03\n" +
+	".svmm/agent/v1/command_change_vm_settings.proto\x12\rsvmm.agent.v1\x1a%svmm/agent/v1/command_create_vm.proto\"\xe4\x03\n" +
 	"\x17ChangeVmSettingsCommand\x12\x17\n" +
 	"\avm_uuid\x18\x01 \x01(\tR\x06vmUuid\x12\x17\n" +
 	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12&\n" +
@@ -201,7 +217,8 @@ const file_svmm_agent_v1_command_change_vm_settings_proto_rawDesc = "" +
 	"\vsecure_boot\x18\x06 \x01(\bH\x04R\n" +
 	"secureBoot\x88\x01\x01\x12O\n" +
 	"\n" +
-	"boot_order\x18\a \x01(\v20.svmm.agent.v1.ChangeVmSettingsCommand.BootOrderR\tbootOrder\x1a%\n" +
+	"boot_order\x18\a \x01(\v20.svmm.agent.v1.ChangeVmSettingsCommand.BootOrderR\tbootOrder\x124\n" +
+	"\x06tuning\x18\b \x01(\v2\x1c.svmm.agent.v1.VmSpec.TuningR\x06tuning\x1a%\n" +
 	"\tBootOrder\x12\x18\n" +
 	"\adevices\x18\x01 \x03(\tR\adevicesB\a\n" +
 	"\x05_nameB\x0f\n" +
@@ -227,15 +244,17 @@ var file_svmm_agent_v1_command_change_vm_settings_proto_goTypes = []any{
 	(*ChangeVmSettingsCommand)(nil),           // 0: svmm.agent.v1.ChangeVmSettingsCommand
 	(*ChangeVmSettingsCommand_BootOrder)(nil), // 1: svmm.agent.v1.ChangeVmSettingsCommand.BootOrder
 	(VmSpec_Firmware)(0),                      // 2: svmm.agent.v1.VmSpec.Firmware
+	(*VmSpec_Tuning)(nil),                     // 3: svmm.agent.v1.VmSpec.Tuning
 }
 var file_svmm_agent_v1_command_change_vm_settings_proto_depIdxs = []int32{
 	2, // 0: svmm.agent.v1.ChangeVmSettingsCommand.firmware:type_name -> svmm.agent.v1.VmSpec.Firmware
 	1, // 1: svmm.agent.v1.ChangeVmSettingsCommand.boot_order:type_name -> svmm.agent.v1.ChangeVmSettingsCommand.BootOrder
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 2: svmm.agent.v1.ChangeVmSettingsCommand.tuning:type_name -> svmm.agent.v1.VmSpec.Tuning
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_svmm_agent_v1_command_change_vm_settings_proto_init() }

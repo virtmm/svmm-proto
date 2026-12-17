@@ -45,7 +45,7 @@ server's TTL (60 s) is reported as timed out.
 | `io.svmm.command.pool_action.v1` | server → agent | `PoolActionCommand` (name, start/stop/delete/autostart on/off/refresh, delete_volumes). Delete refuses a pool that a VM disk uses. |
 | `io.svmm.command.change_interface.v1` | server → agent | `ChangeInterfaceCommand` (vm_uuid, op add/edit/remove/set_link, mac, new_mac, type, source, model, link_up). Applied live and to the saved definition. |
 | `io.svmm.command.change_disk.v1` | server → agent | `ChangeDiskCommand` (vm_uuid, op add/edit/remove, target, a new or existing volume or a path, format, bus, cache, discard, io, readonly, shareable, delete_image). Add and remove apply live and to the saved definition; edit to the saved definition. |
-| `io.svmm.command.change_vm_settings.v1` | server → agent | `ChangeVmSettingsCommand` (vm_uuid; optional name, memory_bytes, vcpus, firmware, secure_boot; boot_order). Edits the saved definition; name and firmware need a shut-off VM. Result data: `vm_uuid`, `name`, `changed`, `notes`. |
+| `io.svmm.command.change_vm_settings.v1` | server → agent | `ChangeVmSettingsCommand` (vm_uuid; optional name, memory_bytes, vcpus, firmware, secure_boot; boot_order; tuning, which replaces all of the VM's tuning). Edits the saved definition; name and firmware need a shut-off VM. Result data: `vm_uuid`, `name`, `changed`, `notes`. |
 | `io.svmm.command.set_autostart.v1` | server → agent | `SetAutostartCommand` (vm_uuid, autostart). Idempotent; a transient domain fails with INVALID_STATE. |
 | `io.svmm.command.undefine_vm.v1` | server → agent | `UndefineVmCommand` (vm_uuid, require_shutoff, remove_nvram, remove_snapshot_metadata, remove_managed_save). Removes only the saved definition; disks stay. |
 | `io.svmm.command.create_snapshot.v1` | server → agent | `CreateSnapshotCommand` (vm_uuid, name, description, kind internal/external, memory, quiesce). Reports progress; the result data has the name. |
@@ -142,6 +142,7 @@ Apache-2.0. `third_party/cloudevents` is © the CloudEvents authors, Apache-2.0.
 | `v0.7.0` | `CloneVmCommand` (`io.svmm.command.clone_vm.v1`): full copy of a shut-off VM on its own host. Additive: an older agent answers an unknown command type with UNSUPPORTED. |
 | `v0.8.0` | `DeleteVmCommand.remove_snapshot_files` (4): also delete the files the VM's snapshots left (overlays, base images of the deleted disks, memory files). The agent now reverts to and deletes external snapshots itself (shut-off VM; comments of `RevertSnapshotCommand` and `DeleteSnapshotCommand` say how). Additive: an older agent ignores the field. |
 | `v0.9.0` | `ChangeVmSettingsCommand` (`change_vm_settings`): rename, memory, vCPUs, firmware, secure boot and boot order of an existing VM. New message, additive. |
+| `v0.10.0` | `ChangeVmSettingsCommand.tuning` (`VmSpec.Tuning`): replace a VM's tuning (pinning, topology, NUMA, huge pages, locked memory, balloon, cache passthrough, vhostmd). New field, additive. |
 
 Adding a field or a message is a minor release; nothing already released changes meaning. The
 CI pins `protoc` (37.0) because the generated headers record its version; regenerating with

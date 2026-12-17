@@ -27,4 +27,6 @@ defmodule Svmm.Agent.V1.ChangeVmSettingsCommand do
   field :boot_order, 7,
     type: Svmm.Agent.V1.ChangeVmSettingsCommand.BootOrder,
     json_name: "bootOrder"
+
+  field :tuning, 8, type: Svmm.Agent.V1.VmSpec.Tuning
 end

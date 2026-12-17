@@ -25,6 +25,15 @@ A host that did not report its topology is only checked for well-formed lists. A
 
 `host_node` is `optional`: unset means "not bound", which is different from node 0.
 
+## Changing it later: `ChangeVmSettingsCommand.tuning` (v0.10.0)
+
+The same message edits an existing VM. Set, it **replaces** all of the VM's tuning (what it leaves
+out is removed; an empty `Tuning` removes it); unset leaves the tuning alone. The checks are the
+ones above, made against the memory and vCPUs the VM has after the same command, so a command can
+change `vcpus` and the topology and pins together. It is saved in the definition for the next
+start, in any power state. Things libvirt allows that a `Tuning` cannot say (for example huge pages
+for some NUMA nodes only) are dropped when a tuning is sent.
+
 ## The host side: `HostCapabilities.vhostmd` (v0.4.0)
 
 An agent on a system connection reports the state of the host's vhostmd so that the server can

@@ -507,7 +507,8 @@ defmodule SvmmProto.EventsTest do
       vm_uuid: "u",
       name: "renamed",
       memory_bytes: 2_147_483_648,
-      boot_order: %V1.ChangeVmSettingsCommand.BootOrder{devices: ["cdrom", "hd"]}
+      boot_order: %V1.ChangeVmSettingsCommand.BootOrder{devices: ["cdrom", "hd"]},
+      tuning: %V1.VmSpec.Tuning{hugepage_kib: 1_048_576, vhostmd: true}
     }
 
     assert {:ok, parsed} =
@@ -519,6 +520,7 @@ defmodule SvmmProto.EventsTest do
     assert parsed.name == "renamed" and parsed.memory_bytes == 2_147_483_648
     assert parsed.vcpus == nil and parsed.firmware == nil and parsed.secure_boot == nil
     assert parsed.boot_order.devices == ["cdrom", "hd"]
+    assert parsed.tuning.hugepage_kib == 1_048_576 and parsed.tuning.vhostmd
 
     other = "c2" |> Events.new_set_autostart(%V1.SetAutostartCommand{vm_uuid: "u"}) |> wire()
     assert {:error, _} = Events.parse_change_vm_settings(other)

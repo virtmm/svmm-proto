@@ -580,6 +580,7 @@ func TestChangeVMSettingsRoundTrip(t *testing.T) {
 	ev, err := events.NewChangeVMSettings(&agentv1.ChangeVmSettingsCommand{
 		VmUuid: "u", Name: &name, MemoryBytes: &mem, Firmware: &fw,
 		BootOrder: &agentv1.ChangeVmSettingsCommand_BootOrder{Devices: []string{"cdrom", "hd"}},
+		Tuning:    &agentv1.VmSpec_Tuning{HugepageKib: 1048576, Vhostmd: true},
 	}, now)
 	if err != nil {
 		t.Fatal(err)
@@ -587,6 +588,9 @@ func TestChangeVMSettingsRoundTrip(t *testing.T) {
 	c, err := events.ParseChangeVMSettings(roundTrip(t, ev))
 	if err != nil || c.GetName() != "renamed" || c.GetMemoryBytes() != 2<<30 || len(c.GetBootOrder().GetDevices()) != 2 {
 		t.Fatalf("change_vm_settings: %v %v", c, err)
+	}
+	if c.GetTuning().GetHugepageKib() != 1048576 || !c.GetTuning().GetVhostmd() {
+		t.Fatalf("tuning lost: %v", c.GetTuning())
 	}
 	// A field that was not set stays unset: that is how "leave it" is told.
 	if c.Vcpus != nil {

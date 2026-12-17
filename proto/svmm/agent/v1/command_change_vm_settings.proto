@@ -49,6 +49,16 @@ message ChangeVmSettingsCommand {
   // The boot devices, first to last. Set, it replaces the order; unset leaves it.
   BootOrder boot_order = 7;
 
+  // The VM's tuning (pinning, topology, NUMA cells, huge pages, locked memory, balloon, cache
+  // passthrough, vhostmd channel), as VmSpec.Tuning describes it. Set, it replaces all of the
+  // VM's tuning with this one: what it leaves out is removed, and an empty message removes the
+  // tuning. Unset leaves the tuning as it is. It is checked against the VM's memory and vCPUs
+  // after `memory_bytes` and `vcpus` of this command, and replaces the CPU topology, pins and
+  // NUMA cells that `memory_bytes` and `vcpus` would otherwise refuse to move past. Refused as
+  // VmSpec.Tuning is (INVALID_PARAMS), also on a session connection for what needs a system one.
+  // A running VM keeps what it runs until its next start.
+  VmSpec.Tuning tuning = 8;
+
   // BootOrder lists boot devices: "hd", "cdrom", "network" or "fd".
   message BootOrder {
     repeated string devices = 1;
