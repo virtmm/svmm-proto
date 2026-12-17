@@ -679,6 +679,11 @@ defmodule SvmmProto.Events do
           id: id
         )
 
+  @doc "Builds a delete_vm command from a full `DeleteVmCommand` payload, with the given `id`."
+  @spec new_delete_vm_with(String.t(), DeleteVmCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_delete_vm_with(id, %DeleteVmCommand{} = cmd, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_delete_vm, cmd, now, id: id)
+
   @doc "Extracts a delete_vm payload, checking the event type."
   @spec parse_delete_vm(CloudEvent.t()) :: {:ok, DeleteVmCommand.t()} | {:error, term()}
   def parse_delete_vm(ev), do: parse(ev, @type_delete_vm, DeleteVmCommand)

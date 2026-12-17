@@ -135,6 +135,17 @@ defmodule SvmmProto.EventsTest do
     end
   end
 
+  test "delete_vm can ask for the snapshot files" do
+    cmd = %Svmm.Agent.V1.DeleteVmCommand{
+      vm_uuid: "u",
+      remove_paths: ["/a"],
+      remove_snapshot_files: true
+    }
+
+    assert {:ok, %{vm_uuid: "u", remove_snapshot_files: true, remove_paths: ["/a"]}} =
+             "id1" |> Events.new_delete_vm_with(cmd) |> wire() |> Events.parse_delete_vm()
+  end
+
   test "clone_vm round trip" do
     cmd = %Svmm.Agent.V1.CloneVmCommand{source_uuid: "u1", name: "copy", uuid: "u2", pool: "fast"}
 

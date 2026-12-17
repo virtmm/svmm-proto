@@ -250,6 +250,10 @@ func TestCommandsRoundTrip(t *testing.T) {
 	if c, err := events.ParseDeleteVM(roundTrip(t, dv)); err != nil || c.GetVmUuid() != "u1" || !c.GetRemoveStorage() || len(c.GetRemovePaths()) != 1 {
 		t.Fatalf("delete_vm = %v, %v", c, err)
 	}
+	dw, _ := events.NewDeleteVMWith(&agentv1.DeleteVmCommand{VmUuid: "u1", RemovePaths: []string{"/a"}, RemoveSnapshotFiles: true}, now)
+	if c, err := events.ParseDeleteVM(roundTrip(t, dw)); err != nil || c.GetVmUuid() != "u1" || !c.GetRemoveSnapshotFiles() {
+		t.Fatalf("delete_vm with snapshot files = %v, %v", c, err)
+	}
 	if _, err := events.ParseDeleteVM(cn); err == nil {
 		t.Fatal("a create_network event parsed as delete_vm")
 	}

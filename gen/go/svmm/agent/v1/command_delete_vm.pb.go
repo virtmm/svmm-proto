@@ -32,14 +32,23 @@ const (
 // and none another VM uses. A VM that does
 // not exist answers NOT_FOUND. The result data has the VM's `vm_uuid`, and `removed` lists the
 // deleted paths, comma separated. The command id is the CloudEvent `id`.
+//
+// Snapshots: the VM's snapshot metadata always goes with it. With `remove_snapshot_files` the
+// agent also deletes the files the snapshots left: the overlay and base images of the disks that
+// are deleted (the backing chain of an external snapshot), the overlays and memory files the
+// snapshots name, and nothing another VM uses or that a disk which stays still needs. A file that
+// is not a volume of a storage pool, or that cannot be deleted, is left and reported in `kept`.
 type DeleteVmCommand struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	VmUuid        string                 `protobuf:"bytes,1,opt,name=vm_uuid,json=vmUuid,proto3" json:"vm_uuid,omitempty"`
 	RemoveStorage bool                   `protobuf:"varint,2,opt,name=remove_storage,json=removeStorage,proto3" json:"remove_storage,omitempty"`
 	// Images to delete, chosen by the operator. When not empty, remove_storage is ignored.
-	RemovePaths   []string `protobuf:"bytes,3,rep,name=remove_paths,json=removePaths,proto3" json:"remove_paths,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RemovePaths []string `protobuf:"bytes,3,rep,name=remove_paths,json=removePaths,proto3" json:"remove_paths,omitempty"`
+	// Also delete the files of the VM's snapshots (see above). Independent of remove_storage and
+	// remove_paths, which choose the disks.
+	RemoveSnapshotFiles bool `protobuf:"varint,4,opt,name=remove_snapshot_files,json=removeSnapshotFiles,proto3" json:"remove_snapshot_files,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *DeleteVmCommand) Reset() {
@@ -93,15 +102,23 @@ func (x *DeleteVmCommand) GetRemovePaths() []string {
 	return nil
 }
 
+func (x *DeleteVmCommand) GetRemoveSnapshotFiles() bool {
+	if x != nil {
+		return x.RemoveSnapshotFiles
+	}
+	return false
+}
+
 var File_svmm_agent_v1_command_delete_vm_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_command_delete_vm_proto_rawDesc = "" +
 	"\n" +
-	"%svmm/agent/v1/command_delete_vm.proto\x12\rsvmm.agent.v1\"t\n" +
+	"%svmm/agent/v1/command_delete_vm.proto\x12\rsvmm.agent.v1\"\xa8\x01\n" +
 	"\x0fDeleteVmCommand\x12\x17\n" +
 	"\avm_uuid\x18\x01 \x01(\tR\x06vmUuid\x12%\n" +
 	"\x0eremove_storage\x18\x02 \x01(\bR\rremoveStorage\x12!\n" +
-	"\fremove_paths\x18\x03 \x03(\tR\vremovePathsB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
+	"\fremove_paths\x18\x03 \x03(\tR\vremovePaths\x122\n" +
+	"\x15remove_snapshot_files\x18\x04 \x01(\bR\x13removeSnapshotFilesB;Z9github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_svmm_agent_v1_command_delete_vm_proto_rawDescOnce sync.Once

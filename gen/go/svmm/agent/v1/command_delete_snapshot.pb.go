@@ -24,11 +24,14 @@ const (
 // DeleteSnapshotCommand is the data payload of a CloudEvent with type
 // "io.svmm.command.delete_snapshot.v1" (server -> agent).
 //
-// Deletes a snapshot. For an internal snapshot the data goes away with it; for an external one
-// the agent refuses unless `metadata_only` (merging the overlay back is not yet supported). Fails
-// with NOT_FOUND for an unknown domain or snapshot, and INVALID_STATE for a snapshot that has
-// children when neither `with_children` nor `children_only` is set. The command id is the
-// CloudEvent `id`.
+// Deletes a snapshot. For an internal snapshot the data goes away with it. For an external one
+// the agent merges its overlay into the image below it (`qemu-img commit`), points the disk at
+// that image, forgets the snapshot and deletes the overlay (and the memory file, if it has one).
+// That needs the domain shut off (INVALID_STATE otherwise) and the snapshot to be the newest one
+// on the disk's chain: delete the newer ones first or set `with_children`. With `metadata_only`
+// the snapshot is only forgotten and its files stay. Fails with NOT_FOUND for an unknown domain
+// or snapshot, and INVALID_STATE for a snapshot that has children when neither `with_children`
+// nor `children_only` is set. The command id is the CloudEvent `id`.
 type DeleteSnapshotCommand struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Libvirt domain UUID.

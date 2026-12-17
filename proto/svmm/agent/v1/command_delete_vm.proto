@@ -15,9 +15,18 @@ option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
 // and none another VM uses. A VM that does
 // not exist answers NOT_FOUND. The result data has the VM's `vm_uuid`, and `removed` lists the
 // deleted paths, comma separated. The command id is the CloudEvent `id`.
+//
+// Snapshots: the VM's snapshot metadata always goes with it. With `remove_snapshot_files` the
+// agent also deletes the files the snapshots left: the overlay and base images of the disks that
+// are deleted (the backing chain of an external snapshot), the overlays and memory files the
+// snapshots name, and nothing another VM uses or that a disk which stays still needs. A file that
+// is not a volume of a storage pool, or that cannot be deleted, is left and reported in `kept`.
 message DeleteVmCommand {
   string vm_uuid = 1;
   bool remove_storage = 2;
   // Images to delete, chosen by the operator. When not empty, remove_storage is ignored.
   repeated string remove_paths = 3;
+  // Also delete the files of the VM's snapshots (see above). Independent of remove_storage and
+  // remove_paths, which choose the disks.
+  bool remove_snapshot_files = 4;
 }

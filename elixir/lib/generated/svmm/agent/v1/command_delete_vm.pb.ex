@@ -9,4 +9,5 @@ defmodule Svmm.Agent.V1.DeleteVmCommand do
   field :vm_uuid, 1, type: :string, json_name: "vmUuid"
   field :remove_storage, 2, type: :bool, json_name: "removeStorage"
   field :remove_paths, 3, repeated: true, type: :string, json_name: "removePaths"
+  field :remove_snapshot_files, 4, type: :bool, json_name: "removeSnapshotFiles"
 end

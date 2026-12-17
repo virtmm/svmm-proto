@@ -451,6 +451,12 @@ func NewDeleteVM(vmUUID string, removeStorage bool, removePaths []string, now ti
 	return newEvent(ServerSource, TypeDeleteVM, &agentv1.DeleteVmCommand{VmUuid: vmUUID, RemoveStorage: removeStorage, RemovePaths: removePaths}, now)
 }
 
+// NewDeleteVMWith builds a delete_vm command from a full payload (it can ask for the snapshot
+// files to be deleted too). The command id is the returned event's Id.
+func NewDeleteVMWith(cmd *agentv1.DeleteVmCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeDeleteVM, cmd, now)
+}
+
 // ParseDeleteVM extracts the delete_vm payload, checking the event type.
 func ParseDeleteVM(ev *cloudeventsv1.CloudEvent) (*agentv1.DeleteVmCommand, error) {
 	out := &agentv1.DeleteVmCommand{}

@@ -25,8 +25,12 @@ const (
 // "io.svmm.command.revert_snapshot.v1" (server -> agent).
 //
 // Returns a domain to a snapshot. Everything done since the snapshot is lost. Fails with
-// NOT_FOUND for an unknown domain or snapshot and UNSUPPORTED for an external snapshot (not yet
-// supported by the agent) and for an external snapshot with `memory` on create (not supported yet). The command id is the CloudEvent `id`.
+// NOT_FOUND for an unknown domain or snapshot. An external (disk-only) snapshot is reverted by
+// the agent itself, because libvirt cannot: the domain must be shut off (INVALID_STATE
+// otherwise), the overlays made since are deleted and a new empty overlay is made on the
+// snapshot's base image, the snapshots taken after it are forgotten, and the snapshot stays. An
+// external snapshot that has the guest's memory is UNSUPPORTED. The command id is the
+// CloudEvent `id`.
 type RevertSnapshotCommand struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Libvirt domain UUID.
