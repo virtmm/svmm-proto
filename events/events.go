@@ -56,6 +56,7 @@ const (
 	TypeChangeFilesystem = "io.svmm.command.change_filesystem.v1"
 	TypeChangeVolume     = "io.svmm.command.change_volume.v1"
 	TypeSetAutostart     = "io.svmm.command.set_autostart.v1"
+	TypeChangeVMSettings = "io.svmm.command.change_vm_settings.v1"
 	TypeUndefineVM       = "io.svmm.command.undefine_vm.v1"
 	TypeCreateSnapshot   = "io.svmm.command.create_snapshot.v1"
 	TypeRevertSnapshot   = "io.svmm.command.revert_snapshot.v1"
@@ -708,6 +709,20 @@ func NewDeleteSnapshot(cmd *agentv1.DeleteSnapshotCommand, now time.Time) (*clou
 func ParseDeleteSnapshot(ev *cloudeventsv1.CloudEvent) (*agentv1.DeleteSnapshotCommand, error) {
 	out := &agentv1.DeleteSnapshotCommand{}
 	if err := parse(ev, TypeDeleteSnapshot, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewChangeVMSettings builds a change_vm_settings command. The command id is the returned event's Id.
+func NewChangeVMSettings(cmd *agentv1.ChangeVmSettingsCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeChangeVMSettings, cmd, now)
+}
+
+// ParseChangeVMSettings extracts the change_vm_settings payload, checking the event type.
+func ParseChangeVMSettings(ev *cloudeventsv1.CloudEvent) (*agentv1.ChangeVmSettingsCommand, error) {
+	out := &agentv1.ChangeVmSettingsCommand{}
+	if err := parse(ev, TypeChangeVMSettings, out); err != nil {
 		return nil, err
 	}
 	return out, nil

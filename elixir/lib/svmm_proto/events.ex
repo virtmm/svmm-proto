@@ -30,6 +30,7 @@ defmodule SvmmProto.Events do
     CreateSnapshotCommand,
     UndefineVmCommand,
     SetAutostartCommand,
+    ChangeVmSettingsCommand,
     ChangeFilesystemCommand,
     ChangeVolumeCommand,
     DefineVmCommand,
@@ -86,6 +87,7 @@ defmodule SvmmProto.Events do
   @type_create_snapshot "io.svmm.command.create_snapshot.v1"
   @type_undefine_vm "io.svmm.command.undefine_vm.v1"
   @type_set_autostart "io.svmm.command.set_autostart.v1"
+  @type_change_vm_settings "io.svmm.command.change_vm_settings.v1"
   @type_change_filesystem "io.svmm.command.change_filesystem.v1"
   @type_change_volume "io.svmm.command.change_volume.v1"
   @type_pool_volumes "io.svmm.agent.pool_volumes.v1"
@@ -548,6 +550,26 @@ defmodule SvmmProto.Events do
   @doc "Extracts a set_autostart payload, checking the event type."
   @spec parse_set_autostart(CloudEvent.t()) :: {:ok, SetAutostartCommand.t()} | {:error, term()}
   def parse_set_autostart(ev), do: parse(ev, @type_set_autostart, SetAutostartCommand)
+
+  @doc "Event type of a change_vm_settings command."
+  @spec type_change_vm_settings() :: String.t()
+  def type_change_vm_settings, do: @type_change_vm_settings
+
+  @doc "Builds a change_vm_settings command with the given command `id`."
+  @spec new_change_vm_settings(String.t(), ChangeVmSettingsCommand.t(), DateTime.t()) ::
+          CloudEvent.t()
+  def new_change_vm_settings(
+        id,
+        %ChangeVmSettingsCommand{} = cmd,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do: new_event(@server_source, @type_change_vm_settings, cmd, now, id: id)
+
+  @doc "Extracts a change_vm_settings payload, checking the event type."
+  @spec parse_change_vm_settings(CloudEvent.t()) ::
+          {:ok, ChangeVmSettingsCommand.t()} | {:error, term()}
+  def parse_change_vm_settings(ev),
+    do: parse(ev, @type_change_vm_settings, ChangeVmSettingsCommand)
 
   @doc "Event type of a undefine_vm command."
   @spec type_undefine_vm() :: String.t()

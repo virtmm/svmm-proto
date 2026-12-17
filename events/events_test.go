@@ -573,3 +573,27 @@ func TestSnapshotAndAutostartCommandsRoundTrip(t *testing.T) {
 		t.Fatal("wrong type accepted")
 	}
 }
+
+func TestChangeVMSettingsRoundTrip(t *testing.T) {
+	now := time.Now()
+	name, mem, fw := "renamed", uint64(2<<30), agentv1.VmSpec_FIRMWARE_UEFI
+	ev, err := events.NewChangeVMSettings(&agentv1.ChangeVmSettingsCommand{
+		VmUuid: "u", Name: &name, MemoryBytes: &mem, Firmware: &fw,
+		BootOrder: &agentv1.ChangeVmSettingsCommand_BootOrder{Devices: []string{"cdrom", "hd"}},
+	}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := events.ParseChangeVMSettings(roundTrip(t, ev))
+	if err != nil || c.GetName() != "renamed" || c.GetMemoryBytes() != 2<<30 || len(c.GetBootOrder().GetDevices()) != 2 {
+		t.Fatalf("change_vm_settings: %v %v", c, err)
+	}
+	// A field that was not set stays unset: that is how "leave it" is told.
+	if c.Vcpus != nil {
+		t.Fatal("vcpus should be unset")
+	}
+	other, _ := events.NewHeartbeat("svmm-agent/host-1", "0.1.0", now)
+	if _, err := events.ParseChangeVMSettings(other); err == nil {
+		t.Fatal("wrong type accepted")
+	}
+}

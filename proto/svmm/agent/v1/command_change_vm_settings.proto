@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+import "svmm/agent/v1/command_create_vm.proto";
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// ChangeVmSettingsCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.change_vm_settings.v1" (server -> agent).
+//
+// Changes settings of an existing VM in its saved (persistent) definition; a running VM
+// keeps what it runs until its next start. Only the fields that are set change; the agent
+// edits the domain XML itself and leaves everything else as it is. The command is refused,
+// with nothing changed, when it cannot be done as asked:
+//   - INVALID_PARAMS: a malformed value (a name that is not a valid VM name, memory under
+//     64 MiB, zero vCPUs, an unknown boot device, secure boot without UEFI).
+//   - INVALID_STATE: `name` or `firmware` on a VM that is not shut off; a transient VM
+//     (it has no saved definition to edit); `vcpus` that the VM's CPU topology or CPU
+//     pinning (a pin to a vCPU that would no longer exist) does not allow, or `memory_bytes`
+//     below what its NUMA cells or huge pages need.
+//   - ALREADY_EXISTS: `name` taken by another domain of the host.
+//   - NOT_FOUND: an unknown domain.
+// The result data has `vm_uuid`, `name`, `changed` (comma separated list of what changed) and
+// `notes` (one per line, for example that a change applies at the next start). The command id is
+// the CloudEvent `id`.
+message ChangeVmSettingsCommand {
+  // Libvirt domain UUID.
+  string vm_uuid = 1;
+
+  // The new name: letters, digits, '.', '_' and '-', at most 64 characters. The VM must be
+  // shut off. Disk and NVRAM files keep their names.
+  optional string name = 2;
+
+  // Memory in bytes, at least 64 MiB. Sets the maximum and the current memory.
+  optional uint64 memory_bytes = 3;
+
+  // Number of virtual CPUs, at least 1. Sets the maximum and the current count.
+  optional uint32 vcpus = 4;
+
+  // Firmware. The VM must be shut off. Changing it does not convert what the disk boots:
+  // a guest installed for BIOS may not boot with UEFI. Moving to BIOS drops the NVRAM
+  // reference and secure boot.
+  optional VmSpec.Firmware firmware = 5;
+
+  // Secure boot (UEFI only).
+  optional bool secure_boot = 6;
+
+  // The boot devices, first to last. Set, it replaces the order; unset leaves it.
+  BootOrder boot_order = 7;
+
+  // BootOrder lists boot devices: "hd", "cdrom", "network" or "fd".
+  message BootOrder {
+    repeated string devices = 1;
+  }
+}

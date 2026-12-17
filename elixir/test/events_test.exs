@@ -499,4 +499,28 @@ defmodule SvmmProto.EventsTest do
       assert {:error, {:unexpected_type, "x"}} = parse.(%CloudEvent{type: "x"})
     end
   end
+
+  test "change_vm_settings keeps unset fields unset" do
+    alias Svmm.Agent.V1
+
+    cmd = %V1.ChangeVmSettingsCommand{
+      vm_uuid: "u",
+      name: "renamed",
+      memory_bytes: 2_147_483_648,
+      boot_order: %V1.ChangeVmSettingsCommand.BootOrder{devices: ["cdrom", "hd"]}
+    }
+
+    assert {:ok, parsed} =
+             "c1"
+             |> Events.new_change_vm_settings(cmd)
+             |> wire()
+             |> Events.parse_change_vm_settings()
+
+    assert parsed.name == "renamed" and parsed.memory_bytes == 2_147_483_648
+    assert parsed.vcpus == nil and parsed.firmware == nil and parsed.secure_boot == nil
+    assert parsed.boot_order.devices == ["cdrom", "hd"]
+
+    other = "c2" |> Events.new_set_autostart(%V1.SetAutostartCommand{vm_uuid: "u"}) |> wire()
+    assert {:error, _} = Events.parse_change_vm_settings(other)
+  end
 end
