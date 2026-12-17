@@ -15,6 +15,7 @@ defmodule SvmmProto.Events do
     CreateVmCommand,
     CreateNetworkCommand,
     ChangeMediaCommand,
+    CloneVmCommand,
     DeleteVmCommand,
     DeleteVolumeCommand,
     ListVolumesCommand,
@@ -72,6 +73,7 @@ defmodule SvmmProto.Events do
   @type_create_network "io.svmm.command.create_network.v1"
   @type_network_action "io.svmm.command.network_action.v1"
   @type_delete_vm "io.svmm.command.delete_vm.v1"
+  @type_clone_vm "io.svmm.command.clone_vm.v1"
   @type_list_volumes "io.svmm.command.list_volumes.v1"
   @type_delete_volume "io.svmm.command.delete_volume.v1"
   @type_change_media "io.svmm.command.change_media.v1"
@@ -680,6 +682,19 @@ defmodule SvmmProto.Events do
   @doc "Extracts a delete_vm payload, checking the event type."
   @spec parse_delete_vm(CloudEvent.t()) :: {:ok, DeleteVmCommand.t()} | {:error, term()}
   def parse_delete_vm(ev), do: parse(ev, @type_delete_vm, DeleteVmCommand)
+
+  @doc "Event type of a clone_vm command."
+  @spec type_clone_vm() :: String.t()
+  def type_clone_vm, do: @type_clone_vm
+
+  @doc "Builds a clone_vm command with the given `id`."
+  @spec new_clone_vm(String.t(), CloneVmCommand.t(), DateTime.t()) :: CloudEvent.t()
+  def new_clone_vm(id, %CloneVmCommand{} = cmd, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(@server_source, @type_clone_vm, cmd, now, id: id)
+
+  @doc "Extracts a clone_vm payload, checking the event type."
+  @spec parse_clone_vm(CloudEvent.t()) :: {:ok, CloneVmCommand.t()} | {:error, term()}
+  def parse_clone_vm(ev), do: parse(ev, @type_clone_vm, CloneVmCommand)
 
   @doc "Event type of a list_volumes command."
   @spec type_list_volumes() :: String.t()

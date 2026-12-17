@@ -135,6 +135,15 @@ defmodule SvmmProto.EventsTest do
     end
   end
 
+  test "clone_vm round trip" do
+    cmd = %Svmm.Agent.V1.CloneVmCommand{source_uuid: "u1", name: "copy", uuid: "u2", pool: "fast"}
+
+    assert {:ok, %{source_uuid: "u1", name: "copy", uuid: "u2", pool: "fast"}} =
+             "id1" |> Events.new_clone_vm(cmd) |> wire() |> Events.parse_clone_vm()
+
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_clone_vm(%CloudEvent{type: "x"})
+  end
+
   test "host_resources carries devices and interfaces" do
     res = %Svmm.Agent.V1.HostResources{
       devices: [%Svmm.Agent.V1.HostResources.NodeDevice{address: "0000:01:00.0", iommu_group: 14}],

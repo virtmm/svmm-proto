@@ -45,6 +45,7 @@ const (
 	TypeCreateNetwork    = "io.svmm.command.create_network.v1"
 	TypeNetworkAction    = "io.svmm.command.network_action.v1"
 	TypeDeleteVM         = "io.svmm.command.delete_vm.v1"
+	TypeCloneVM          = "io.svmm.command.clone_vm.v1"
 	TypeListVolumes      = "io.svmm.command.list_volumes.v1"
 	TypeDeleteVolume     = "io.svmm.command.delete_volume.v1"
 	TypeChangeMedia      = "io.svmm.command.change_media.v1"
@@ -454,6 +455,20 @@ func NewDeleteVM(vmUUID string, removeStorage bool, removePaths []string, now ti
 func ParseDeleteVM(ev *cloudeventsv1.CloudEvent) (*agentv1.DeleteVmCommand, error) {
 	out := &agentv1.DeleteVmCommand{}
 	if err := parse(ev, TypeDeleteVM, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewCloneVM builds a clone_vm command. The command id is the returned event's Id.
+func NewCloneVM(cmd *agentv1.CloneVmCommand, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(ServerSource, TypeCloneVM, cmd, now)
+}
+
+// ParseCloneVM extracts the clone_vm payload, checking the event type.
+func ParseCloneVM(ev *cloudeventsv1.CloudEvent) (*agentv1.CloneVmCommand, error) {
+	out := &agentv1.CloneVmCommand{}
+	if err := parse(ev, TypeCloneVM, out); err != nil {
 		return nil, err
 	}
 	return out, nil

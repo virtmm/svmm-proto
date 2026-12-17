@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// CloneVmCommand is the data payload of a CloudEvent with type
+// "io.svmm.command.clone_vm.v1" (server -> agent).
+//
+// Makes a full copy of a VM that is shut off, on the same host. The agent copies every file disk
+// to a new volume, builds the new definition from the source's saved XML (new name and UUID, new
+// MAC addresses, a new `genid` when the source has one, a copy of the UEFI variable store, no
+// shared directories), defines it and leaves it shut off with autostart off. CD-ROMs are kept as
+// references, not copied. The VM keeps the vhostmd channel when it has one. The TPM state is not
+// copied: the clone starts with an empty TPM.
+//
+// Refused before anything is copied: a VM that is not shut off (INVALID_STATE), a shareable disk,
+// a block or network disk (iSCSI LUN, RBD) or a host device (INVALID_SPEC), an unknown source
+// (NOT_FOUND), a name or UUID already in use (ALREADY_EXISTS), a source image that fails the
+// `qemu-img info` gate (a qcow2 with a backing file or an external data file is refused with
+// INVALID_SPEC: a clone is a full copy and does not chain to anything). If a step fails the agent
+// deletes the volumes and the variable store it made. Progress is sent as CommandProgress events.
+//
+// The result data has `vm_uuid` and `name` of the clone, `volumes` (the new image paths, comma
+// separated) and `notes` (what was changed or left out compared with the source, one sentence per
+// line). The command id is the CloudEvent `id`.
+message CloneVmCommand {
+  // UUID of the VM to copy.
+  string source_uuid = 1;
+
+  // Name of the clone: letters, digits, '.', '_' and '-', at most 64 characters.
+  string name = 2;
+
+  // UUID of the clone, chosen by the server so it knows the identity before the agent answers.
+  // Empty: the agent makes one. Refused when a domain already has it.
+  string uuid = 3;
+
+  // Storage pool for the new disk volumes (a file pool of this host). Empty: each copy goes next
+  // to its source, in the same pool or directory.
+  string pool = 4;
+}

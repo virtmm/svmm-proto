@@ -254,6 +254,15 @@ func TestCommandsRoundTrip(t *testing.T) {
 		t.Fatal("a create_network event parsed as delete_vm")
 	}
 
+	cv, _ := events.NewCloneVM(&agentv1.CloneVmCommand{SourceUuid: "u1", Name: "copy", Uuid: "u2", Pool: "fast"}, now)
+	if c, err := events.ParseCloneVM(roundTrip(t, cv)); err != nil || c.GetSourceUuid() != "u1" || c.GetName() != "copy" ||
+		c.GetUuid() != "u2" || c.GetPool() != "fast" {
+		t.Fatalf("clone_vm = %v, %v", c, err)
+	}
+	if _, err := events.ParseCloneVM(cn); err == nil {
+		t.Fatal("a create_network event parsed as clone_vm")
+	}
+
 	na, _ := events.NewNetworkAction("lab", agentv1.NetworkActionCommand_ACTION_DELETE, now)
 	if c, err := events.ParseNetworkAction(roundTrip(t, na)); err != nil || c.GetName() != "lab" ||
 		c.GetAction() != agentv1.NetworkActionCommand_ACTION_DELETE {
