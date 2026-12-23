@@ -39,7 +39,10 @@ type HostResources struct {
 	// The host's own network interfaces. Empty from an agent that does not report them.
 	Interfaces []*HostResources_HostInterface `protobuf:"bytes,4,rep,name=interfaces,proto3" json:"interfaces,omitempty"`
 	// CPU and memory layout of the host. Unset from an agent that does not say.
-	Topology      *HostResources_HostTopology `protobuf:"bytes,5,opt,name=topology,proto3" json:"topology,omitempty"`
+	Topology *HostResources_HostTopology `protobuf:"bytes,5,opt,name=topology,proto3" json:"topology,omitempty"`
+	// The host's IPv4 default route, from the kernel's routing table, and whether its next hop
+	// is known to answer. Absent from an agent that does not report it.
+	DefaultRoute  *HostResources_DefaultRoute `protobuf:"bytes,6,opt,name=default_route,json=defaultRoute,proto3" json:"default_route,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -105,6 +108,13 @@ func (x *HostResources) GetInterfaces() []*HostResources_HostInterface {
 func (x *HostResources) GetTopology() *HostResources_HostTopology {
 	if x != nil {
 		return x.Topology
+	}
+	return nil
+}
+
+func (x *HostResources) GetDefaultRoute() *HostResources_DefaultRoute {
+	if x != nil {
+		return x.DefaultRoute
 	}
 	return nil
 }
@@ -1013,6 +1023,80 @@ func (x *HostResources_NumaCell) GetDistances() []uint32 {
 	return nil
 }
 
+// The way out of the host. `present` is false when the host has no default route.
+type HostResources_DefaultRoute struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Present bool                   `protobuf:"varint,1,opt,name=present,proto3" json:"present,omitempty"`
+	// The next hop's IPv4 address; empty for a route that is on-link (no gateway).
+	Gateway string `protobuf:"bytes,2,opt,name=gateway,proto3" json:"gateway,omitempty"`
+	// The interface the route leaves through, for example "br0".
+	Interface string `protobuf:"bytes,3,opt,name=interface,proto3" json:"interface,omitempty"`
+	// True when the kernel has resolved the next hop's hardware address (its ARP entry is
+	// complete), which means it answered recently. It does not say that the internet beyond
+	// the next hop is reachable: nothing is sent to find out.
+	GatewayResolved bool `protobuf:"varint,4,opt,name=gateway_resolved,json=gatewayResolved,proto3" json:"gateway_resolved,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *HostResources_DefaultRoute) Reset() {
+	*x = HostResources_DefaultRoute{}
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HostResources_DefaultRoute) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HostResources_DefaultRoute) ProtoMessage() {}
+
+func (x *HostResources_DefaultRoute) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HostResources_DefaultRoute.ProtoReflect.Descriptor instead.
+func (*HostResources_DefaultRoute) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 8}
+}
+
+func (x *HostResources_DefaultRoute) GetPresent() bool {
+	if x != nil {
+		return x.Present
+	}
+	return false
+}
+
+func (x *HostResources_DefaultRoute) GetGateway() string {
+	if x != nil {
+		return x.Gateway
+	}
+	return ""
+}
+
+func (x *HostResources_DefaultRoute) GetInterface() string {
+	if x != nil {
+		return x.Interface
+	}
+	return ""
+}
+
+func (x *HostResources_DefaultRoute) GetGatewayResolved() bool {
+	if x != nil {
+		return x.GatewayResolved
+	}
+	return false
+}
+
 type HostResources_HugePages struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Page size in KiB, for example 2048 and 1048576.
@@ -1026,7 +1110,7 @@ type HostResources_HugePages struct {
 
 func (x *HostResources_HugePages) Reset() {
 	*x = HostResources_HugePages{}
-	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[9]
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1038,7 +1122,7 @@ func (x *HostResources_HugePages) String() string {
 func (*HostResources_HugePages) ProtoMessage() {}
 
 func (x *HostResources_HugePages) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[9]
+	mi := &file_svmm_agent_v1_host_resources_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1051,7 +1135,7 @@ func (x *HostResources_HugePages) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostResources_HugePages.ProtoReflect.Descriptor instead.
 func (*HostResources_HugePages) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 8}
+	return file_svmm_agent_v1_host_resources_proto_rawDescGZIP(), []int{0, 9}
 }
 
 func (x *HostResources_HugePages) GetSizeKib() uint64 {
@@ -1079,7 +1163,7 @@ var File_svmm_agent_v1_host_resources_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\n" +
-	"\"svmm/agent/v1/host_resources.proto\x12\rsvmm.agent.v1\"\xf9\x14\n" +
+	"\"svmm/agent/v1/host_resources.proto\x12\rsvmm.agent.v1\"\xd7\x16\n" +
 	"\rHostResources\x12@\n" +
 	"\bnetworks\x18\x01 \x03(\v2$.svmm.agent.v1.HostResources.NetworkR\bnetworks\x12>\n" +
 	"\x05pools\x18\x02 \x03(\v2(.svmm.agent.v1.HostResources.StoragePoolR\x05pools\x12A\n" +
@@ -1087,7 +1171,8 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\n" +
 	"interfaces\x18\x04 \x03(\v2*.svmm.agent.v1.HostResources.HostInterfaceR\n" +
 	"interfaces\x12E\n" +
-	"\btopology\x18\x05 \x01(\v2).svmm.agent.v1.HostResources.HostTopologyR\btopology\x1a\xec\x03\n" +
+	"\btopology\x18\x05 \x01(\v2).svmm.agent.v1.HostResources.HostTopologyR\btopology\x12N\n" +
+	"\rdefault_route\x18\x06 \x01(\v2).svmm.agent.v1.HostResources.DefaultRouteR\fdefaultRoute\x1a\xec\x03\n" +
 	"\aNetwork\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04uuid\x18\x02 \x01(\tR\x04uuid\x12\x16\n" +
@@ -1183,7 +1268,12 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"free_bytes\x18\x03 \x01(\x04R\tfreeBytes\x12\x12\n" +
 	"\x04cpus\x18\x04 \x03(\rR\x04cpus\x12D\n" +
 	"\thugepages\x18\x05 \x03(\v2&.svmm.agent.v1.HostResources.HugePagesR\thugepages\x12\x1c\n" +
-	"\tdistances\x18\x06 \x03(\rR\tdistances\x1aP\n" +
+	"\tdistances\x18\x06 \x03(\rR\tdistances\x1a\x8b\x01\n" +
+	"\fDefaultRoute\x12\x18\n" +
+	"\apresent\x18\x01 \x01(\bR\apresent\x12\x18\n" +
+	"\agateway\x18\x02 \x01(\tR\agateway\x12\x1c\n" +
+	"\tinterface\x18\x03 \x01(\tR\tinterface\x12)\n" +
+	"\x10gateway_resolved\x18\x04 \x01(\bR\x0fgatewayResolved\x1aP\n" +
 	"\tHugePages\x12\x19\n" +
 	"\bsize_kib\x18\x01 \x01(\x04R\asizeKib\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total\x12\x12\n" +
@@ -1201,7 +1291,7 @@ func file_svmm_agent_v1_host_resources_proto_rawDescGZIP() []byte {
 	return file_svmm_agent_v1_host_resources_proto_rawDescData
 }
 
-var file_svmm_agent_v1_host_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_svmm_agent_v1_host_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_svmm_agent_v1_host_resources_proto_goTypes = []any{
 	(*HostResources)(nil),               // 0: svmm.agent.v1.HostResources
 	(*HostResources_Network)(nil),       // 1: svmm.agent.v1.HostResources.Network
@@ -1212,7 +1302,8 @@ var file_svmm_agent_v1_host_resources_proto_goTypes = []any{
 	(*HostResources_HostInterface)(nil), // 6: svmm.agent.v1.HostResources.HostInterface
 	(*HostResources_HostTopology)(nil),  // 7: svmm.agent.v1.HostResources.HostTopology
 	(*HostResources_NumaCell)(nil),      // 8: svmm.agent.v1.HostResources.NumaCell
-	(*HostResources_HugePages)(nil),     // 9: svmm.agent.v1.HostResources.HugePages
+	(*HostResources_DefaultRoute)(nil),  // 9: svmm.agent.v1.HostResources.DefaultRoute
+	(*HostResources_HugePages)(nil),     // 10: svmm.agent.v1.HostResources.HugePages
 }
 var file_svmm_agent_v1_host_resources_proto_depIdxs = []int32{
 	1,  // 0: svmm.agent.v1.HostResources.networks:type_name -> svmm.agent.v1.HostResources.Network
@@ -1220,16 +1311,17 @@ var file_svmm_agent_v1_host_resources_proto_depIdxs = []int32{
 	5,  // 2: svmm.agent.v1.HostResources.devices:type_name -> svmm.agent.v1.HostResources.NodeDevice
 	6,  // 3: svmm.agent.v1.HostResources.interfaces:type_name -> svmm.agent.v1.HostResources.HostInterface
 	7,  // 4: svmm.agent.v1.HostResources.topology:type_name -> svmm.agent.v1.HostResources.HostTopology
-	2,  // 5: svmm.agent.v1.HostResources.Network.static_hosts:type_name -> svmm.agent.v1.HostResources.HostEntry
-	3,  // 6: svmm.agent.v1.HostResources.Network.leases:type_name -> svmm.agent.v1.HostResources.Lease
-	8,  // 7: svmm.agent.v1.HostResources.HostTopology.numa_cells:type_name -> svmm.agent.v1.HostResources.NumaCell
-	9,  // 8: svmm.agent.v1.HostResources.HostTopology.hugepages:type_name -> svmm.agent.v1.HostResources.HugePages
-	9,  // 9: svmm.agent.v1.HostResources.NumaCell.hugepages:type_name -> svmm.agent.v1.HostResources.HugePages
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	9,  // 5: svmm.agent.v1.HostResources.default_route:type_name -> svmm.agent.v1.HostResources.DefaultRoute
+	2,  // 6: svmm.agent.v1.HostResources.Network.static_hosts:type_name -> svmm.agent.v1.HostResources.HostEntry
+	3,  // 7: svmm.agent.v1.HostResources.Network.leases:type_name -> svmm.agent.v1.HostResources.Lease
+	8,  // 8: svmm.agent.v1.HostResources.HostTopology.numa_cells:type_name -> svmm.agent.v1.HostResources.NumaCell
+	10, // 9: svmm.agent.v1.HostResources.HostTopology.hugepages:type_name -> svmm.agent.v1.HostResources.HugePages
+	10, // 10: svmm.agent.v1.HostResources.NumaCell.hugepages:type_name -> svmm.agent.v1.HostResources.HugePages
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_svmm_agent_v1_host_resources_proto_init() }
@@ -1244,7 +1336,7 @@ func file_svmm_agent_v1_host_resources_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_svmm_agent_v1_host_resources_proto_rawDesc), len(file_svmm_agent_v1_host_resources_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

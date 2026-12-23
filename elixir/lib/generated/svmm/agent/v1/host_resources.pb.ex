@@ -158,6 +158,20 @@ defmodule Svmm.Agent.V1.HostResources.NumaCell do
   field :distances, 6, repeated: true, type: :uint32
 end
 
+defmodule Svmm.Agent.V1.HostResources.DefaultRoute do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.HostResources.DefaultRoute",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :present, 1, type: :bool
+  field :gateway, 2, type: :string
+  field :interface, 3, type: :string
+  field :gateway_resolved, 4, type: :bool, json_name: "gatewayResolved"
+end
+
 defmodule Svmm.Agent.V1.HostResources.HugePages do
   @moduledoc false
 
@@ -184,4 +198,8 @@ defmodule Svmm.Agent.V1.HostResources do
   field :devices, 3, repeated: true, type: Svmm.Agent.V1.HostResources.NodeDevice
   field :interfaces, 4, repeated: true, type: Svmm.Agent.V1.HostResources.HostInterface
   field :topology, 5, type: Svmm.Agent.V1.HostResources.HostTopology
+
+  field :default_route, 6,
+    type: Svmm.Agent.V1.HostResources.DefaultRoute,
+    json_name: "defaultRoute"
 end

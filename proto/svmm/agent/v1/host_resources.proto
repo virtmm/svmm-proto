@@ -152,6 +152,10 @@ message HostResources {
   // CPU and memory layout of the host. Unset from an agent that does not say.
   HostTopology topology = 5;
 
+  // The host's IPv4 default route, from the kernel's routing table, and whether its next hop
+  // is known to answer. Absent from an agent that does not report it.
+  DefaultRoute default_route = 6;
+
   // NUMA, sockets and huge pages of the host (virNodeGetInfo, virNodeGetCellsFreeMemory and
   // the capabilities XML), the data pinning and huge-page decisions need.
   message HostTopology {
@@ -176,6 +180,19 @@ message HostResources {
     repeated HugePages hugepages = 5;
     // Distance to every cell, in the order of the cells (10 is the cell itself).
     repeated uint32 distances = 6;
+  }
+
+  // The way out of the host. `present` is false when the host has no default route.
+  message DefaultRoute {
+    bool present = 1;
+    // The next hop's IPv4 address; empty for a route that is on-link (no gateway).
+    string gateway = 2;
+    // The interface the route leaves through, for example "br0".
+    string interface = 3;
+    // True when the kernel has resolved the next hop's hardware address (its ARP entry is
+    // complete), which means it answered recently. It does not say that the internet beyond
+    // the next hop is reachable: nothing is sent to find out.
+    bool gateway_resolved = 4;
   }
 
   message HugePages {
