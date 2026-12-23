@@ -21,6 +21,55 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type ChangeVmSettingsCommand_DeviceBoot_Kind int32
+
+const (
+	ChangeVmSettingsCommand_DeviceBoot_KIND_UNSPECIFIED ChangeVmSettingsCommand_DeviceBoot_Kind = 0
+	ChangeVmSettingsCommand_DeviceBoot_KIND_DISK        ChangeVmSettingsCommand_DeviceBoot_Kind = 1
+	ChangeVmSettingsCommand_DeviceBoot_KIND_INTERFACE   ChangeVmSettingsCommand_DeviceBoot_Kind = 2
+)
+
+// Enum value maps for ChangeVmSettingsCommand_DeviceBoot_Kind.
+var (
+	ChangeVmSettingsCommand_DeviceBoot_Kind_name = map[int32]string{
+		0: "KIND_UNSPECIFIED",
+		1: "KIND_DISK",
+		2: "KIND_INTERFACE",
+	}
+	ChangeVmSettingsCommand_DeviceBoot_Kind_value = map[string]int32{
+		"KIND_UNSPECIFIED": 0,
+		"KIND_DISK":        1,
+		"KIND_INTERFACE":   2,
+	}
+)
+
+func (x ChangeVmSettingsCommand_DeviceBoot_Kind) Enum() *ChangeVmSettingsCommand_DeviceBoot_Kind {
+	p := new(ChangeVmSettingsCommand_DeviceBoot_Kind)
+	*p = x
+	return p
+}
+
+func (x ChangeVmSettingsCommand_DeviceBoot_Kind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ChangeVmSettingsCommand_DeviceBoot_Kind) Descriptor() protoreflect.EnumDescriptor {
+	return file_svmm_agent_v1_command_change_vm_settings_proto_enumTypes[0].Descriptor()
+}
+
+func (ChangeVmSettingsCommand_DeviceBoot_Kind) Type() protoreflect.EnumType {
+	return &file_svmm_agent_v1_command_change_vm_settings_proto_enumTypes[0]
+}
+
+func (x ChangeVmSettingsCommand_DeviceBoot_Kind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ChangeVmSettingsCommand_DeviceBoot_Kind.Descriptor instead.
+func (ChangeVmSettingsCommand_DeviceBoot_Kind) EnumDescriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_command_change_vm_settings_proto_rawDescGZIP(), []int{0, 2, 0}
+}
+
 // ChangeVmSettingsCommand is the data payload of a CloudEvent with type
 // "io.svmm.command.change_vm_settings.v1" (server -> agent).
 //
@@ -57,7 +106,9 @@ type ChangeVmSettingsCommand struct {
 	Firmware *VmSpec_Firmware `protobuf:"varint,5,opt,name=firmware,proto3,enum=svmm.agent.v1.VmSpec_Firmware,oneof" json:"firmware,omitempty"`
 	// Secure boot (UEFI only).
 	SecureBoot *bool `protobuf:"varint,6,opt,name=secure_boot,json=secureBoot,proto3,oneof" json:"secure_boot,omitempty"`
-	// The boot devices, first to last. Set, it replaces the order; unset leaves it.
+	// The boot devices, first to last. Set, it replaces the order; unset leaves it. The agent adds
+	// the kinds that are not listed (hd, cdrom, network) after the listed ones, so the VM still boots
+	// when a listed kind is gone, for example a CD-ROM that was removed.
 	BootOrder *ChangeVmSettingsCommand_BootOrder `protobuf:"bytes,7,opt,name=boot_order,json=bootOrder,proto3" json:"boot_order,omitempty"`
 	// The VM's tuning (pinning, topology, NUMA cells, huge pages, locked memory, balloon, cache
 	// passthrough, vhostmd channel), as VmSpec.Tuning describes it. Set, it replaces all of the
@@ -67,9 +118,19 @@ type ChangeVmSettingsCommand struct {
 	// NUMA cells that `memory_bytes` and `vcpus` would otherwise refuse to move past. Refused as
 	// VmSpec.Tuning is (INVALID_PARAMS), also on a session connection for what needs a system one.
 	// A running VM keeps what it runs until its next start.
-	Tuning        *VmSpec_Tuning `protobuf:"bytes,8,opt,name=tuning,proto3" json:"tuning,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Tuning *VmSpec_Tuning `protobuf:"bytes,8,opt,name=tuning,proto3" json:"tuning,omitempty"`
+	// The boot order of single devices (a disk or a network interface), first to last: the first
+	// gets `<boot order='1'/>`, the next 2, and so on. The disks, CD-ROMs and interfaces that are not
+	// listed follow the listed ones (disks, then CD-ROMs, then interfaces), so the VM still boots when
+	// a listed device is gone, has no media or does not answer.
+	// It replaces any order the VM has, including the one of `boot_order`, and libvirt does not allow
+	// both, so it cannot be sent together with `boot_order` (INVALID_PARAMS). Unset leaves the order
+	// as it is. Needs at least one device, and every device must exist on the VM and be listed once
+	// (INVALID_PARAMS, or NOT_FOUND for a device the VM does not have). A running VM keeps what it
+	// runs until its next start.
+	DeviceBootOrder *ChangeVmSettingsCommand_DeviceBootOrder `protobuf:"bytes,9,opt,name=device_boot_order,json=deviceBootOrder,proto3" json:"device_boot_order,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ChangeVmSettingsCommand) Reset() {
@@ -158,6 +219,13 @@ func (x *ChangeVmSettingsCommand) GetTuning() *VmSpec_Tuning {
 	return nil
 }
 
+func (x *ChangeVmSettingsCommand) GetDeviceBootOrder() *ChangeVmSettingsCommand_DeviceBootOrder {
+	if x != nil {
+		return x.DeviceBootOrder
+	}
+	return nil
+}
+
 // BootOrder lists boot devices: "hd", "cdrom", "network" or "fd".
 type ChangeVmSettingsCommand_BootOrder struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -203,11 +271,109 @@ func (x *ChangeVmSettingsCommand_BootOrder) GetDevices() []string {
 	return nil
 }
 
+type ChangeVmSettingsCommand_DeviceBootOrder struct {
+	state         protoimpl.MessageState                `protogen:"open.v1"`
+	Devices       []*ChangeVmSettingsCommand_DeviceBoot `protobuf:"bytes,1,rep,name=devices,proto3" json:"devices,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangeVmSettingsCommand_DeviceBootOrder) Reset() {
+	*x = ChangeVmSettingsCommand_DeviceBootOrder{}
+	mi := &file_svmm_agent_v1_command_change_vm_settings_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangeVmSettingsCommand_DeviceBootOrder) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangeVmSettingsCommand_DeviceBootOrder) ProtoMessage() {}
+
+func (x *ChangeVmSettingsCommand_DeviceBootOrder) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_command_change_vm_settings_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangeVmSettingsCommand_DeviceBootOrder.ProtoReflect.Descriptor instead.
+func (*ChangeVmSettingsCommand_DeviceBootOrder) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_command_change_vm_settings_proto_rawDescGZIP(), []int{0, 1}
+}
+
+func (x *ChangeVmSettingsCommand_DeviceBootOrder) GetDevices() []*ChangeVmSettingsCommand_DeviceBoot {
+	if x != nil {
+		return x.Devices
+	}
+	return nil
+}
+
+// A device to boot from. A disk (or CD-ROM, floppy) is named by its target, for example
+// "vda" or "sda"; an interface by its MAC address, lower case, for example "52:54:00:12:34:56".
+type ChangeVmSettingsCommand_DeviceBoot struct {
+	state         protoimpl.MessageState                  `protogen:"open.v1"`
+	Kind          ChangeVmSettingsCommand_DeviceBoot_Kind `protobuf:"varint,1,opt,name=kind,proto3,enum=svmm.agent.v1.ChangeVmSettingsCommand_DeviceBoot_Kind" json:"kind,omitempty"`
+	Id            string                                  `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangeVmSettingsCommand_DeviceBoot) Reset() {
+	*x = ChangeVmSettingsCommand_DeviceBoot{}
+	mi := &file_svmm_agent_v1_command_change_vm_settings_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangeVmSettingsCommand_DeviceBoot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangeVmSettingsCommand_DeviceBoot) ProtoMessage() {}
+
+func (x *ChangeVmSettingsCommand_DeviceBoot) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_command_change_vm_settings_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangeVmSettingsCommand_DeviceBoot.ProtoReflect.Descriptor instead.
+func (*ChangeVmSettingsCommand_DeviceBoot) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_command_change_vm_settings_proto_rawDescGZIP(), []int{0, 2}
+}
+
+func (x *ChangeVmSettingsCommand_DeviceBoot) GetKind() ChangeVmSettingsCommand_DeviceBoot_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return ChangeVmSettingsCommand_DeviceBoot_KIND_UNSPECIFIED
+}
+
+func (x *ChangeVmSettingsCommand_DeviceBoot) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
 var File_svmm_agent_v1_command_change_vm_settings_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_command_change_vm_settings_proto_rawDesc = "" +
 	"\n" +
-	".svmm/agent/v1/command_change_vm_settings.proto\x12\rsvmm.agent.v1\x1a%svmm/agent/v1/command_create_vm.proto\"\xe4\x03\n" +
+	".svmm/agent/v1/command_change_vm_settings.proto\x12\rsvmm.agent.v1\x1a%svmm/agent/v1/command_create_vm.proto\"\xd4\x06\n" +
 	"\x17ChangeVmSettingsCommand\x12\x17\n" +
 	"\avm_uuid\x18\x01 \x01(\tR\x06vmUuid\x12\x17\n" +
 	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12&\n" +
@@ -218,9 +384,20 @@ const file_svmm_agent_v1_command_change_vm_settings_proto_rawDesc = "" +
 	"secureBoot\x88\x01\x01\x12O\n" +
 	"\n" +
 	"boot_order\x18\a \x01(\v20.svmm.agent.v1.ChangeVmSettingsCommand.BootOrderR\tbootOrder\x124\n" +
-	"\x06tuning\x18\b \x01(\v2\x1c.svmm.agent.v1.VmSpec.TuningR\x06tuning\x1a%\n" +
+	"\x06tuning\x18\b \x01(\v2\x1c.svmm.agent.v1.VmSpec.TuningR\x06tuning\x12b\n" +
+	"\x11device_boot_order\x18\t \x01(\v26.svmm.agent.v1.ChangeVmSettingsCommand.DeviceBootOrderR\x0fdeviceBootOrder\x1a%\n" +
 	"\tBootOrder\x12\x18\n" +
-	"\adevices\x18\x01 \x03(\tR\adevicesB\a\n" +
+	"\adevices\x18\x01 \x03(\tR\adevices\x1a^\n" +
+	"\x0fDeviceBootOrder\x12K\n" +
+	"\adevices\x18\x01 \x03(\v21.svmm.agent.v1.ChangeVmSettingsCommand.DeviceBootR\adevices\x1a\xa9\x01\n" +
+	"\n" +
+	"DeviceBoot\x12J\n" +
+	"\x04kind\x18\x01 \x01(\x0e26.svmm.agent.v1.ChangeVmSettingsCommand.DeviceBoot.KindR\x04kind\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\"?\n" +
+	"\x04Kind\x12\x14\n" +
+	"\x10KIND_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tKIND_DISK\x10\x01\x12\x12\n" +
+	"\x0eKIND_INTERFACE\x10\x02B\a\n" +
 	"\x05_nameB\x0f\n" +
 	"\r_memory_bytesB\b\n" +
 	"\x06_vcpusB\v\n" +
@@ -239,22 +416,29 @@ func file_svmm_agent_v1_command_change_vm_settings_proto_rawDescGZIP() []byte {
 	return file_svmm_agent_v1_command_change_vm_settings_proto_rawDescData
 }
 
-var file_svmm_agent_v1_command_change_vm_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_svmm_agent_v1_command_change_vm_settings_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_svmm_agent_v1_command_change_vm_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_svmm_agent_v1_command_change_vm_settings_proto_goTypes = []any{
-	(*ChangeVmSettingsCommand)(nil),           // 0: svmm.agent.v1.ChangeVmSettingsCommand
-	(*ChangeVmSettingsCommand_BootOrder)(nil), // 1: svmm.agent.v1.ChangeVmSettingsCommand.BootOrder
-	(VmSpec_Firmware)(0),                      // 2: svmm.agent.v1.VmSpec.Firmware
-	(*VmSpec_Tuning)(nil),                     // 3: svmm.agent.v1.VmSpec.Tuning
+	(ChangeVmSettingsCommand_DeviceBoot_Kind)(0),    // 0: svmm.agent.v1.ChangeVmSettingsCommand.DeviceBoot.Kind
+	(*ChangeVmSettingsCommand)(nil),                 // 1: svmm.agent.v1.ChangeVmSettingsCommand
+	(*ChangeVmSettingsCommand_BootOrder)(nil),       // 2: svmm.agent.v1.ChangeVmSettingsCommand.BootOrder
+	(*ChangeVmSettingsCommand_DeviceBootOrder)(nil), // 3: svmm.agent.v1.ChangeVmSettingsCommand.DeviceBootOrder
+	(*ChangeVmSettingsCommand_DeviceBoot)(nil),      // 4: svmm.agent.v1.ChangeVmSettingsCommand.DeviceBoot
+	(VmSpec_Firmware)(0),                            // 5: svmm.agent.v1.VmSpec.Firmware
+	(*VmSpec_Tuning)(nil),                           // 6: svmm.agent.v1.VmSpec.Tuning
 }
 var file_svmm_agent_v1_command_change_vm_settings_proto_depIdxs = []int32{
-	2, // 0: svmm.agent.v1.ChangeVmSettingsCommand.firmware:type_name -> svmm.agent.v1.VmSpec.Firmware
-	1, // 1: svmm.agent.v1.ChangeVmSettingsCommand.boot_order:type_name -> svmm.agent.v1.ChangeVmSettingsCommand.BootOrder
-	3, // 2: svmm.agent.v1.ChangeVmSettingsCommand.tuning:type_name -> svmm.agent.v1.VmSpec.Tuning
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	5, // 0: svmm.agent.v1.ChangeVmSettingsCommand.firmware:type_name -> svmm.agent.v1.VmSpec.Firmware
+	2, // 1: svmm.agent.v1.ChangeVmSettingsCommand.boot_order:type_name -> svmm.agent.v1.ChangeVmSettingsCommand.BootOrder
+	6, // 2: svmm.agent.v1.ChangeVmSettingsCommand.tuning:type_name -> svmm.agent.v1.VmSpec.Tuning
+	3, // 3: svmm.agent.v1.ChangeVmSettingsCommand.device_boot_order:type_name -> svmm.agent.v1.ChangeVmSettingsCommand.DeviceBootOrder
+	4, // 4: svmm.agent.v1.ChangeVmSettingsCommand.DeviceBootOrder.devices:type_name -> svmm.agent.v1.ChangeVmSettingsCommand.DeviceBoot
+	0, // 5: svmm.agent.v1.ChangeVmSettingsCommand.DeviceBoot.kind:type_name -> svmm.agent.v1.ChangeVmSettingsCommand.DeviceBoot.Kind
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_svmm_agent_v1_command_change_vm_settings_proto_init() }
@@ -269,13 +453,14 @@ func file_svmm_agent_v1_command_change_vm_settings_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_svmm_agent_v1_command_change_vm_settings_proto_rawDesc), len(file_svmm_agent_v1_command_change_vm_settings_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   2,
+			NumEnums:      1,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_svmm_agent_v1_command_change_vm_settings_proto_goTypes,
 		DependencyIndexes: file_svmm_agent_v1_command_change_vm_settings_proto_depIdxs,
+		EnumInfos:         file_svmm_agent_v1_command_change_vm_settings_proto_enumTypes,
 		MessageInfos:      file_svmm_agent_v1_command_change_vm_settings_proto_msgTypes,
 	}.Build()
 	File_svmm_agent_v1_command_change_vm_settings_proto = out.File

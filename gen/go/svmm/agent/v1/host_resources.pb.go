@@ -430,9 +430,14 @@ type HostResources_StoragePool struct {
 	VolumeCount uint32 `protobuf:"varint,11,opt,name=volume_count,json=volumeCount,proto3" json:"volume_count,omitempty"`
 	// Where the pool's data comes from, for the pools that have a source: "host:/export" for NFS,
 	// "host/iqn" for iSCSI, "volume-group" for LVM. Empty for a plain directory.
-	Source        string `protobuf:"bytes,12,opt,name=source,proto3" json:"source,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Source string `protobuf:"bytes,12,opt,name=source,proto3" json:"source,omitempty"`
+	// True when the pool's directory is outside the roots the agent allows for pools it creates
+	// (SVMM_POOL_ROOTS), for example a pool defined with virsh. The pool still works and is still
+	// listed; the flag lets an operator see it. False also when the agent does not know (older
+	// agents, or a pool without a directory such as LVM or iSCSI).
+	OutsidePoolRoots bool `protobuf:"varint,13,opt,name=outside_pool_roots,json=outsidePoolRoots,proto3" json:"outside_pool_roots,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *HostResources_StoragePool) Reset() {
@@ -547,6 +552,13 @@ func (x *HostResources_StoragePool) GetSource() string {
 		return x.Source
 	}
 	return ""
+}
+
+func (x *HostResources_StoragePool) GetOutsidePoolRoots() bool {
+	if x != nil {
+		return x.OutsidePoolRoots
+	}
+	return false
 }
 
 // A host device libvirt lists as a node device (today PCI devices), for passthrough.
@@ -1067,7 +1079,7 @@ var File_svmm_agent_v1_host_resources_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\n" +
-	"\"svmm/agent/v1/host_resources.proto\x12\rsvmm.agent.v1\"\xcb\x14\n" +
+	"\"svmm/agent/v1/host_resources.proto\x12\rsvmm.agent.v1\"\xf9\x14\n" +
 	"\rHostResources\x12@\n" +
 	"\bnetworks\x18\x01 \x03(\v2$.svmm.agent.v1.HostResources.NetworkR\bnetworks\x12>\n" +
 	"\x05pools\x18\x02 \x03(\v2(.svmm.agent.v1.HostResources.StoragePoolR\x05pools\x12A\n" +
@@ -1105,7 +1117,7 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\x02ip\x18\x02 \x01(\tR\x02ip\x12\x1a\n" +
 	"\bhostname\x18\x03 \x01(\tR\bhostname\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\x03R\texpiresAt\x1a\xe9\x02\n" +
+	"expires_at\x18\x04 \x01(\x03R\texpiresAt\x1a\x97\x03\n" +
 	"\vStoragePool\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04uuid\x18\x02 \x01(\tR\x04uuid\x12\x16\n" +
@@ -1121,7 +1133,8 @@ const file_svmm_agent_v1_host_resources_proto_rawDesc = "" +
 	"\x0favailable_bytes\x18\n" +
 	" \x01(\x04R\x0eavailableBytes\x12!\n" +
 	"\fvolume_count\x18\v \x01(\rR\vvolumeCount\x12\x16\n" +
-	"\x06source\x18\f \x01(\tR\x06source\x1a\x89\x03\n" +
+	"\x06source\x18\f \x01(\tR\x06source\x12,\n" +
+	"\x12outside_pool_roots\x18\r \x01(\bR\x10outsidePoolRoots\x1a\x89\x03\n" +
 	"\n" +
 	"NodeDevice\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +

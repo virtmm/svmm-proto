@@ -83,6 +83,11 @@ message HostResources {
     // Where the pool's data comes from, for the pools that have a source: "host:/export" for NFS,
     // "host/iqn" for iSCSI, "volume-group" for LVM. Empty for a plain directory.
     string source = 12;
+    // True when the pool's directory is outside the roots the agent allows for pools it creates
+    // (SVMM_POOL_ROOTS), for example a pool defined with virsh. The pool still works and is still
+    // listed; the flag lets an operator see it. False also when the agent does not know (older
+    // agents, or a pool without a directory such as LVM or iSCSI).
+    bool outside_pool_roots = 13;
   }
 
   // A host device libvirt lists as a node device (today PCI devices), for passthrough.

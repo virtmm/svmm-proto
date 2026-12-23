@@ -46,7 +46,9 @@ message ChangeVmSettingsCommand {
   // Secure boot (UEFI only).
   optional bool secure_boot = 6;
 
-  // The boot devices, first to last. Set, it replaces the order; unset leaves it.
+  // The boot devices, first to last. Set, it replaces the order; unset leaves it. The agent adds
+  // the kinds that are not listed (hd, cdrom, network) after the listed ones, so the VM still boots
+  // when a listed kind is gone, for example a CD-ROM that was removed.
   BootOrder boot_order = 7;
 
   // The VM's tuning (pinning, topology, NUMA cells, huge pages, locked memory, balloon, cache
@@ -59,8 +61,35 @@ message ChangeVmSettingsCommand {
   // A running VM keeps what it runs until its next start.
   VmSpec.Tuning tuning = 8;
 
+  // The boot order of single devices (a disk or a network interface), first to last: the first
+  // gets `<boot order='1'/>`, the next 2, and so on. The disks, CD-ROMs and interfaces that are not
+  // listed follow the listed ones (disks, then CD-ROMs, then interfaces), so the VM still boots when
+  // a listed device is gone, has no media or does not answer.
+  // It replaces any order the VM has, including the one of `boot_order`, and libvirt does not allow
+  // both, so it cannot be sent together with `boot_order` (INVALID_PARAMS). Unset leaves the order
+  // as it is. Needs at least one device, and every device must exist on the VM and be listed once
+  // (INVALID_PARAMS, or NOT_FOUND for a device the VM does not have). A running VM keeps what it
+  // runs until its next start.
+  DeviceBootOrder device_boot_order = 9;
+
   // BootOrder lists boot devices: "hd", "cdrom", "network" or "fd".
   message BootOrder {
     repeated string devices = 1;
+  }
+
+  message DeviceBootOrder {
+    repeated DeviceBoot devices = 1;
+  }
+
+  // A device to boot from. A disk (or CD-ROM, floppy) is named by its target, for example
+  // "vda" or "sda"; an interface by its MAC address, lower case, for example "52:54:00:12:34:56".
+  message DeviceBoot {
+    enum Kind {
+      KIND_UNSPECIFIED = 0;
+      KIND_DISK = 1;
+      KIND_INTERFACE = 2;
+    }
+    Kind kind = 1;
+    string id = 2;
   }
 }
