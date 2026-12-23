@@ -68,6 +68,22 @@ message VmSpec {
   // INVALID_PARAMS for a malformed UUID, ALREADY_EXISTS for a domain that has it.
   string uuid = 12;
 
+  // Host PCI devices given to the VM through VFIO (`<hostdev mode='subsystem' type='pci'
+  // managed='yes'>`): libvirt detaches each from its host driver when the VM starts and gives it
+  // back when it stops. Only on a system connection. A device's whole IOMMU group goes to the VM
+  // together, so every device of the group must be listed, except PCI bridges. The agent refuses,
+  // before it defines anything, a device the host does not report, one it reports as not
+  // assignable (`HostResources.NodeDevice.assignable`), a group that is incomplete, and the same
+  // address twice (error code INVALID_PARAMS). Empty means no passthrough, as before.
+  repeated HostDevice host_devices = 13;
+
+  // HostDevice is one host PCI device for passthrough.
+  message HostDevice {
+    // PCI address as the host reports it (`HostResources.NodeDevice.address`), for example
+    // "0000:01:00.0".
+    string address = 1;
+  }
+
   // Tuning pins a VM to host resources. CPU numbers and NUMA nodes are the host's own, as the
   // host topology report lists them.
   message Tuning {

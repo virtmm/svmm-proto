@@ -126,7 +126,7 @@ func (x VmSpec_Disk_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use VmSpec_Disk_Kind.Descriptor instead.
 func (VmSpec_Disk_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 4, 0}
+	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 5, 0}
 }
 
 type VmSpec_InstallSource_Kind int32
@@ -181,7 +181,7 @@ func (x VmSpec_InstallSource_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use VmSpec_InstallSource_Kind.Descriptor instead.
 func (VmSpec_InstallSource_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 5, 0}
+	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 6, 0}
 }
 
 // CreateVmCommand is the data payload of a CloudEvent with type
@@ -277,7 +277,15 @@ type VmSpec struct {
 	// domain with that UUID already exists on the host (it never redefines one). Empty means
 	// libvirt assigns one, as before. The nil UUID (all zeros) is refused. Error code
 	// INVALID_PARAMS for a malformed UUID, ALREADY_EXISTS for a domain that has it.
-	Uuid          string `protobuf:"bytes,12,opt,name=uuid,proto3" json:"uuid,omitempty"`
+	Uuid string `protobuf:"bytes,12,opt,name=uuid,proto3" json:"uuid,omitempty"`
+	// Host PCI devices given to the VM through VFIO (`<hostdev mode='subsystem' type='pci'
+	// managed='yes'>`): libvirt detaches each from its host driver when the VM starts and gives it
+	// back when it stops. Only on a system connection. A device's whole IOMMU group goes to the VM
+	// together, so every device of the group must be listed, except PCI bridges. The agent refuses,
+	// before it defines anything, a device the host does not report, one it reports as not
+	// assignable (`HostResources.NodeDevice.assignable`), a group that is incomplete, and the same
+	// address twice (error code INVALID_PARAMS). Empty means no passthrough, as before.
+	HostDevices   []*VmSpec_HostDevice `protobuf:"bytes,13,rep,name=host_devices,json=hostDevices,proto3" json:"host_devices,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -396,6 +404,60 @@ func (x *VmSpec) GetUuid() string {
 	return ""
 }
 
+func (x *VmSpec) GetHostDevices() []*VmSpec_HostDevice {
+	if x != nil {
+		return x.HostDevices
+	}
+	return nil
+}
+
+// HostDevice is one host PCI device for passthrough.
+type VmSpec_HostDevice struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// PCI address as the host reports it (`HostResources.NodeDevice.address`), for example
+	// "0000:01:00.0".
+	Address       string `protobuf:"bytes,1,opt,name=address,proto3" json:"address,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VmSpec_HostDevice) Reset() {
+	*x = VmSpec_HostDevice{}
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VmSpec_HostDevice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VmSpec_HostDevice) ProtoMessage() {}
+
+func (x *VmSpec_HostDevice) ProtoReflect() protoreflect.Message {
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VmSpec_HostDevice.ProtoReflect.Descriptor instead.
+func (*VmSpec_HostDevice) Descriptor() ([]byte, []int) {
+	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 0}
+}
+
+func (x *VmSpec_HostDevice) GetAddress() string {
+	if x != nil {
+		return x.Address
+	}
+	return ""
+}
+
 // Tuning pins a VM to host resources. CPU numbers and NUMA nodes are the host's own, as the
 // host topology report lists them.
 type VmSpec_Tuning struct {
@@ -432,7 +494,7 @@ type VmSpec_Tuning struct {
 
 func (x *VmSpec_Tuning) Reset() {
 	*x = VmSpec_Tuning{}
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[2]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -444,7 +506,7 @@ func (x *VmSpec_Tuning) String() string {
 func (*VmSpec_Tuning) ProtoMessage() {}
 
 func (x *VmSpec_Tuning) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[2]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -457,7 +519,7 @@ func (x *VmSpec_Tuning) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmSpec_Tuning.ProtoReflect.Descriptor instead.
 func (*VmSpec_Tuning) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 0}
+	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 1}
 }
 
 func (x *VmSpec_Tuning) GetSockets() uint32 {
@@ -562,7 +624,7 @@ type VmSpec_VcpuPin struct {
 
 func (x *VmSpec_VcpuPin) Reset() {
 	*x = VmSpec_VcpuPin{}
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[3]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -574,7 +636,7 @@ func (x *VmSpec_VcpuPin) String() string {
 func (*VmSpec_VcpuPin) ProtoMessage() {}
 
 func (x *VmSpec_VcpuPin) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[3]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -587,7 +649,7 @@ func (x *VmSpec_VcpuPin) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmSpec_VcpuPin.ProtoReflect.Descriptor instead.
 func (*VmSpec_VcpuPin) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 1}
+	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 2}
 }
 
 func (x *VmSpec_VcpuPin) GetVcpu() uint32 {
@@ -615,7 +677,7 @@ type VmSpec_IothreadPin struct {
 
 func (x *VmSpec_IothreadPin) Reset() {
 	*x = VmSpec_IothreadPin{}
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[4]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -627,7 +689,7 @@ func (x *VmSpec_IothreadPin) String() string {
 func (*VmSpec_IothreadPin) ProtoMessage() {}
 
 func (x *VmSpec_IothreadPin) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[4]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -640,7 +702,7 @@ func (x *VmSpec_IothreadPin) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmSpec_IothreadPin.ProtoReflect.Descriptor instead.
 func (*VmSpec_IothreadPin) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 2}
+	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 3}
 }
 
 func (x *VmSpec_IothreadPin) GetIothread() uint32 {
@@ -672,7 +734,7 @@ type VmSpec_NumaCell struct {
 
 func (x *VmSpec_NumaCell) Reset() {
 	*x = VmSpec_NumaCell{}
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[5]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -684,7 +746,7 @@ func (x *VmSpec_NumaCell) String() string {
 func (*VmSpec_NumaCell) ProtoMessage() {}
 
 func (x *VmSpec_NumaCell) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[5]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -697,7 +759,7 @@ func (x *VmSpec_NumaCell) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmSpec_NumaCell.ProtoReflect.Descriptor instead.
 func (*VmSpec_NumaCell) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 3}
+	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 4}
 }
 
 func (x *VmSpec_NumaCell) GetId() uint32 {
@@ -743,7 +805,7 @@ type VmSpec_Disk struct {
 
 func (x *VmSpec_Disk) Reset() {
 	*x = VmSpec_Disk{}
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[6]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -755,7 +817,7 @@ func (x *VmSpec_Disk) String() string {
 func (*VmSpec_Disk) ProtoMessage() {}
 
 func (x *VmSpec_Disk) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[6]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -768,7 +830,7 @@ func (x *VmSpec_Disk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmSpec_Disk.ProtoReflect.Descriptor instead.
 func (*VmSpec_Disk) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 4}
+	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 5}
 }
 
 func (x *VmSpec_Disk) GetKind() VmSpec_Disk_Kind {
@@ -810,7 +872,7 @@ type VmSpec_InstallSource struct {
 
 func (x *VmSpec_InstallSource) Reset() {
 	*x = VmSpec_InstallSource{}
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[7]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -822,7 +884,7 @@ func (x *VmSpec_InstallSource) String() string {
 func (*VmSpec_InstallSource) ProtoMessage() {}
 
 func (x *VmSpec_InstallSource) ProtoReflect() protoreflect.Message {
-	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[7]
+	mi := &file_svmm_agent_v1_command_create_vm_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -835,7 +897,7 @@ func (x *VmSpec_InstallSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmSpec_InstallSource.ProtoReflect.Descriptor instead.
 func (*VmSpec_InstallSource) Descriptor() ([]byte, []int) {
-	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 5}
+	return file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP(), []int{1, 6}
 }
 
 func (x *VmSpec_InstallSource) GetKind() VmSpec_InstallSource_Kind {
@@ -859,7 +921,7 @@ const file_svmm_agent_v1_command_create_vm_proto_rawDesc = "" +
 	"%svmm/agent/v1/command_create_vm.proto\x12\rsvmm.agent.v1\"R\n" +
 	"\x0fCreateVmCommand\x12)\n" +
 	"\x04spec\x18\x01 \x01(\v2\x15.svmm.agent.v1.VmSpecR\x04spec\x12\x14\n" +
-	"\x05start\x18\x02 \x01(\bR\x05start\"\xa9\r\n" +
+	"\x05start\x18\x02 \x01(\bR\x05start\"\x96\x0e\n" +
 	"\x06VmSpec\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fmemory_bytes\x18\x02 \x01(\x04R\vmemoryBytes\x12\x14\n" +
@@ -874,7 +936,11 @@ const file_svmm_agent_v1_command_create_vm_proto_rawDesc = "" +
 	"\x06serial\x18\n" +
 	" \x01(\bR\x06serial\x124\n" +
 	"\x06tuning\x18\v \x01(\v2\x1c.svmm.agent.v1.VmSpec.TuningR\x06tuning\x12\x12\n" +
-	"\x04uuid\x18\f \x01(\tR\x04uuid\x1a\x8d\x04\n" +
+	"\x04uuid\x18\f \x01(\tR\x04uuid\x12C\n" +
+	"\fhost_devices\x18\r \x03(\v2 .svmm.agent.v1.VmSpec.HostDeviceR\vhostDevices\x1a&\n" +
+	"\n" +
+	"HostDevice\x12\x18\n" +
+	"\aaddress\x18\x01 \x01(\tR\aaddress\x1a\x8d\x04\n" +
 	"\x06Tuning\x12\x18\n" +
 	"\asockets\x18\x01 \x01(\rR\asockets\x12\x14\n" +
 	"\x05cores\x18\x02 \x01(\rR\x05cores\x12\x18\n" +
@@ -943,36 +1009,38 @@ func file_svmm_agent_v1_command_create_vm_proto_rawDescGZIP() []byte {
 }
 
 var file_svmm_agent_v1_command_create_vm_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_svmm_agent_v1_command_create_vm_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_svmm_agent_v1_command_create_vm_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_svmm_agent_v1_command_create_vm_proto_goTypes = []any{
 	(VmSpec_Firmware)(0),           // 0: svmm.agent.v1.VmSpec.Firmware
 	(VmSpec_Disk_Kind)(0),          // 1: svmm.agent.v1.VmSpec.Disk.Kind
 	(VmSpec_InstallSource_Kind)(0), // 2: svmm.agent.v1.VmSpec.InstallSource.Kind
 	(*CreateVmCommand)(nil),        // 3: svmm.agent.v1.CreateVmCommand
 	(*VmSpec)(nil),                 // 4: svmm.agent.v1.VmSpec
-	(*VmSpec_Tuning)(nil),          // 5: svmm.agent.v1.VmSpec.Tuning
-	(*VmSpec_VcpuPin)(nil),         // 6: svmm.agent.v1.VmSpec.VcpuPin
-	(*VmSpec_IothreadPin)(nil),     // 7: svmm.agent.v1.VmSpec.IothreadPin
-	(*VmSpec_NumaCell)(nil),        // 8: svmm.agent.v1.VmSpec.NumaCell
-	(*VmSpec_Disk)(nil),            // 9: svmm.agent.v1.VmSpec.Disk
-	(*VmSpec_InstallSource)(nil),   // 10: svmm.agent.v1.VmSpec.InstallSource
+	(*VmSpec_HostDevice)(nil),      // 5: svmm.agent.v1.VmSpec.HostDevice
+	(*VmSpec_Tuning)(nil),          // 6: svmm.agent.v1.VmSpec.Tuning
+	(*VmSpec_VcpuPin)(nil),         // 7: svmm.agent.v1.VmSpec.VcpuPin
+	(*VmSpec_IothreadPin)(nil),     // 8: svmm.agent.v1.VmSpec.IothreadPin
+	(*VmSpec_NumaCell)(nil),        // 9: svmm.agent.v1.VmSpec.NumaCell
+	(*VmSpec_Disk)(nil),            // 10: svmm.agent.v1.VmSpec.Disk
+	(*VmSpec_InstallSource)(nil),   // 11: svmm.agent.v1.VmSpec.InstallSource
 }
 var file_svmm_agent_v1_command_create_vm_proto_depIdxs = []int32{
 	4,  // 0: svmm.agent.v1.CreateVmCommand.spec:type_name -> svmm.agent.v1.VmSpec
 	0,  // 1: svmm.agent.v1.VmSpec.firmware:type_name -> svmm.agent.v1.VmSpec.Firmware
-	9,  // 2: svmm.agent.v1.VmSpec.disk:type_name -> svmm.agent.v1.VmSpec.Disk
-	10, // 3: svmm.agent.v1.VmSpec.source:type_name -> svmm.agent.v1.VmSpec.InstallSource
-	5,  // 4: svmm.agent.v1.VmSpec.tuning:type_name -> svmm.agent.v1.VmSpec.Tuning
-	6,  // 5: svmm.agent.v1.VmSpec.Tuning.vcpu_pins:type_name -> svmm.agent.v1.VmSpec.VcpuPin
-	7,  // 6: svmm.agent.v1.VmSpec.Tuning.iothread_pins:type_name -> svmm.agent.v1.VmSpec.IothreadPin
-	8,  // 7: svmm.agent.v1.VmSpec.Tuning.numa_cells:type_name -> svmm.agent.v1.VmSpec.NumaCell
-	1,  // 8: svmm.agent.v1.VmSpec.Disk.kind:type_name -> svmm.agent.v1.VmSpec.Disk.Kind
-	2,  // 9: svmm.agent.v1.VmSpec.InstallSource.kind:type_name -> svmm.agent.v1.VmSpec.InstallSource.Kind
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	10, // 2: svmm.agent.v1.VmSpec.disk:type_name -> svmm.agent.v1.VmSpec.Disk
+	11, // 3: svmm.agent.v1.VmSpec.source:type_name -> svmm.agent.v1.VmSpec.InstallSource
+	6,  // 4: svmm.agent.v1.VmSpec.tuning:type_name -> svmm.agent.v1.VmSpec.Tuning
+	5,  // 5: svmm.agent.v1.VmSpec.host_devices:type_name -> svmm.agent.v1.VmSpec.HostDevice
+	7,  // 6: svmm.agent.v1.VmSpec.Tuning.vcpu_pins:type_name -> svmm.agent.v1.VmSpec.VcpuPin
+	8,  // 7: svmm.agent.v1.VmSpec.Tuning.iothread_pins:type_name -> svmm.agent.v1.VmSpec.IothreadPin
+	9,  // 8: svmm.agent.v1.VmSpec.Tuning.numa_cells:type_name -> svmm.agent.v1.VmSpec.NumaCell
+	1,  // 9: svmm.agent.v1.VmSpec.Disk.kind:type_name -> svmm.agent.v1.VmSpec.Disk.Kind
+	2,  // 10: svmm.agent.v1.VmSpec.InstallSource.kind:type_name -> svmm.agent.v1.VmSpec.InstallSource.Kind
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_svmm_agent_v1_command_create_vm_proto_init() }
@@ -980,14 +1048,14 @@ func file_svmm_agent_v1_command_create_vm_proto_init() {
 	if File_svmm_agent_v1_command_create_vm_proto != nil {
 		return
 	}
-	file_svmm_agent_v1_command_create_vm_proto_msgTypes[5].OneofWrappers = []any{}
+	file_svmm_agent_v1_command_create_vm_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_svmm_agent_v1_command_create_vm_proto_rawDesc), len(file_svmm_agent_v1_command_create_vm_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -143,6 +143,7 @@ Apache-2.0. `third_party/cloudevents` is © the CloudEvents authors, Apache-2.0.
 | `v0.8.0` | `DeleteVmCommand.remove_snapshot_files` (4): also delete the files the VM's snapshots left (overlays, base images of the deleted disks, memory files). The agent now reverts to and deletes external snapshots itself (shut-off VM; comments of `RevertSnapshotCommand` and `DeleteSnapshotCommand` say how). Additive: an older agent ignores the field. |
 | `v0.9.0` | `ChangeVmSettingsCommand` (`change_vm_settings`): rename, memory, vCPUs, firmware, secure boot and boot order of an existing VM. New message, additive. |
 | `v0.10.0` | `ChangeVmSettingsCommand.tuning` (`VmSpec.Tuning`): replace a VM's tuning (pinning, topology, NUMA, huge pages, locked memory, balloon, cache passthrough, vhostmd). New field, additive. |
+| `v0.11.0` | `VmSpec.host_devices` (13, message `VmSpec.HostDevice`: a PCI address): host PCI devices given to a new VM through VFIO (`<hostdev managed='yes'>`), a whole IOMMU group at a time. New field, but **not safe to ignore**: an older agent would create the VM without the devices, so the server only sends it to agents that support it (svmm-agent 0.6.0 and later). |
 
 Adding a field or a message is a minor release; nothing already released changes meaning. The
 CI pins `protoc` (37.0) because the generated headers record its version; regenerating with

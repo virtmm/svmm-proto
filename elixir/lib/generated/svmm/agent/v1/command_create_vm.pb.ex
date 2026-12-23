@@ -55,6 +55,17 @@ defmodule Svmm.Agent.V1.CreateVmCommand do
   field :start, 2, type: :bool
 end
 
+defmodule Svmm.Agent.V1.VmSpec.HostDevice do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "svmm.agent.v1.VmSpec.HostDevice",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field :address, 1, type: :string
+end
+
 defmodule Svmm.Agent.V1.VmSpec.Tuning do
   @moduledoc false
 
@@ -171,4 +182,9 @@ defmodule Svmm.Agent.V1.VmSpec do
   field :serial, 10, type: :bool
   field :tuning, 11, type: Svmm.Agent.V1.VmSpec.Tuning
   field :uuid, 12, type: :string
+
+  field :host_devices, 13,
+    repeated: true,
+    type: Svmm.Agent.V1.VmSpec.HostDevice,
+    json_name: "hostDevices"
 end
