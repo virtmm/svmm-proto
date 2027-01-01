@@ -48,7 +48,8 @@ defmodule SvmmProto.Events do
     VmAddresses,
     Goodbye,
     VmSnapshots,
-    HostResources
+    HostResources,
+    HostUsage
   }
 
   @spec_version "1.0"
@@ -57,6 +58,7 @@ defmodule SvmmProto.Events do
   @type_vm "io.svmm.agent.vm.v1"
   @type_vm_sync_complete "io.svmm.agent.vm_sync_complete.v1"
   @type_vm_usage "io.svmm.agent.vm_usage.v1"
+  @type_host_usage "io.svmm.agent.host_usage.v1"
   @type_host_resources "io.svmm.agent.host_resources.v1"
   @type_vm_addresses "io.svmm.agent.vm_addresses.v1"
   @type_goodbye "io.svmm.agent.goodbye.v1"
@@ -117,6 +119,9 @@ defmodule SvmmProto.Events do
 
   @spec type_vm_usage() :: String.t()
   def type_vm_usage, do: @type_vm_usage
+
+  @spec type_host_usage() :: String.t()
+  def type_host_usage, do: @type_host_usage
 
   @spec type_host_resources() :: String.t()
   def type_host_resources, do: @type_host_resources
@@ -189,6 +194,15 @@ defmodule SvmmProto.Events do
   @doc "Extracts the usage payload, checking the event type."
   @spec parse_vm_usage(CloudEvent.t()) :: {:ok, VmUsage.t()} | {:error, term()}
   def parse_vm_usage(ev), do: parse(ev, @type_vm_usage, VmUsage)
+
+  @doc "Builds the report of what the whole host uses from a `Svmm.Agent.V1.HostUsage`."
+  @spec new_host_usage(String.t(), struct(), DateTime.t()) :: CloudEvent.t()
+  def new_host_usage(source, %HostUsage{} = usage, %DateTime{} = now \\ DateTime.utc_now()),
+    do: new_event(source, @type_host_usage, usage, now)
+
+  @doc "Extracts the host usage payload, checking the event type."
+  @spec parse_host_usage(CloudEvent.t()) :: {:ok, HostUsage.t()} | {:error, term()}
+  def parse_host_usage(ev), do: parse(ev, @type_host_usage, HostUsage)
 
   @doc "Builds the report of virtual networks and storage pools from a `Svmm.Agent.V1.HostResources`."
   @spec new_host_resources(String.t(), struct(), DateTime.t()) :: CloudEvent.t()
