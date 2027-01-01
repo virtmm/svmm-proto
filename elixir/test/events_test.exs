@@ -77,6 +77,16 @@ defmodule SvmmProto.EventsTest do
     assert {:error, {:unexpected_type, "x"}} = Events.parse_vm_usage(%CloudEvent{type: "x"})
   end
 
+  test "host_usage round-trips" do
+    usage = %Svmm.Agent.V1.HostUsage{cpu_total_ns: 9, cpu_idle_ns: 4, memory_available_bytes: 7}
+    ev = Events.new_host_usage("svmm-agent/a", usage)
+
+    assert {:ok, %{cpu_total_ns: 9, cpu_idle_ns: 4, memory_available_bytes: 7}} =
+             ev |> wire() |> Events.parse_host_usage()
+
+    assert {:error, {:unexpected_type, "x"}} = Events.parse_host_usage(%CloudEvent{type: "x"})
+  end
+
   test "host_resources round-trips" do
     res = %Svmm.Agent.V1.HostResources{
       networks: [%Svmm.Agent.V1.HostResources.Network{name: "default", active: true}],

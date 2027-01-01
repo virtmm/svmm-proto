@@ -124,6 +124,23 @@ func TestVMSyncCompleteRoundTrip(t *testing.T) {
 	}
 }
 
+func TestHostUsageRoundTrip(t *testing.T) {
+	ev, err := events.NewHostUsage("svmm-agent/a", &agentv1.HostUsage{CpuTotalNs: 9, CpuIdleNs: 4, MemoryAvailableBytes: 7}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := events.ParseHostUsage(roundTrip(t, ev))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.GetCpuTotalNs() != 9 || got.GetCpuIdleNs() != 4 || got.GetMemoryAvailableBytes() != 7 {
+		t.Fatalf("got %v", got)
+	}
+	if _, err := events.ParseHostUsage(&cloudeventsv1.CloudEvent{Type: events.TypeVMUsage}); err == nil {
+		t.Fatal("a wrong type must be rejected")
+	}
+}
+
 func TestVMUsageRoundTrip(t *testing.T) {
 	in := []*agentv1.VmUsage_Sample{{VmUuid: "a", Vcpus: 2, CpuTimeNs: 5, MemoryUsedKnown: true}}
 	ev, err := events.NewVMUsage("svmm-agent/a", in, time.Now())

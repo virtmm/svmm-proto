@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// HostUsage is the data payload of a CloudEvent with type
+// "io.svmm.agent.host_usage.v1" (agent -> server).
+//
+// What the whole host uses, so also the VMs of other users and the programs that SVMM does
+// not manage. The agent sends it as often as VmUsage (every 10 s by default). The CPU is in
+// counters, not percentages: the server turns two reports into a CPU percentage, so a lost
+// event only widens the interval. Delivery is at-most-once.
+message HostUsage {
+  // When the counters were read.
+  google.protobuf.Timestamp observed_at = 1;
+
+  // Time of all CPUs since the host started, in nanoseconds: the total, and the part of it
+  // that was idle or waiting for I/O. The rest is use; time a hypervisor below took (steal)
+  // counts as use.
+  uint64 cpu_total_ns = 2;
+  uint64 cpu_idle_ns = 3;
+
+  // Memory of the host, and what programs can still get without swapping (MemAvailable in
+  // /proc/meminfo: caches that can be dropped count as available), in bytes.
+  uint64 memory_total_bytes = 4;
+  uint64 memory_available_bytes = 5;
+}

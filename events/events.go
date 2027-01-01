@@ -25,6 +25,7 @@ const (
 	TypeVM             = "io.svmm.agent.vm.v1"
 	TypeVMSyncComplete = "io.svmm.agent.vm_sync_complete.v1"
 	TypeVMUsage        = "io.svmm.agent.vm_usage.v1"
+	TypeHostUsage      = "io.svmm.agent.host_usage.v1"
 	TypeHostResources  = "io.svmm.agent.host_resources.v1"
 	TypeVMAddresses    = "io.svmm.agent.vm_addresses.v1"
 	TypeGoodbye        = "io.svmm.agent.goodbye.v1"
@@ -185,6 +186,20 @@ func NewVMUsage(source string, samples []*agentv1.VmUsage_Sample, now time.Time)
 func ParseVMUsage(ev *cloudeventsv1.CloudEvent) (*agentv1.VmUsage, error) {
 	out := &agentv1.VmUsage{}
 	if err := parse(ev, TypeVMUsage, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewHostUsage builds the periodic report of what the whole host uses.
+func NewHostUsage(source string, usage *agentv1.HostUsage, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(source, TypeHostUsage, usage, now)
+}
+
+// ParseHostUsage extracts the host usage payload, checking the event type.
+func ParseHostUsage(ev *cloudeventsv1.CloudEvent) (*agentv1.HostUsage, error) {
+	out := &agentv1.HostUsage{}
+	if err := parse(ev, TypeHostUsage, out); err != nil {
 		return nil, err
 	}
 	return out, nil
