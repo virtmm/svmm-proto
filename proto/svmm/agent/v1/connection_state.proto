@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package svmm.agent.v1;
+
+option go_package = "github.com/virtmm/svmm-proto/gen/go/svmm/agent/v1;agentv1";
+
+// ConnectionState is the data payload of a CloudEvent with type
+// "io.svmm.server.connection_state.v1" (server -> agent). The server sends it after it has
+// processed the agent's registration, and again whenever the state changes, so that the agent
+// can tell its operator where it stands ("connected, waiting for approval by an administrator").
+// An agent older than v0.14.0 ignores it. At-most-once: the state is also implied by whether
+// commands arrive.
+message ConnectionState {
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    // The server knows the agent's key but an administrator has not approved it yet. The server
+    // reads the registration and the heartbeat and sends no command.
+    STATE_PENDING = 1;
+    // The agent is approved: commands arrive and its reports are used.
+    STATE_APPROVED = 2;
+    // An administrator rejected the agent, or the server refuses it (another machine uses the
+    // same agent id, or the host is taken). The server closes the stream after this message.
+    STATE_REJECTED = 3;
+  }
+
+  State state = 1;
+
+  // Why, in words for the log and the operator, for example "waiting for an administrator to
+  // approve this host" or "the agent id belongs to another host".
+  string message = 2;
+
+  // The server's release, for example "0.10.0".
+  string server_version = 3;
+
+  // The svmm-proto release the server was built with, for example "0.14.0" (no "v"). The agent
+  // can warn when it is far from its own.
+  string server_proto_version = 4;
+
+  // The fingerprint of the agent's public key as the server saw it in the TLS handshake,
+  // "sha256:" followed by 64 lower-case hex digits. The operator compares it with the one the
+  // agent prints (`svmm-agent fingerprint`); empty when the agent has no client certificate.
+  string agent_key_fingerprint = 5;
+}

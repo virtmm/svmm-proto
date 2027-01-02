@@ -180,6 +180,40 @@ defmodule SvmmProto.EventsTest do
              |> Events.parse_host_resources()
   end
 
+  test "connection_state round-trips and the registration carries the proto version" do
+    fp = "sha256:" <> String.duplicate("ab", 32)
+
+    ev =
+      Events.new_connection_state("svmm-server", %Svmm.Agent.V1.ConnectionState{
+        state: :STATE_PENDING,
+        message: "waiting for an administrator to approve this host",
+        server_version: "0.10.0",
+        server_proto_version: Events.proto_version(),
+        agent_key_fingerprint: fp
+      })
+
+    assert ev.type == "io.svmm.server.connection_state.v1"
+    assert ev.source == "svmm-server"
+
+    assert {:ok,
+            %{state: :STATE_PENDING, agent_key_fingerprint: ^fp, server_proto_version: "0.14.0"}} =
+             ev |> wire() |> Events.parse_connection_state()
+
+    assert {:error, {:unexpected_type, "x"}} =
+             Events.parse_connection_state(%CloudEvent{type: "x"})
+
+    reg =
+      Events.new_registration("svmm-agent/a", %Svmm.Agent.V1.Registration{
+        agent_version: "0.10.0",
+        proto_version: "0.14.0",
+        supported_commands: ["io.svmm.command.start_vm.v1", "io.svmm.command.clone_vm.v1"]
+      })
+
+    assert {:ok,
+            %{proto_version: "0.14.0", supported_commands: [_, "io.svmm.command.clone_vm.v1"]}} =
+             reg |> wire() |> Events.parse_registration()
+  end
+
   test "goodbye and vm_snapshots round-trip" do
     ev =
       Events.new_goodbye("svmm-agent/a", %Svmm.Agent.V1.Goodbye{

@@ -45,6 +45,18 @@ message Registration {
   // What the host and its hypervisor can do. Set together with `host`.
   HostCapabilities capabilities = 7;
 
+  // The svmm-proto release the agent was built with, for example "0.14.0" (no "v"). The server
+  // compares it with the first release that has each command and field, and refuses what the
+  // agent is too old for. Empty: an agent older than v0.14.0, which the server tells apart by
+  // `agent_version`.
+  string proto_version = 8;
+
+  // The event types of the commands this agent carries out, for example
+  // "io.svmm.command.clone_vm.v1". The server checks a command against this list first, so that
+  // a feature that was backported to an older agent line is not refused by its version alone.
+  // Empty: an agent older than v0.14.0. An unlisted command is answered UNSUPPORTED.
+  repeated string supported_commands = 9;
+
   // State of the agent's libvirt connection.
   enum LibvirtStatus {
     LIBVIRT_STATUS_UNSPECIFIED = 0;

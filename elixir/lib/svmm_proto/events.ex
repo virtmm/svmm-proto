@@ -47,6 +47,7 @@ defmodule SvmmProto.Events do
     VmUsage,
     VmAddresses,
     Goodbye,
+    ConnectionState,
     VmSnapshots,
     HostResources,
     HostUsage
@@ -62,6 +63,7 @@ defmodule SvmmProto.Events do
   @type_host_resources "io.svmm.agent.host_resources.v1"
   @type_vm_addresses "io.svmm.agent.vm_addresses.v1"
   @type_goodbye "io.svmm.agent.goodbye.v1"
+  @type_connection_state "io.svmm.server.connection_state.v1"
   @type_vm_snapshots "io.svmm.agent.vm_snapshots.v1"
   @type_ping "io.svmm.command.ping.v1"
   @type_start_vm "io.svmm.command.start_vm.v1"
@@ -230,6 +232,35 @@ defmodule SvmmProto.Events do
   @doc "Extracts the goodbye payload."
   @spec parse_goodbye(CloudEvent.t()) :: {:ok, Goodbye.t()} | {:error, term()}
   def parse_goodbye(ev), do: parse(ev, @type_goodbye, Goodbye)
+
+  @doc """
+  Builds the message with which the server tells an agent where it stands (pending, approved,
+  rejected). The source is the server's, `"svmm-server"`.
+  """
+  @spec new_connection_state(String.t(), struct(), DateTime.t()) :: CloudEvent.t()
+  def new_connection_state(
+        source,
+        %ConnectionState{} = s,
+        %DateTime{} = now \\ DateTime.utc_now()
+      ),
+      do: new_event(source, @type_connection_state, s, now)
+
+  @doc "Extracts the connection state payload."
+  @spec parse_connection_state(CloudEvent.t()) :: {:ok, ConnectionState.t()} | {:error, term()}
+  def parse_connection_state(ev), do: parse(ev, @type_connection_state, ConnectionState)
+
+  @doc """
+  The svmm-proto release this package is, for example `"0.14.0"` (no "v"), as
+  `Registration.proto_version` and `ConnectionState.server_proto_version` carry it. It is the
+  version of `mix.exs`, which is set to the release tag by the release flow.
+  """
+  @spec proto_version() :: String.t()
+  def proto_version do
+    case Application.spec(:svmm_proto, :vsn) do
+      nil -> "devel"
+      vsn -> to_string(vsn)
+    end
+  end
 
   @doc "Builds the snapshot list of one VM (the VM UUID is the subject)."
   @spec new_vm_snapshots(String.t(), struct(), DateTime.t()) :: CloudEvent.t()

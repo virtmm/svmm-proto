@@ -32,6 +32,9 @@ const (
 	TypeVMSnapshots    = "io.svmm.agent.vm_snapshots.v1"
 	TypePoolVolumes    = "io.svmm.agent.pool_volumes.v1"
 
+	// Messages from the server that are not commands.
+	TypeConnectionState = "io.svmm.server.connection_state.v1"
+
 	// Commands (server -> agent) and their result (agent -> server).
 	TypePing             = "io.svmm.command.ping.v1"
 	TypeStartVM          = "io.svmm.command.start_vm.v1"
@@ -242,6 +245,21 @@ func NewGoodbye(source string, g *agentv1.Goodbye, now time.Time) (*cloudeventsv
 func ParseGoodbye(ev *cloudeventsv1.CloudEvent) (*agentv1.Goodbye, error) {
 	out := &agentv1.Goodbye{}
 	if err := parse(ev, TypeGoodbye, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NewConnectionState builds the message with which the server tells an agent where it stands
+// (pending, approved, rejected). The source is the server's ("svmm-server").
+func NewConnectionState(source string, s *agentv1.ConnectionState, now time.Time) (*cloudeventsv1.CloudEvent, error) {
+	return newEvent(source, TypeConnectionState, s, now)
+}
+
+// ParseConnectionState extracts the connection state payload, checking the event type.
+func ParseConnectionState(ev *cloudeventsv1.CloudEvent) (*agentv1.ConnectionState, error) {
+	out := &agentv1.ConnectionState{}
+	if err := parse(ev, TypeConnectionState, out); err != nil {
 		return nil, err
 	}
 	return out, nil

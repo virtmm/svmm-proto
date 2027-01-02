@@ -4,7 +4,7 @@ defmodule SvmmProto.MixProject do
   def project do
     [
       app: :svmm_proto,
-      version: "0.1.0",
+      version: "0.14.0",
       elixir: "~> 1.15",
       start_permanent: Mix.env() == :prod,
       deps: deps()

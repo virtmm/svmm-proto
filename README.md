@@ -12,13 +12,14 @@ service. See **[docs/adding-a-message.md](docs/adding-a-message.md)**.
 | CloudEvent `type` | Direction | Payload (`proto_data`) |
 |---|---|---|
 | `io.svmm.agent.heartbeat.v1` | agent → server | `svmm.agent.v1.Heartbeat` |
-| `io.svmm.agent.registration.v1` | agent → server | `svmm.agent.v1.Registration` (connection type, user, agent version, host hardware, host capabilities). Sent on every (re)connection. |
+| `io.svmm.agent.registration.v1` | agent → server | `svmm.agent.v1.Registration` (connection type, user, agent version, host hardware, host capabilities, `proto_version`, `supported_commands`). Sent on every (re)connection. |
 | `io.svmm.agent.vm.v1` | agent → server | `svmm.agent.v1.Vm` (one VM: state, vCPUs, memory, raw XML; change added/modified/removed). The VM UUID is also the `subject`. |
 | `io.svmm.agent.vm_sync_complete.v1` | agent → server | `svmm.agent.v1.VmSyncComplete` (UUIDs of all VMs). Ends a full refresh; the server drops VMs not listed. |
 | `io.svmm.agent.vm_usage.v1` | agent → server | `svmm.agent.v1.VmUsage` (one sample per running VM: cumulative vCPU time, memory total and used). Sent every 10 s; counters, not percentages. |
 | `io.svmm.agent.host_usage.v1` | agent → server | `svmm.agent.v1.HostUsage` (what the whole host uses, also outside SVMM: cumulative CPU time, total and idle, and memory total and available). Sent every 10 s; counters, not percentages. |
 | `io.svmm.agent.host_resources.v1` | agent → server | `svmm.agent.v1.HostResources` (virtual networks and storage pools of the connection with state, the host's PCI devices with IOMMU group and driver, and its own network interfaces). Sent after registering and every minute; each message replaces the last. |
 | `io.svmm.agent.vm_addresses.v1` | agent → server | `svmm.agent.v1.VmAddresses` (IP addresses of the running VMs, from the guest agent, DHCP leases and the ARP table, each tagged with its source). Sent every 30 seconds; each message replaces the last. |
+| `io.svmm.server.connection_state.v1` | server → agent | `svmm.agent.v1.ConnectionState` (pending, approved or rejected, a message, the server and proto versions, and the key fingerprint the server saw). Sent after registration; a pending agent gets no commands. |
 | `io.svmm.agent.goodbye.v1` | agent → server | `svmm.agent.v1.Goodbye` (the agent closes the stream on purpose: reboot, poweroff, maintenance or agent restart, with an optional expected absence). At-most-once; a missing goodbye says nothing. |
 | `io.svmm.agent.vm_snapshots.v1` | agent → server | `svmm.agent.v1.VmSnapshots` (every snapshot of one VM, the whole list each time; the subject is the VM UUID). Sent after a full refresh for VMs that have snapshots and when a VM's snapshot count changes. |
 
@@ -124,7 +125,8 @@ cd elixir && mix test
 ## Releasing
 
 Tag the repository (`vMAJOR.MINOR.PATCH`). The Go module and the Elixir package are
-versioned together by that one tag.
+versioned together by that one tag. Set `version` in `elixir/mix.exs` to the tag (without the
+"v") before you tag: `svmm_proto` reports it as the proto version.
 
 ## License
 
@@ -147,7 +149,7 @@ Apache-2.0. `third_party/cloudevents` is © the CloudEvents authors, Apache-2.0.
 | `v0.11.0` | `VmSpec.host_devices` (13, message `VmSpec.HostDevice`: a PCI address): host PCI devices given to a new VM through VFIO (`<hostdev managed='yes'>`), a whole IOMMU group at a time. New field, but **not safe to ignore**: an older agent would create the VM without the devices, so the server only sends it to agents that support it (svmm-agent 0.6.0 and later). |
 | `v0.12.0` | `ChangeVmSettingsCommand.device_boot_order` (9): the boot order of single disks and interfaces (older agents refuse a VM whose order is set on its devices, and ignore this field, so the server only sends it to agents that support it). `HostResources.StoragePool.outside_pool_roots` (13): true when the pool's directory is outside the roots the agent allows for pools it creates, so an operator can see pools defined with `virsh`. Safe to ignore: an older agent never sets it (false means unknown). |
 | `v0.13.0` | `HostResources.default_route` (6): the host's IPv4 default route (gateway, interface) and whether the kernel has resolved the next hop (`gateway_resolved`). Nothing is sent to test the internet. Safe to ignore: an older agent never sends it (absent means unknown). |
-| `v0.14.0` | `HostUsage` (`io.svmm.agent.host_usage.v1`): CPU and memory use of the whole host, every 10 s. New message, additive: an older server logs the event and drops it, so upgrade the server first. |
+| `v0.14.0` | `HostUsage` (`io.svmm.agent.host_usage.v1`): CPU and memory use of the whole host, every 10 s. New message, additive: an older server logs the event and drops it, so upgrade the server first. Also `Registration.proto_version` (8: the svmm-proto release the agent was built with) and `supported_commands` (9: the command event types it carries out), and the server message `ConnectionState` (`io.svmm.server.connection_state.v1`: pending, approved or rejected, with versions and the key fingerprint). All additive. |
 
 Adding a field or a message is a minor release; nothing already released changes meaning. The
 CI pins `protoc` (37.0) because the generated headers record its version; regenerating with

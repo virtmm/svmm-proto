@@ -50,6 +50,8 @@ defmodule Svmm.Agent.V1.Registration do
 
   field :libvirt_error, 6, type: :string, json_name: "libvirtError"
   field :capabilities, 7, type: Svmm.Agent.V1.HostCapabilities
+  field :proto_version, 8, type: :string, json_name: "protoVersion"
+  field :supported_commands, 9, repeated: true, type: :string, json_name: "supportedCommands"
 end
 
 defmodule Svmm.Agent.V1.HostHardware do

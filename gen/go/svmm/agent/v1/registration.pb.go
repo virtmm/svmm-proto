@@ -150,9 +150,19 @@ type Registration struct {
 	// Why libvirt is not usable. Empty when libvirt_status is OK.
 	LibvirtError string `protobuf:"bytes,6,opt,name=libvirt_error,json=libvirtError,proto3" json:"libvirt_error,omitempty"`
 	// What the host and its hypervisor can do. Set together with `host`.
-	Capabilities  *HostCapabilities `protobuf:"bytes,7,opt,name=capabilities,proto3" json:"capabilities,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Capabilities *HostCapabilities `protobuf:"bytes,7,opt,name=capabilities,proto3" json:"capabilities,omitempty"`
+	// The svmm-proto release the agent was built with, for example "0.14.0" (no "v"). The server
+	// compares it with the first release that has each command and field, and refuses what the
+	// agent is too old for. Empty: an agent older than v0.14.0, which the server tells apart by
+	// `agent_version`.
+	ProtoVersion string `protobuf:"bytes,8,opt,name=proto_version,json=protoVersion,proto3" json:"proto_version,omitempty"`
+	// The event types of the commands this agent carries out, for example
+	// "io.svmm.command.clone_vm.v1". The server checks a command against this list first, so that
+	// a feature that was backported to an older agent line is not refused by its version alone.
+	// Empty: an agent older than v0.14.0. An unlisted command is answered UNSUPPORTED.
+	SupportedCommands []string `protobuf:"bytes,9,rep,name=supported_commands,json=supportedCommands,proto3" json:"supported_commands,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *Registration) Reset() {
@@ -230,6 +240,20 @@ func (x *Registration) GetLibvirtError() string {
 func (x *Registration) GetCapabilities() *HostCapabilities {
 	if x != nil {
 		return x.Capabilities
+	}
+	return nil
+}
+
+func (x *Registration) GetProtoVersion() string {
+	if x != nil {
+		return x.ProtoVersion
+	}
+	return ""
+}
+
+func (x *Registration) GetSupportedCommands() []string {
+	if x != nil {
+		return x.SupportedCommands
 	}
 	return nil
 }
@@ -1052,7 +1076,7 @@ var File_svmm_agent_v1_registration_proto protoreflect.FileDescriptor
 
 const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\n" +
-	" svmm/agent/v1/registration.proto\x12\rsvmm.agent.v1\"\xdd\x04\n" +
+	" svmm/agent/v1/registration.proto\x12\rsvmm.agent.v1\"\xb1\x05\n" +
 	"\fRegistration\x12S\n" +
 	"\x0fconnection_type\x18\x01 \x01(\x0e2*.svmm.agent.v1.Registration.ConnectionTypeR\x0econnectionType\x12\x12\n" +
 	"\x04user\x18\x02 \x01(\tR\x04user\x12#\n" +
@@ -1060,7 +1084,9 @@ const file_svmm_agent_v1_registration_proto_rawDesc = "" +
 	"\x04host\x18\x04 \x01(\v2\x1b.svmm.agent.v1.HostHardwareR\x04host\x12P\n" +
 	"\x0elibvirt_status\x18\x05 \x01(\x0e2).svmm.agent.v1.Registration.LibvirtStatusR\rlibvirtStatus\x12#\n" +
 	"\rlibvirt_error\x18\x06 \x01(\tR\flibvirtError\x12C\n" +
-	"\fcapabilities\x18\a \x01(\v2\x1f.svmm.agent.v1.HostCapabilitiesR\fcapabilities\"j\n" +
+	"\fcapabilities\x18\a \x01(\v2\x1f.svmm.agent.v1.HostCapabilitiesR\fcapabilities\x12#\n" +
+	"\rproto_version\x18\b \x01(\tR\fprotoVersion\x12-\n" +
+	"\x12supported_commands\x18\t \x03(\tR\x11supportedCommands\"j\n" +
 	"\x0eConnectionType\x12\x1f\n" +
 	"\x1bCONNECTION_TYPE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16CONNECTION_TYPE_SYSTEM\x10\x01\x12\x1b\n" +

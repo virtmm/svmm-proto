@@ -1,6 +1,7 @@
 package events_test
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -616,5 +617,45 @@ func TestChangeVMSettingsRoundTrip(t *testing.T) {
 	other, _ := events.NewHeartbeat("svmm-agent/host-1", "0.1.0", now)
 	if _, err := events.ParseChangeVMSettings(other); err == nil {
 		t.Fatal("wrong type accepted")
+	}
+}
+
+func TestConnectionStateRoundTrip(t *testing.T) {
+	ev, err := events.NewConnectionState("svmm-server", &agentv1.ConnectionState{
+		State:               agentv1.ConnectionState_STATE_PENDING,
+		Message:             "waiting for an administrator to approve this host",
+		ServerVersion:       "0.10.0",
+		ServerProtoVersion:  "0.14.0",
+		AgentKeyFingerprint: "sha256:" + strings.Repeat("ab", 32),
+	}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ev.GetType() != "io.svmm.server.connection_state.v1" || ev.GetSource() != "svmm-server" {
+		t.Fatalf("type=%q source=%q", ev.GetType(), ev.GetSource())
+	}
+	s, err := events.ParseConnectionState(roundTrip(t, ev))
+	if err != nil || s.GetState() != agentv1.ConnectionState_STATE_PENDING || s.GetServerProtoVersion() != "0.14.0" ||
+		s.GetAgentKeyFingerprint() != "sha256:"+strings.Repeat("ab", 32) {
+		t.Fatalf("parsed %v err=%v", s, err)
+	}
+	if _, err := events.ParseConnectionState(&cloudeventsv1.CloudEvent{Type: events.TypeVM}); err == nil {
+		t.Fatal("a wrong type must be rejected")
+	}
+}
+
+func TestRegistrationCarriesProtoVersionAndCommands(t *testing.T) {
+	ev, err := events.NewRegistration("svmm-agent/a", &agentv1.Registration{
+		AgentVersion:      "0.10.0",
+		ProtoVersion:      "0.14.0",
+		SupportedCommands: []string{events.TypeStartVM, events.TypeCloneVM},
+	}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := events.ParseRegistration(roundTrip(t, ev))
+	if err != nil || r.GetProtoVersion() != "0.14.0" || len(r.GetSupportedCommands()) != 2 ||
+		r.GetSupportedCommands()[1] != "io.svmm.command.clone_vm.v1" {
+		t.Fatalf("parsed %v err=%v", r, err)
 	}
 }
